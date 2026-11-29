@@ -21,6 +21,7 @@ extern "C"
     extern int mock_bind(const char *, const int, const char *, int, const struct sockaddr *, socklen_t);
     extern int mock_listen(const char *, const int, const char *, int, int);
     extern int mock_accept(const char *, const int, const char *, int, struct sockaddr *, socklen_t *);
+    extern int mock_accept4(const char *, const int, const char *, int, struct sockaddr *, socklen_t *, int);
     extern int mock_connect(const char *, const int, const char *, int, const struct sockaddr *, socklen_t);
     extern int mock_shutdown(const char *, const int, const char *, int, int);
     extern int mock_setsockopt(const char *, const int, const char *, int, int, int, const void *, socklen_t);
@@ -43,6 +44,8 @@ extern "C"
         #define bind(sockfd, addr, addrlen)    mock_bind(__FILE__, __LINE__, __func__, sockfd, addr, addrlen)
         #define listen(sockfd, backlog)        mock_listen(__FILE__, __LINE__, __func__, sockfd, backlog)
         #define accept(sockfd, addr, addrlen)  mock_accept(__FILE__, __LINE__, __func__, sockfd, addr, addrlen)
+        #define accept4(sockfd, addr, addrlen, flags) \
+            mock_accept4(__FILE__, __LINE__, __func__, sockfd, addr, addrlen, flags)
         #define connect(sockfd, addr, addrlen) mock_connect(__FILE__, __LINE__, __func__, sockfd, addr, addrlen)
         #define shutdown(sockfd, how)          mock_shutdown(__FILE__, __LINE__, __func__, sockfd, how)
         #define setsockopt(sockfd, level, optname, optval, optlen) \
@@ -66,6 +69,7 @@ extern int delegate_real_socket(const char *, const int, const char *, int, int,
 extern int delegate_real_bind(const char *, const int, const char *, int, const struct sockaddr *, socklen_t);
 extern int delegate_real_listen(const char *, const int, const char *, int, int);
 extern int delegate_real_accept(const char *, const int, const char *, int, struct sockaddr *, socklen_t *);
+extern int delegate_real_accept4(const char *, const int, const char *, int, struct sockaddr *, socklen_t *, int);
 extern int delegate_real_connect(const char *, const int, const char *, int, const struct sockaddr *, socklen_t);
 extern int delegate_real_shutdown(const char *, const int, const char *, int, int);
 extern int delegate_real_setsockopt(const char *, const int, const char *, int, int, int, const void *, socklen_t);
@@ -85,6 +89,7 @@ class Mock_sys_socket
     MOCK_METHOD(int, bind, (const char *, const int, const char *, int, const struct sockaddr *, socklen_t));
     MOCK_METHOD(int, listen, (const char *, const int, const char *, int, int));
     MOCK_METHOD(int, accept, (const char *, const int, const char *, int, struct sockaddr *, socklen_t *));
+    MOCK_METHOD(int, accept4, (const char *, const int, const char *, int, struct sockaddr *, socklen_t *, int));
     MOCK_METHOD(int, connect, (const char *, const int, const char *, int, const struct sockaddr *, socklen_t));
     MOCK_METHOD(int, shutdown, (const char *, const int, const char *, int, int));
     MOCK_METHOD(int, setsockopt, (const char *, const int, const char *, int, int, int, const void *, socklen_t));

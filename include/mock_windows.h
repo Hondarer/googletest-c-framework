@@ -97,6 +97,8 @@ extern "C"
     extern BOOL mock_SetHandleInformation(const char *, const int, const char *, HANDLE, DWORD, DWORD);
     extern BOOL mock_SetEvent(const char *, const int, const char *, HANDLE);
     extern BOOL mock_ResetEvent(const char *, const int, const char *, HANDLE);
+    extern BOOL mock_CancelIoEx(const char *, const int, const char *, HANDLE, LPOVERLAPPED);
+    extern BOOL mock_GetOverlappedResult(const char *, const int, const char *, HANDLE, LPOVERLAPPED, LPDWORD, BOOL);
     extern BOOL mock_GetTokenInformation(const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID,
                                          DWORD, PDWORD);
     extern BOOL mock_ProcessIdToSessionId(const char *, const int, const char *, DWORD, DWORD *);
@@ -249,6 +251,10 @@ extern "C"
                 mock_SetHandleInformation(__FILE__, __LINE__, __func__, object, mask, flags)
             #define SetEvent(event)   mock_SetEvent(__FILE__, __LINE__, __func__, event)
             #define ResetEvent(event) mock_ResetEvent(__FILE__, __LINE__, __func__, event)
+            #define CancelIoEx(file_handle, overlapped) \
+                mock_CancelIoEx(__FILE__, __LINE__, __func__, file_handle, overlapped)
+            #define GetOverlappedResult(file_handle, overlapped, bytes_transferred, wait) \
+                mock_GetOverlappedResult(__FILE__, __LINE__, __func__, file_handle, overlapped, bytes_transferred, wait)
             #define GetTokenInformation(token_handle, token_information_class, token_information, \
                                         token_information_length, return_length) \
                 mock_GetTokenInformation(__FILE__, __LINE__, __func__, token_handle, token_information_class, \
@@ -372,6 +378,9 @@ extern void delegate_real_OutputDebugStringW(const char *, const int, const char
 extern BOOL delegate_real_SetHandleInformation(const char *, const int, const char *, HANDLE, DWORD, DWORD);
 extern BOOL delegate_real_SetEvent(const char *, const int, const char *, HANDLE);
 extern BOOL delegate_real_ResetEvent(const char *, const int, const char *, HANDLE);
+extern BOOL delegate_real_CancelIoEx(const char *, const int, const char *, HANDLE, LPOVERLAPPED);
+extern BOOL delegate_real_GetOverlappedResult(const char *, const int, const char *, HANDLE, LPOVERLAPPED, LPDWORD,
+                                              BOOL);
 extern BOOL delegate_real_GetTokenInformation(const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS,
                                               LPVOID, DWORD, PDWORD);
 extern BOOL delegate_real_ProcessIdToSessionId(const char *, const int, const char *, DWORD, DWORD *);
@@ -481,6 +490,9 @@ class Mock_windows
     MOCK_METHOD(BOOL, SetHandleInformation, (const char *, const int, const char *, HANDLE, DWORD, DWORD));
     MOCK_METHOD(BOOL, SetEvent, (const char *, const int, const char *, HANDLE));
     MOCK_METHOD(BOOL, ResetEvent, (const char *, const int, const char *, HANDLE));
+    MOCK_METHOD(BOOL, CancelIoEx, (const char *, const int, const char *, HANDLE, LPOVERLAPPED));
+    MOCK_METHOD(BOOL, GetOverlappedResult,
+                (const char *, const int, const char *, HANDLE, LPOVERLAPPED, LPDWORD, BOOL));
     MOCK_METHOD(BOOL, GetTokenInformation,
                 (const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID, DWORD, PDWORD));
     MOCK_METHOD(BOOL, ProcessIdToSessionId, (const char *, const int, const char *, DWORD, DWORD *));

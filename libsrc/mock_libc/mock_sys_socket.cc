@@ -14,6 +14,7 @@ Mock_sys_socket::Mock_sys_socket()
     ON_CALL(*this, bind(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_bind));
     ON_CALL(*this, listen(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_listen));
     ON_CALL(*this, accept(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_accept));
+    ON_CALL(*this, accept4(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_accept4));
     ON_CALL(*this, connect(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_connect));
     ON_CALL(*this, shutdown(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_shutdown));
     ON_CALL(*this, setsockopt(_, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_setsockopt));
@@ -162,6 +163,36 @@ int mock_accept(const char *file, const int line, const char *func, int sockfd, 
     }
 
     TRACE_SOCKET_CALL(accept);
+
+    return mock_ret;
+}
+
+int delegate_real_accept4(const char *file, const int line, const char *func, int sockfd, struct sockaddr *addr,
+                          socklen_t *addrlen, int flags)
+{
+    // avoid -Wunused-parameter
+    (void)file;
+    (void)line;
+    (void)func;
+
+    return accept4(sockfd, addr, addrlen, flags);
+}
+
+int mock_accept4(const char *file, const int line, const char *func, int sockfd, struct sockaddr *addr,
+                 socklen_t *addrlen, int flags)
+{
+    int mock_ret;
+
+    if (_mock_sys_socket != nullptr)
+    {
+        mock_ret = _mock_sys_socket->accept4(file, line, func, sockfd, addr, addrlen, flags);
+    }
+    else
+    {
+        mock_ret = delegate_real_accept4(file, line, func, sockfd, addr, addrlen, flags);
+    }
+
+    TRACE_SOCKET_CALL(accept4);
 
     return mock_ret;
 }

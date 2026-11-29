@@ -83,6 +83,8 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, SetHandleInformation(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetHandleInformation));
     ON_CALL(*this, SetEvent(_, _, _, _)).WillByDefault(Invoke(delegate_real_SetEvent));
     ON_CALL(*this, ResetEvent(_, _, _, _)).WillByDefault(Invoke(delegate_real_ResetEvent));
+    ON_CALL(*this, CancelIoEx(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_CancelIoEx));
+    ON_CALL(*this, GetOverlappedResult(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetOverlappedResult));
     ON_CALL(*this, GetTokenInformation(_, _, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetTokenInformation));
     ON_CALL(*this, ProcessIdToSessionId(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_ProcessIdToSessionId));
