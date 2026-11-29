@@ -1,4 +1,4 @@
-# testfw のテスト結果の表示改善と BL-001 の修正 検討
+# 261011 テスト結果の表示改善と BL-001 修正 検討
 
 ファイル名: `prompt/testfw-results-refinement-discussion.md`
 

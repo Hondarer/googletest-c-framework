@@ -1,4 +1,4 @@
-# testfw のテスト結果の表示改善と BL-001 の修正 最終仕様
+# 261011 テスト結果の表示改善と BL-001 修正 最終仕様
 
 検討 ID: testfw-results-refinement
 

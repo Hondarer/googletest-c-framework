@@ -1,4 +1,4 @@
-# testfw のテスト結果におけるサブ手順表示と空行 最終仕様
+# 261011 テスト結果のサブ手順表示と空行 最終仕様
 
 検討 ID: testfw-subprocedure-display
 

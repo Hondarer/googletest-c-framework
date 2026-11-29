@@ -1,4 +1,4 @@
-# 残課題一覧 (バックログ)
+# 261011 テスト結果のサブ手順表示と空行 残課題一覧
 
 ファイル名: `prompt/testfw-subprocedure-display-backlog.md`
 

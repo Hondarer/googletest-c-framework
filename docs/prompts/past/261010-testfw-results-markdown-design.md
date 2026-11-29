@@ -1,4 +1,4 @@
-# testfw のテスト結果ファイルの Markdown 化 最終仕様
+# 261010 テスト結果の Markdown 化 最終仕様
 
 検討 ID: testfw-results-markdown-20261010
 

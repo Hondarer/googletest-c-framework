@@ -1,4 +1,4 @@
-# testfw のテスト結果の見出しと確認項目の区分表示 検討
+# 261011 テスト結果の見出しと区分表示 検討
 
 ファイル名: `prompt/testfw-results-wording-discussion.md`
 

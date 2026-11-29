@@ -1,4 +1,4 @@
-# testfw のテスト結果におけるサブ手順表示と空行の検討
+# 261011 テスト結果のサブ手順表示と空行 検討
 
 ファイル名: `prompt/testfw-subprocedure-display-discussion.md`
 
