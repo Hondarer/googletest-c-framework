@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-02 04:55:12 JST
-最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
+最終更新日時: 2026-12-02 05:50:00 JST
+最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53RXB6vnzTceeSeQ6NU から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: なし (2026-12-01 の対話でのユーザーの決定から開始した案件です)。
 下流文書: `261201-testfw-test-src-copy-rule-discussion.md` (検討用 Markdown)、`261201-testfw-test-src-copy-rule-lightadr.md` (簡易 ADR)、`261201-testfw-test-src-copy-rule-design.md` (最終仕様)、`261201-testfw-test-src-copy-rule-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -24,7 +24,7 @@
 
 検討用 Markdown の版: 2
 
-状態: 作業実施中 (第 2 ゲート通過)
+状態: 成果物の承認待ち (第 3 ゲートの手前)
 
 ## 作業 WBS と進捗管理
 
@@ -51,14 +51,14 @@
         - ✅ 4.1.3. U3: ルートの `AGENTS.md` の自動生成物の項目への追記 (c-modernization-kit 側の変更)
         - ✅ 4.1.4. U4: `app/general/.agents/skills/create-unit-test/SKILL.md` への参照の追記 (c-modernization-kit 側の変更。Windows 側での `make skills` を含む)
         - ✅ 4.1.5. U5: 先行する単位の機械的検証 (変更した Markdown ごとの `text_style_jp.py`、リンク先の節の存在確認)
-    - ⏸️ 4.2. makefw の案件の実装と同時に反映する単位
-        - ⏸️ 4.2.1. U6: `framework/testfw/docs/how-to-test.md` への「編集した場合の結果」の追記 (依存: makefw の案件 `261201-makefw-test-src-copy-regeneration` の実装と局所テストの完了) ← **CURRENT**
-        - ⏸️ 4.2.2. U7: U6 の機械的検証
-    - ⏸️ 4.3. 受入条件への適合確認 (全作業の完了確認)
-    - ⏸️ 4.4. 簡易 ADR の最終確認
-    - ⏸️ 4.5. 残課題一覧の再構築と整理
+    - ✅ 4.2. makefw の案件の実装と同時に反映する単位
+        - ✅ 4.2.1. U6: `framework/testfw/docs/how-to-test.md` への「編集した場合の結果」の追記 (依存: makefw の案件 `261201-makefw-test-src-copy-regeneration` の実装と局所テストの完了)
+        - ✅ 4.2.2. U7: U6 の機械的検証
+    - ✅ 4.3. 受入条件への適合確認 (全作業の完了確認)
+    - ✅ 4.4. 簡易 ADR の最終確認
+    - ✅ 4.5. 残課題一覧の再構築と整理 (残課題なし。残課題一覧は作成しない)
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 5.1. 成果物・検証結果・残課題の提示 ← **CURRENT**
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了)
 
 ## 対象と参照資料
@@ -134,7 +134,22 @@
 | 2026-12-01 19:45 | 第 1 ゲートの通過 | Q-001 から Q-006 を解決済みとし、LADR-003 から LADR-005 を追加 (版 2)。残懸念がないことを確認し、最終仕様の作成に着手。作業 WBS の 4 を、先行する単位と makefw の実装と同時の単位に再構成 |
 | 2026-12-01 19:55 | 最終仕様の作成 | `261201-testfw-test-src-copy-rule-design.md` を作成 (作業単位 U1 から U7)。第 2 ゲートの承認待ち |
 | 2026-12-02 | 第 2 ゲートの通過 | 対話で、ユーザーが最終仕様を承認 (makefw 側の案件と同時)。作業の実施に着手 |
+| 2026-12-02 | 先行する単位の反映 | U1 から U5 を反映 (testfw f07a930 までと、ルート 5251ad7e で push) |
+| 2026-12-02 05:45 | makefw の実装と同時の単位の反映 | makefw 側の案件の U6 (Linux の局所テスト) の成功を確認し、U6 と U7 を実施。受入条件への適合と簡易 ADR を確認し、第 3 ゲートの手前で停止 |
 
 ## 反映と検証の記録
 
-未着手。作業後の対応箇所、検証結果、未完了項目を記録します。
+対応箇所:
+
+- U1、U2: `framework/testfw/docs/how-to-test.md` (規則と見分け方、inject の節の注記)、`framework/testfw/AGENTS.md` (既存の規則の書き換え)
+- U3、U4: ルートの `AGENTS.md` (自動生成物の項目)、`app/general/.agents/skills/create-unit-test/SKILL.md` (参照の 1 行)
+- U6: `framework/testfw/docs/how-to-test.md` の「単体テストのソース ファイルを指定する方法」の末尾の段落へ「複製を直接変更しても、次のビルドで生成し直されて変更は失われます。」を 1 行追記
+
+検証結果:
+
+- U6 の着手の条件: makefw 側の案件の作業 WBS で U1 から U6 が完了し、`source_classification_selftest.py` の 7 段階がすべて PASS (2026-12-02 05:35、Linux)。makefw 側の受入条件に、手編集した複製が警告の後に生成した内容へ戻ることが含まれ、局所テストの `regeneration of copied sources` が確認していることを確かめました。
+- U6 の検証コマンド: 追記した文の出現が 1 件、`how-to-test.md` の差分が追記 1 行だけ。
+- U7: `text_style_jp.py` の `--dry-run` の出力が空 (`--in-place` も変更なし)。`makeparts.md` の「ビルド ディレクトリ内のファイルを直接変更しないこと」の記載 (警告を表示してコピーを作り直し、直接加えた変更は失われる) と、追記した文が食い違わないことを目で確かめました。
+- 受入条件: 「対象成果物と合意版」の 6 項目すべてに適合 (段落の内容は最終仕様の「完成の姿」と一致)。
+
+未完了項目: なし。Windows 側の `make skills` (U4 の射影の同期) は先行する単位で実施済みです。
