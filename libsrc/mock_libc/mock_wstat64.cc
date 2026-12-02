@@ -6,8 +6,7 @@
 
 using namespace testing;
 
-int delegate_real_wstat64(const char *file, const int line, const char *func, const wchar_t *path,
-                          struct _stat64 *buf)
+int delegate_real_wstat64(const char *file, const int line, const char *func, const wchar_t *path, struct _stat64 *buf)
 {
     // avoid -Wunused-parameter
     (void)file;

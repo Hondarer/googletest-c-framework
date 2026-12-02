@@ -29,8 +29,7 @@ extern "C"
     extern BOOL mock_WSASetEvent(const char *, const int, const char *, WSAEVENT);
     extern BOOL mock_WSAResetEvent(const char *, const int, const char *, WSAEVENT);
     extern int mock_WSAEventSelect(const char *, const int, const char *, SOCKET, WSAEVENT, long);
-    extern int mock_WSAEnumNetworkEvents(const char *, const int, const char *, SOCKET, WSAEVENT,
-                                         LPWSANETWORKEVENTS);
+    extern int mock_WSAEnumNetworkEvents(const char *, const int, const char *, SOCKET, WSAEVENT, LPWSANETWORKEVENTS);
     extern DWORD mock_WSAWaitForMultipleEvents(const char *, const int, const char *, DWORD, const WSAEVENT *, BOOL,
                                                DWORD, BOOL);
     extern SOCKET mock_socket(const char *, const int, const char *, int, int, int);
@@ -69,12 +68,12 @@ extern "C"
             #define WSAGetLastError()               mock_WSAGetLastError(__FILE__, __LINE__, __func__)
             #define WSAPoll(fd_array, fds, timeout) mock_WSAPoll(__FILE__, __LINE__, __func__, fd_array, fds, timeout)
             #define WSAIoctl(s, io_control_code, in_buffer, in_size, out_buffer, out_size, bytes_returned, overlapped, \
-                             completion_routine)                                                                       \
-                mock_WSAIoctl(__FILE__, __LINE__, __func__, s, io_control_code, in_buffer, in_size, out_buffer,       \
+                             completion_routine) \
+                mock_WSAIoctl(__FILE__, __LINE__, __func__, s, io_control_code, in_buffer, in_size, out_buffer, \
                               out_size, bytes_returned, overlapped, completion_routine)
-            #define WSACreateEvent() mock_WSACreateEvent(__FILE__, __LINE__, __func__)
+            #define WSACreateEvent()     mock_WSACreateEvent(__FILE__, __LINE__, __func__)
             #define WSACloseEvent(event) mock_WSACloseEvent(__FILE__, __LINE__, __func__, event)
-            #define WSASetEvent(event) mock_WSASetEvent(__FILE__, __LINE__, __func__, event)
+            #define WSASetEvent(event)   mock_WSASetEvent(__FILE__, __LINE__, __func__, event)
             #define WSAResetEvent(event) mock_WSAResetEvent(__FILE__, __LINE__, __func__, event)
             #define WSAEventSelect(sock, event, network_events) \
                 mock_WSAEventSelect(__FILE__, __LINE__, __func__, sock, event, network_events)
@@ -82,14 +81,14 @@ extern "C"
                 mock_WSAEnumNetworkEvents(__FILE__, __LINE__, __func__, sock, event, network_events)
             #define WSAWaitForMultipleEvents(count, events, wait_all, timeout, alertable) \
                 mock_WSAWaitForMultipleEvents(__FILE__, __LINE__, __func__, count, events, wait_all, timeout, alertable)
-            #define socket(af, type, protocol)      mock_socket(__FILE__, __LINE__, __func__, af, type, protocol)
-            #define bind(s, name, namelen)          mock_bind(__FILE__, __LINE__, __func__, s, name, namelen)
-            #define listen(s, backlog)              mock_listen(__FILE__, __LINE__, __func__, s, backlog)
-            #define accept(s, addr, addrlen)        mock_accept(__FILE__, __LINE__, __func__, s, addr, addrlen)
-            #define connect(s, name, namelen)       mock_connect(__FILE__, __LINE__, __func__, s, name, namelen)
-            #define shutdown(s, how)                mock_shutdown(__FILE__, __LINE__, __func__, s, how)
-            #define closesocket(s)                  mock_closesocket(__FILE__, __LINE__, __func__, s)
-            #define ioctlsocket(s, cmd, argp)       mock_ioctlsocket(__FILE__, __LINE__, __func__, s, cmd, argp)
+            #define socket(af, type, protocol) mock_socket(__FILE__, __LINE__, __func__, af, type, protocol)
+            #define bind(s, name, namelen)     mock_bind(__FILE__, __LINE__, __func__, s, name, namelen)
+            #define listen(s, backlog)         mock_listen(__FILE__, __LINE__, __func__, s, backlog)
+            #define accept(s, addr, addrlen)   mock_accept(__FILE__, __LINE__, __func__, s, addr, addrlen)
+            #define connect(s, name, namelen)  mock_connect(__FILE__, __LINE__, __func__, s, name, namelen)
+            #define shutdown(s, how)           mock_shutdown(__FILE__, __LINE__, __func__, s, how)
+            #define closesocket(s)             mock_closesocket(__FILE__, __LINE__, __func__, s)
+            #define ioctlsocket(s, cmd, argp)  mock_ioctlsocket(__FILE__, __LINE__, __func__, s, cmd, argp)
             #define setsockopt(s, level, optname, optval, optlen) \
                 mock_setsockopt(__FILE__, __LINE__, __func__, s, level, optname, optval, optlen)
             #define getsockopt(s, level, optname, optval, optlen) \
@@ -126,9 +125,9 @@ extern BOOL delegate_real_WSASetEvent(const char *, const int, const char *, WSA
 extern BOOL delegate_real_WSAResetEvent(const char *, const int, const char *, WSAEVENT);
 extern int delegate_real_WSAEventSelect(const char *, const int, const char *, SOCKET, WSAEVENT, long);
 extern int delegate_real_WSAEnumNetworkEvents(const char *, const int, const char *, SOCKET, WSAEVENT,
-                                               LPWSANETWORKEVENTS);
-extern DWORD delegate_real_WSAWaitForMultipleEvents(const char *, const int, const char *, DWORD, const WSAEVENT *, BOOL,
-                                                     DWORD, BOOL);
+                                              LPWSANETWORKEVENTS);
+extern DWORD delegate_real_WSAWaitForMultipleEvents(const char *, const int, const char *, DWORD, const WSAEVENT *,
+                                                    BOOL, DWORD, BOOL);
 extern SOCKET delegate_real_socket(const char *, const int, const char *, int, int, int);
 extern int delegate_real_bind(const char *, const int, const char *, SOCKET, const struct sockaddr *, int);
 extern int delegate_real_listen(const char *, const int, const char *, SOCKET, int);

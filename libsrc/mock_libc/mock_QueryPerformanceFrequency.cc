@@ -6,7 +6,7 @@
 using namespace testing;
 
 BOOL delegate_fake_QueryPerformanceFrequency(const char *file, const int line, const char *func,
-                                            LARGE_INTEGER *frequency)
+                                             LARGE_INTEGER *frequency)
 {
     // avoid -Wunused-parameter
     (void)file;
@@ -23,7 +23,7 @@ BOOL delegate_fake_QueryPerformanceFrequency(const char *file, const int line, c
 }
 
 BOOL delegate_real_QueryPerformanceFrequency(const char *file, const int line, const char *func,
-                                            LARGE_INTEGER *frequency)
+                                             LARGE_INTEGER *frequency)
 {
     // avoid -Wunused-parameter
     (void)file;

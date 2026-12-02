@@ -15,8 +15,8 @@ UINT delegate_real_GetTempFileNameW(const char *file, const int line, const char
     return GetTempFileNameW(path_name, prefix_string, unique, temp_file_name);
 }
 
-UINT mock_GetTempFileNameW(const char *file, const int line, const char *func, LPCWSTR path_name,
-                           LPCWSTR prefix_string, UINT unique, LPWSTR temp_file_name)
+UINT mock_GetTempFileNameW(const char *file, const int line, const char *func, LPCWSTR path_name, LPCWSTR prefix_string,
+                           UINT unique, LPWSTR temp_file_name)
 {
     UINT mock_ret;
 
@@ -26,8 +26,7 @@ UINT mock_GetTempFileNameW(const char *file, const int line, const char *func, L
     }
     else
     {
-        mock_ret =
-            delegate_real_GetTempFileNameW(file, line, func, path_name, prefix_string, unique, temp_file_name);
+        mock_ret = delegate_real_GetTempFileNameW(file, line, func, path_name, prefix_string, unique, temp_file_name);
     }
 
     if (getTraceLevel() > TRACE_NONE)

@@ -43,7 +43,7 @@ extern "C"
     #endif // _WIN32
 
     #ifdef _WIN32
-        #define _stat64(path, buf) mock_stat64(__FILE__, __LINE__, __func__, path, buf)
+        #define _stat64(path, buf)  mock_stat64(__FILE__, __LINE__, __func__, path, buf)
         #define _wstat64(path, buf) mock_wstat64(__FILE__, __LINE__, __func__, path, buf)
     #endif
 

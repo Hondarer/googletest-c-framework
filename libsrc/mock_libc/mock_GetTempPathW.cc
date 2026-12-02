@@ -5,8 +5,7 @@
 
 using namespace testing;
 
-DWORD delegate_real_GetTempPathW(const char *file, const int line, const char *func, DWORD buffer_length,
-                                 LPWSTR buffer)
+DWORD delegate_real_GetTempPathW(const char *file, const int line, const char *func, DWORD buffer_length, LPWSTR buffer)
 {
     (void)file;
     (void)line;

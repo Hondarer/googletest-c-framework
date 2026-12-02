@@ -884,7 +884,7 @@ BOOL mock_WSAResetEvent(const char *file, const int line, const char *func, WSAE
 }
 
 int delegate_real_WSAEventSelect(const char *file, const int line, const char *func, SOCKET sock, WSAEVENT event,
-                                long network_events)
+                                 long network_events)
 {
     // avoid -Wunused-parameter
     (void)file;
@@ -913,8 +913,8 @@ int mock_WSAEventSelect(const char *file, const int line, const char *func, SOCK
     return mock_ret;
 }
 
-int delegate_real_WSAEnumNetworkEvents(const char *file, const int line, const char *func, SOCKET sock,
-                                       WSAEVENT event, LPWSANETWORKEVENTS network_events)
+int delegate_real_WSAEnumNetworkEvents(const char *file, const int line, const char *func, SOCKET sock, WSAEVENT event,
+                                       LPWSANETWORKEVENTS network_events)
 {
     // avoid -Wunused-parameter
     (void)file;
@@ -944,7 +944,7 @@ int mock_WSAEnumNetworkEvents(const char *file, const int line, const char *func
 }
 
 DWORD delegate_real_WSAWaitForMultipleEvents(const char *file, const int line, const char *func, DWORD count,
-                                              const WSAEVENT *events, BOOL wait_all, DWORD timeout, BOOL alertable)
+                                             const WSAEVENT *events, BOOL wait_all, DWORD timeout, BOOL alertable)
 {
     // avoid -Wunused-parameter
     (void)file;
@@ -955,19 +955,19 @@ DWORD delegate_real_WSAWaitForMultipleEvents(const char *file, const int line, c
 }
 
 DWORD mock_WSAWaitForMultipleEvents(const char *file, const int line, const char *func, DWORD count,
-                                     const WSAEVENT *events, BOOL wait_all, DWORD timeout, BOOL alertable)
+                                    const WSAEVENT *events, BOOL wait_all, DWORD timeout, BOOL alertable)
 {
     DWORD mock_ret;
 
     if (_mock_winsock != nullptr)
     {
-        mock_ret = _mock_winsock->WSAWaitForMultipleEvents(file, line, func, count, events, wait_all, timeout,
-                                                           alertable);
+        mock_ret =
+            _mock_winsock->WSAWaitForMultipleEvents(file, line, func, count, events, wait_all, timeout, alertable);
     }
     else
     {
-        mock_ret = delegate_real_WSAWaitForMultipleEvents(file, line, func, count, events, wait_all, timeout,
-                                                          alertable);
+        mock_ret =
+            delegate_real_WSAWaitForMultipleEvents(file, line, func, count, events, wait_all, timeout, alertable);
     }
 
     TRACE_WINSOCK_CALL(WSAWaitForMultipleEvents);

@@ -5,9 +5,8 @@
 
 using namespace testing;
 
-BOOL delegate_real_WriteFile(const char *file, const int line, const char *func, HANDLE file_handle,
-                             LPCVOID buffer, DWORD bytes_to_write, LPDWORD bytes_written,
-                             LPOVERLAPPED overlapped)
+BOOL delegate_real_WriteFile(const char *file, const int line, const char *func, HANDLE file_handle, LPCVOID buffer,
+                             DWORD bytes_to_write, LPDWORD bytes_written, LPOVERLAPPED overlapped)
 {
     // avoid -Wunused-parameter
     (void)file;
@@ -24,13 +23,13 @@ BOOL mock_WriteFile(const char *file, const int line, const char *func, HANDLE f
 
     if (_mock_windows != nullptr)
     {
-        mock_ret = _mock_windows->WriteFile(file, line, func, file_handle, buffer, bytes_to_write, bytes_written,
-                                            overlapped);
+        mock_ret =
+            _mock_windows->WriteFile(file, line, func, file_handle, buffer, bytes_to_write, bytes_written, overlapped);
     }
     else
     {
-        mock_ret = delegate_real_WriteFile(file, line, func, file_handle, buffer, bytes_to_write, bytes_written,
-                                          overlapped);
+        mock_ret =
+            delegate_real_WriteFile(file, line, func, file_handle, buffer, bytes_to_write, bytes_written, overlapped);
     }
 
     if (getTraceLevel() > TRACE_NONE)

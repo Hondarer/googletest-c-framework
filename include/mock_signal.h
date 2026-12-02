@@ -30,13 +30,12 @@ extern "C"
             #undef pthread_sigmask
         #endif
 
-        #define sigaction(signum, act, oldact) mock_sigaction(__FILE__, __LINE__, __func__, signum, act, oldact)
-        #define sigemptyset(set)               mock_sigemptyset(__FILE__, __LINE__, __func__, set)
-        #define sigaddset(set, signum)         mock_sigaddset(__FILE__, __LINE__, __func__, set, signum)
-        #define pthread_sigmask(how, set, oldset) \
-            mock_pthread_sigmask(__FILE__, __LINE__, __func__, how, set, oldset)
-        #define signal(signum, handler) mock_signal(__FILE__, __LINE__, __func__, signum, handler)
-        #define raise(signum)           mock_raise(__FILE__, __LINE__, __func__, signum)
+        #define sigaction(signum, act, oldact)    mock_sigaction(__FILE__, __LINE__, __func__, signum, act, oldact)
+        #define sigemptyset(set)                  mock_sigemptyset(__FILE__, __LINE__, __func__, set)
+        #define sigaddset(set, signum)            mock_sigaddset(__FILE__, __LINE__, __func__, set, signum)
+        #define pthread_sigmask(how, set, oldset) mock_pthread_sigmask(__FILE__, __LINE__, __func__, how, set, oldset)
+        #define signal(signum, handler)           mock_signal(__FILE__, __LINE__, __func__, signum, handler)
+        #define raise(signum)                     mock_raise(__FILE__, __LINE__, __func__, signum)
 
     #else // _IN_OVERRIDE_HEADER_SIGNAL_H
 

@@ -88,8 +88,7 @@ extern int mock__fileno(const char *, const int, const char *, FILE *);
         #define remove(path)             mock_remove(__FILE__, __LINE__, __func__, path)
         #define rename(oldpath, newpath) mock_rename(__FILE__, __LINE__, __func__, oldpath, newpath)
     #endif /* !__cplusplus */
-    #define setvbuf(stream, buffer, mode, size) \
-        mock_setvbuf(__FILE__, __LINE__, __func__, stream, buffer, mode, size)
+    #define setvbuf(stream, buffer, mode, size) mock_setvbuf(__FILE__, __LINE__, __func__, stream, buffer, mode, size)
     #ifndef _WIN32
         #define fdopen(fd, modes)              mock_fdopen(__FILE__, __LINE__, __func__, fd, modes)
         #define fseeko(stream, offset, whence) mock_fseeko(__FILE__, __LINE__, __func__, stream, offset, whence)

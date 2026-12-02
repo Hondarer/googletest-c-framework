@@ -8,7 +8,7 @@
 using namespace testing;
 
 PROCESSTRACE_HANDLE delegate_real_OpenTraceW(const char *file, const int line, const char *func,
-                                           PEVENT_TRACE_LOGFILEW logfile)
+                                             PEVENT_TRACE_LOGFILEW logfile)
 {
     // avoid -Wunused-parameter
     (void)file;

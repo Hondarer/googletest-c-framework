@@ -5,8 +5,7 @@
 
 using namespace testing;
 
-BOOL delegate_fake_QueryPerformanceCounter(const char *file, const int line, const char *func,
-                                            LARGE_INTEGER *counter)
+BOOL delegate_fake_QueryPerformanceCounter(const char *file, const int line, const char *func, LARGE_INTEGER *counter)
 {
     // avoid -Wunused-parameter
     (void)file;
@@ -22,8 +21,7 @@ BOOL delegate_fake_QueryPerformanceCounter(const char *file, const int line, con
     return TRUE;
 }
 
-BOOL delegate_real_QueryPerformanceCounter(const char *file, const int line, const char *func,
-                                            LARGE_INTEGER *counter)
+BOOL delegate_real_QueryPerformanceCounter(const char *file, const int line, const char *func, LARGE_INTEGER *counter)
 {
     // avoid -Wunused-parameter
     (void)file;

@@ -42,8 +42,8 @@ extern "C"
     #ifdef TESTFW_MOCK_STDLIB_FREE
         #define free(__ptr) mock_free(__FILE__, __LINE__, __func__, __ptr)
     #endif
-    #define getenv(__name)          mock_getenv(__FILE__, __LINE__, __func__, __name)
-    #define atexit(__function)      mock_atexit(__FILE__, __LINE__, __func__, __function)
+    #define getenv(__name)     mock_getenv(__FILE__, __LINE__, __func__, __name)
+    #define atexit(__function) mock_atexit(__FILE__, __LINE__, __func__, __function)
     #ifndef _WIN32
         #define realpath(__path, __resolved) mock_realpath(__FILE__, __LINE__, __func__, __path, __resolved)
     #endif // _WIN32
