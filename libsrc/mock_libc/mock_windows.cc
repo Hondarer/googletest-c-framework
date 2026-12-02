@@ -107,6 +107,7 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, OpenTraceW(_, _, _, _)).WillByDefault(Invoke(delegate_real_OpenTraceW));
     ON_CALL(*this, ProcessTrace(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ProcessTrace));
     ON_CALL(*this, CloseTrace(_, _, _, _)).WillByDefault(Invoke(delegate_real_CloseTrace));
+    ON_CALL(*this, ChangeServiceConfig2W(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ChangeServiceConfig2W));
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_windows);
 }

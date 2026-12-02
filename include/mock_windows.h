@@ -11,6 +11,7 @@
         #include <ws2tcpip.h>
         #include <windows.h>
         #include <evntrace.h>
+        #include <winsvc.h> /* WIN32_LEAN_AND_MEAN では取り込まれないため */
         #ifdef byte
             #undef byte /* C++17 std::byte と Windows SDK byte typedef の競合を解消 */
         #endif          /* byte */
@@ -121,6 +122,7 @@ extern "C"
     extern ULONG mock_ProcessTrace(const char *, const int, const char *, PROCESSTRACE_HANDLE *, ULONG, LPFILETIME,
                                    LPFILETIME);
     extern ULONG mock_CloseTrace(const char *, const int, const char *, PROCESSTRACE_HANDLE);
+    extern BOOL mock_ChangeServiceConfig2W(const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID);
 
         #ifdef __cplusplus
 }
@@ -293,6 +295,8 @@ extern "C"
             #define ProcessTrace(handle_array, handle_count, start_time, end_time) \
                 mock_ProcessTrace(__FILE__, __LINE__, __func__, handle_array, handle_count, start_time, end_time)
             #define CloseTrace(trace_handle) mock_CloseTrace(__FILE__, __LINE__, __func__, trace_handle)
+            #define ChangeServiceConfig2W(service, info_level, info) \
+                mock_ChangeServiceConfig2W(__FILE__, __LINE__, __func__, service, info_level, info)
 
         #else // _IN_OVERRIDE_HEADER_WINDOWS_H
 
@@ -412,6 +416,7 @@ extern PROCESSTRACE_HANDLE delegate_real_OpenTraceW(const char *, const int, con
 extern ULONG delegate_real_ProcessTrace(const char *, const int, const char *, PROCESSTRACE_HANDLE *, ULONG, LPFILETIME,
                                         LPFILETIME);
 extern ULONG delegate_real_CloseTrace(const char *, const int, const char *, PROCESSTRACE_HANDLE);
+extern BOOL delegate_real_ChangeServiceConfig2W(const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID);
 
 class Mock_windows
 {
@@ -531,6 +536,7 @@ class Mock_windows
     MOCK_METHOD(ULONG, ProcessTrace,
                 (const char *, const int, const char *, PROCESSTRACE_HANDLE *, ULONG, LPFILETIME, LPFILETIME));
     MOCK_METHOD(ULONG, CloseTrace, (const char *, const int, const char *, PROCESSTRACE_HANDLE));
+    MOCK_METHOD(BOOL, ChangeServiceConfig2W, (const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID));
 
     void switch_to_real_time();
     void switch_to_mock_time();
