@@ -2,12 +2,12 @@
 #define _MOCK_SYSTEMD_H
 
 /*
- * libsystemd の sd-event.h、sd-daemon.h、sd-bus.h の mock です。
+ * libsystemd の sd-event.h、sd-daemon.h、sd-bus.h、sd-login.h の mock です。
  * テスト対象 (TEST_SRCS) では、include_override/systemd/ の override ヘッダーが本ヘッダーを取り込み、
  * 呼び出しを mock_sd_* へ置き換えます。mock_sd_* は、Mock_systemd が生成されていれば委譲し、
  * なければ libsystemd の実関数を呼びます。
  * 関数名を置き換えるため、実物の libsystemd と同時にリンクできます。
- * どの override から先に取り込まれても、3 種類のマクロをまとめて定義します。
+ * どの override から先に取り込まれても、4 種類のマクロをまとめて定義します。
  * 先に取り込んだ側のインクルード ガードで、後から入る mock_systemd.h は空になるためです。
  */
 
@@ -19,6 +19,7 @@
     #include <systemd/sd-bus.h>
     #include <systemd/sd-daemon.h>
     #include <systemd/sd-event.h>
+    #include <systemd/sd-login.h>
 
     #ifdef __cplusplus
 extern "C"
@@ -58,13 +59,20 @@ extern "C"
     extern int mock_sd_bus_message_is_method_error(const char *, const int, const char *, sd_bus_message *,
                                                    const char *);
     extern const sd_bus_error *mock_sd_bus_message_get_error(const char *, const int, const char *, sd_bus_message *);
+    extern int mock_sd_get_sessions(const char *, const int, const char *, char ***);
+    extern int mock_sd_session_get_uid(const char *, const int, const char *, const char *, uid_t *);
+    extern int mock_sd_session_get_state(const char *, const int, const char *, const char *, char **);
+    extern int mock_sd_session_get_class(const char *, const int, const char *, const char *, char **);
+    extern int mock_sd_session_is_remote(const char *, const int, const char *, const char *);
+    extern int mock_sd_session_get_display(const char *, const int, const char *, const char *, char **);
+    extern int mock_sd_seat_get_active(const char *, const int, const char *, const char *, char **, uid_t *);
 
     #ifdef __cplusplus
 }
     #endif
 
     #if defined(_IN_OVERRIDE_HEADER_SYSTEMD_SD_EVENT_H) || defined(_IN_OVERRIDE_HEADER_SYSTEMD_SD_DAEMON_H) || \
-        defined(_IN_OVERRIDE_HEADER_SYSTEMD_SD_BUS_H)
+        defined(_IN_OVERRIDE_HEADER_SYSTEMD_SD_BUS_H) || defined(_IN_OVERRIDE_HEADER_SYSTEMD_SD_LOGIN_H)
 
         #define sd_event_new(e)   mock_sd_event_new(__FILE__, __LINE__, __func__, e)
         #define sd_event_unref(e) mock_sd_event_unref(__FILE__, __LINE__, __func__, e)
@@ -104,7 +112,18 @@ extern "C"
         #define sd_bus_error_free(e)    mock_sd_bus_error_free(__FILE__, __LINE__, __func__, e)
         #define sd_bus_message_is_method_error(m, name) \
             mock_sd_bus_message_is_method_error(__FILE__, __LINE__, __func__, m, name)
-        #define sd_bus_message_get_error(m) mock_sd_bus_message_get_error(__FILE__, __LINE__, __func__, m)
+        #define sd_bus_message_get_error(m)      mock_sd_bus_message_get_error(__FILE__, __LINE__, __func__, m)
+        #define sd_get_sessions(sessions)        mock_sd_get_sessions(__FILE__, __LINE__, __func__, sessions)
+        #define sd_session_get_uid(session, uid) mock_sd_session_get_uid(__FILE__, __LINE__, __func__, session, uid)
+        #define sd_session_get_state(session, state) \
+            mock_sd_session_get_state(__FILE__, __LINE__, __func__, session, state)
+        #define sd_session_get_class(session, clazz) \
+            mock_sd_session_get_class(__FILE__, __LINE__, __func__, session, clazz)
+        #define sd_session_is_remote(session) mock_sd_session_is_remote(__FILE__, __LINE__, __func__, session)
+        #define sd_session_get_display(session, display) \
+            mock_sd_session_get_display(__FILE__, __LINE__, __func__, session, display)
+        #define sd_seat_get_active(seat, session, uid) \
+            mock_sd_seat_get_active(__FILE__, __LINE__, __func__, seat, session, uid)
 
     #else // _IN_OVERRIDE_HEADER_SYSTEMD_*
 
@@ -149,6 +168,13 @@ extern int delegate_real_sd_bus_message_is_method_error(const char *, const int,
                                                         const char *);
 extern const sd_bus_error *delegate_real_sd_bus_message_get_error(const char *, const int, const char *,
                                                                   sd_bus_message *);
+extern int delegate_real_sd_get_sessions(const char *, const int, const char *, char ***);
+extern int delegate_real_sd_session_get_uid(const char *, const int, const char *, const char *, uid_t *);
+extern int delegate_real_sd_session_get_state(const char *, const int, const char *, const char *, char **);
+extern int delegate_real_sd_session_get_class(const char *, const int, const char *, const char *, char **);
+extern int delegate_real_sd_session_is_remote(const char *, const int, const char *, const char *);
+extern int delegate_real_sd_session_get_display(const char *, const int, const char *, const char *, char **);
+extern int delegate_real_sd_seat_get_active(const char *, const int, const char *, const char *, char **, uid_t *);
 
 class Mock_systemd
 {
@@ -194,6 +220,13 @@ class Mock_systemd
                 (const char *, const int, const char *, sd_bus_message *, const char *));
     MOCK_METHOD(const sd_bus_error *, sd_bus_message_get_error,
                 (const char *, const int, const char *, sd_bus_message *));
+    MOCK_METHOD(int, sd_get_sessions, (const char *, const int, const char *, char ***));
+    MOCK_METHOD(int, sd_session_get_uid, (const char *, const int, const char *, const char *, uid_t *));
+    MOCK_METHOD(int, sd_session_get_state, (const char *, const int, const char *, const char *, char **));
+    MOCK_METHOD(int, sd_session_get_class, (const char *, const int, const char *, const char *, char **));
+    MOCK_METHOD(int, sd_session_is_remote, (const char *, const int, const char *, const char *));
+    MOCK_METHOD(int, sd_session_get_display, (const char *, const int, const char *, const char *, char **));
+    MOCK_METHOD(int, sd_seat_get_active, (const char *, const int, const char *, const char *, char **, uid_t *));
 
     Mock_systemd();
     virtual ~Mock_systemd();

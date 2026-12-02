@@ -45,6 +45,13 @@ Mock_systemd::Mock_systemd()
     ON_CALL(*this, sd_bus_message_is_method_error(_, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_sd_bus_message_is_method_error));
     ON_CALL(*this, sd_bus_message_get_error(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_message_get_error));
+    ON_CALL(*this, sd_get_sessions(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_get_sessions));
+    ON_CALL(*this, sd_session_get_uid(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_get_uid));
+    ON_CALL(*this, sd_session_get_state(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_get_state));
+    ON_CALL(*this, sd_session_get_class(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_get_class));
+    ON_CALL(*this, sd_session_is_remote(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_is_remote));
+    ON_CALL(*this, sd_session_get_display(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_get_display));
+    ON_CALL(*this, sd_seat_get_active(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_seat_get_active));
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_systemd);
 }
 
