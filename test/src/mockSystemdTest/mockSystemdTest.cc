@@ -34,15 +34,17 @@ TEST(mockSystemdTest, intercepts_calls_via_override_headers)
 {
     // Arrange
     Mock_systemd mock_systemd;
-    EXPECT_CALL(mock_systemd, sd_notify(_, _, _, 0, StrEq("READY=1")))
-        .WillOnce(Return(1)); // [確認_正常系] - sd_notify が mock_systemd へ委譲されること。
-    EXPECT_CALL(mock_systemd, sd_bus_message_is_method_error(_, _, _, nullptr, StrEq("org.example.Err")))
-        .WillOnce(Return(1)); // [確認_正常系] - sd_bus_message_is_method_error が mock_systemd へ委譲されること。
 
     // Pre-Assert
+    EXPECT_CALL(mock_systemd, sd_notify(_, _, _, 0, StrEq("READY=1")))
+        .WillOnce(Return(1)); // [Pre-Assert確認_正常系] - sd_notify() が 1 回呼び出されること。
+                              // [Pre-Assert手順] - sd_notify() から 1 を返す。
+    EXPECT_CALL(mock_systemd, sd_bus_message_is_method_error(_, _, _, nullptr, StrEq("org.example.Err")))
+        .WillOnce(Return(1)); // [Pre-Assert確認_正常系] - sd_bus_message_is_method_error() が 1 回呼び出されること。
+                              // [Pre-Assert手順] - sd_bus_message_is_method_error() から 1 を返す。
 
     // Act
-    int actual_ret_notify = mock_systemd_target_notify("READY=1"); // [手順] - override 経由で sd_notify を呼び出す。
+    int actual_ret_notify = mock_systemd_target_notify("READY=1"); // [手順] - override 経由で sd_notify() を呼び出す。
     int actual_ret_bus = mock_systemd_target_bus_is_error(
         nullptr, "org.example.Err"); // [手順] - override 経由で sd_bus 関数を呼び出す。
 
