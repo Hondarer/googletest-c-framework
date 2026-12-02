@@ -1,0 +1,228 @@
+"""テストのビルド時の入力の署名 (obj/build_input.signature) と test.stamp の判定を、一時的なワークスペースで確認する。
+
+次の 2 つの場面を、実際の make test で再現する。
+  1. ソースの内容を変えて更新時刻を実行ファイルより古くした場合に、make test が作り直して新しいテストを実行する。
+  2. 実行ファイルを作り直した後の make test が、実行を省略しない。
+"""
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+# 埋め込み版 Python (._pth) はスクリプトのディレクトリを sys.path に入れないため、明示的に追加する。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# Windows の subprocess は System32 を PATH より先に探すため、名前だけで起動すると
+# WSL の bash.exe を選ぶことがある。PATH 上の bash (Git Bash など) を明示して使う。
+# see: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw
+BASH = shutil.which("bash") or "bash"
+
+TESTFW = Path(__file__).resolve().parents[1]
+MAKEFW = TESTFW.parent / "makefw"
+
+SKIPPING = "INFO: Skipping test (dependencies are unchanged and clean)"
+REBUILDING = "INFO: Rebuilding test"
+
+TEST_SOURCE = """#include <gtest/gtest.h>
+#include <cstdio>
+TEST(BuildInput, Marker) {{
+    std::printf("MARKER={marker}\\n");
+#ifdef VARIANT
+    std::printf("VARIANT=%d\\n", VARIANT);
+#endif
+    EXPECT_TRUE(true);
+}}
+int main(int argc, char **argv) {{
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}}
+"""
+
+
+class BuildInputSignatureTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """テスト ディレクトリが使う testfw のライブラリまで作ったワークスペースを、1 回だけ用意する。"""
+        temp = tempfile.TemporaryDirectory(prefix="testfw build input template ")
+        cls.addClassCleanup(temp.cleanup)
+        cls.template = Path(temp.name).resolve() / "workspace"
+        (cls.template / "framework/testfw").mkdir(parents=True)
+        for directory in ("makefiles", "bin_internal"):
+            shutil.copytree(MAKEFW / directory, cls.template / "framework/makefw" / directory)
+        for directory in ("bin_internal", "include", "include_internal", "include_override", "libsrc"):
+            shutil.copytree(TESTFW / directory, cls.template / "framework/testfw" / directory)
+        # テスト ディレクトリの上位にある makepart.mk と makefile も、実際の配置のまま使う。
+        for name in ("makepart.mk", "makefile"):
+            shutil.copyfile(TESTFW / name, cls.template / "framework/testfw" / name)
+        (cls.template / "framework/testfw/test/src").mkdir(parents=True)
+        shutil.copyfile(TESTFW / "test/makefile", cls.template / "framework/testfw/test/makefile")
+        shutil.copyfile(TESTFW / "test/src/makefile", cls.template / "framework/testfw/test/src/makefile")
+        # Google Test の配布物は大きいため、可能ならシンボリック リンクで共有する。
+        gtest = cls.template / "framework/testfw/gtest"
+        try:
+            os.symlink(TESTFW / "gtest", gtest, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            shutil.copytree(TESTFW / "gtest", gtest)
+        (cls.template / ".workspaceRoot").touch()
+        cls.env = cls.base_env(cls.template)
+        for library in ("test_com", "testfw_gtest_main"):
+            result = subprocess.run(
+                ["make", "--no-print-directory", "-C", str(cls.template / "framework/testfw/libsrc" / library)],
+                env=cls.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                encoding="utf-8", timeout=900,
+            )
+            if result.returncode:
+                raise RuntimeError(result.stdout)
+
+    @staticmethod
+    def base_env(root):
+        env = {
+            key: value for key, value in os.environ.items()
+            if key not in (
+                "TEST_SRCS", "ADD_SRCS", "MAKEFW_TEST_LIBS", "WORKSPACE_DIR", "MAKEFW_WORKSPACE_DIR",
+                "MAKEFW_HOME", "TESTFW_HOME", "GTEST_FILTER", "MAKEFW_TEST_FORCE", "TESTFW_QUICKTEST",
+                "DEFINES", "BUILD_INPUT_TEST_DEFINE", "MAKEFLAGS", "MFLAGS",
+            )
+        }
+        env["MAKEFW_HOME"] = (root / "framework/makefw").as_posix()
+        env["TESTFW_HOME"] = (root / "framework/testfw").as_posix()
+        return env
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="testfw build input ")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve() / "workspace"
+        shutil.copytree(self.template, self.root, symlinks=True)
+        self.env = self.base_env(self.root)
+        self.leaf = self.root / "framework/testfw/test/src/buildInputTest"
+        self.leaf.mkdir(parents=True)
+        # framework 配下のテストには app/makepart.mk が適用されないため、Google Test のリンクを明示する。
+        shutil.copyfile(TESTFW / "test/src/mockSystemdTest/makefile", self.leaf / "makefile")
+        self.write_source("one")
+        with open(self.leaf / "makepart.mk", "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("LINK_TEST = 1\nDEFINES += $(BUILD_INPUT_TEST_DEFINE)\n")
+            if os.name == "nt":
+                handle.write("LIBSDIR += $(TESTFW_HOME)/lib/$(TARGET_ARCH)/$(MSVC_CRT_SUBDIR)\n")
+            else:
+                handle.write("LIBSDIR += $(TESTFW_HOME)/lib/$(TARGET_ARCH)\n")
+
+    def write_source(self, marker):
+        with open(self.leaf / "buildInputTest.cc", "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(TEST_SOURCE.format(marker=marker))
+
+    def make(self, *arguments, env=None):
+        return subprocess.run(
+            ["make", "--no-print-directory", "-C", str(self.leaf), *arguments],
+            env=env or self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", timeout=900,
+        )
+
+    def make_ok(self, *arguments, env=None):
+        result = self.make(*arguments, env=env)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        return result.stdout
+
+    @property
+    def executable(self):
+        return self.leaf / "bin" / (self.leaf.name + (".exe" if os.name == "nt" else ""))
+
+    @property
+    def record(self):
+        return self.leaf / "obj" / "build_input.signature"
+
+    def test_record_is_written_after_link(self):
+        self.make_ok("build")
+        self.assertTrue(self.executable.is_file())
+        text = self.record.read_text(encoding="utf-8")
+        self.assertIn("buildInputTest.cc", text)
+        self.assertFalse((self.leaf / "obj/build_input.signature.pending").exists())
+
+    def test_record_is_not_touched_by_dry_run(self):
+        self.make_ok("-n", "build")
+        self.assertFalse(self.record.exists())
+        self.make_ok("build")
+        before = self.record.read_bytes()
+        self.write_source("two")
+        self.make_ok("-n", "build")
+        self.assertEqual(self.record.read_bytes(), before)
+        self.assertTrue(self.executable.is_file())
+        self.make_ok("-n", "test")
+        self.assertEqual(self.record.read_bytes(), before)
+        self.assertTrue(self.executable.is_file())
+
+    def test_link_failure_removes_record(self):
+        self.make_ok("build")
+        self.assertTrue(self.record.is_file())
+        self.write_source("one")
+        env = dict(self.env, LIBS="no_such_library_for_build_input_test")
+        result = self.make("build", env=env)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertFalse(self.record.exists(), result.stdout)
+
+    def test_older_modified_source_rebuilds_and_runs_new_test(self):
+        # 場面 1: 内容を変えたソースの更新時刻が実行ファイルより古い。
+        first = self.make_ok("test")
+        self.assertIn("MARKER=one", first)
+        self.assertNotIn(REBUILDING, first)
+        self.assertTrue(self.record.is_file())
+
+        self.write_source("two")
+        old = time.time() - 3600
+        os.utime(self.leaf / "buildInputTest.cc", (old, old))
+        self.assertLess((self.leaf / "buildInputTest.cc").stat().st_mtime, self.executable.stat().st_mtime)
+
+        second = self.make_ok("test")
+        self.assertIn(REBUILDING, second)
+        self.assertIn("MARKER=two", second)
+        self.assertNotIn("MARKER=one", second)
+        self.assertNotIn(SKIPPING, second)
+
+        # 作り直した後は、記録が現在の入力と一致し、再び作り直さずに省略する。
+        third = self.make_ok("test")
+        self.assertNotIn(REBUILDING, third)
+        self.assertIn(SKIPPING, third)
+
+    def test_missing_record_rebuilds(self):
+        self.make_ok("test")
+        self.record.unlink()
+        second = self.make_ok("test")
+        self.assertIn(REBUILDING, second)
+        self.assertTrue(self.record.is_file())
+
+    def test_unchanged_inputs_are_skipped(self):
+        self.make_ok("test")
+        second = self.make_ok("test")
+        self.assertIn(SKIPPING, second)
+        self.assertNotIn(REBUILDING, second)
+
+    def test_rebuilt_executable_is_not_skipped(self):
+        # 場面 2: 入力の署名が同じでも、実行ファイルを作り直した後の make test は省略しない。
+        first = self.make_ok("test")
+        self.assertIn("MARKER=one", first)
+        self.assertIn(SKIPPING, self.make_ok("test"))
+        record = self.record.read_bytes()
+
+        shutil.rmtree(self.leaf / "obj")
+        before = self.executable.read_bytes()
+        self.executable.unlink()
+        self.make_ok("build", env=dict(self.env, BUILD_INPUT_TEST_DEFINE="VARIANT=2"))
+        self.assertNotEqual(self.executable.read_bytes(), before)
+        self.assertTrue(self.record.is_file())
+        self.assertEqual(self.record.read_bytes(), record)
+
+        # makepart.mk が参照する環境変数は入力の署名に含まれない。実行ファイルの内容の差だけが再実行の根拠になる。
+        third = self.make_ok("test", env=self.env)
+        self.assertNotIn(SKIPPING, third)
+        self.assertNotIn(REBUILDING, third)
+        self.assertIn("MARKER=one", third)
+        self.assertIn("VARIANT=2", third)
+        self.assertIn(SKIPPING, self.make_ok("test"))
+
+
+if __name__ == "__main__":
+    unittest.main()
