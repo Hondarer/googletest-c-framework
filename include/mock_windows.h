@@ -103,6 +103,9 @@ extern "C"
                                          DWORD, PDWORD);
     extern BOOL mock_ProcessIdToSessionId(const char *, const int, const char *, DWORD, DWORD *);
     extern BOOL mock_GetNamedPipeClientProcessId(const char *, const int, const char *, HANDLE, PULONG);
+    extern BOOL mock_GetNamedPipeServerProcessId(const char *, const int, const char *, HANDLE, PULONG);
+    extern BOOL mock_GetQueuedCompletionStatus(const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR,
+                                               LPOVERLAPPED *, DWORD);
     extern DWORD mock_GetTempPathW(const char *, const int, const char *, DWORD, LPWSTR);
     extern UINT mock_GetTempFileNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR);
     extern HMODULE mock_GetModuleHandleW(const char *, const int, const char *, LPCWSTR);
@@ -263,6 +266,12 @@ extern "C"
                 mock_ProcessIdToSessionId(__FILE__, __LINE__, __func__, process_id, session_id)
             #define GetNamedPipeClientProcessId(pipe, client_process_id) \
                 mock_GetNamedPipeClientProcessId(__FILE__, __LINE__, __func__, pipe, client_process_id)
+            #define GetNamedPipeServerProcessId(pipe, server_process_id) \
+                mock_GetNamedPipeServerProcessId(__FILE__, __LINE__, __func__, pipe, server_process_id)
+            #define GetQueuedCompletionStatus(completion_port, bytes_transferred, completion_key, overlapped, \
+                                              milliseconds) \
+                mock_GetQueuedCompletionStatus(__FILE__, __LINE__, __func__, completion_port, bytes_transferred, \
+                                               completion_key, overlapped, milliseconds)
             #define GetTempPathW(buffer_length, buffer) \
                 mock_GetTempPathW(__FILE__, __LINE__, __func__, buffer_length, buffer)
             #define GetTempFileNameW(path_name, prefix_string, unique, temp_file_name) \
@@ -385,6 +394,9 @@ extern BOOL delegate_real_GetTokenInformation(const char *, const int, const cha
                                               LPVOID, DWORD, PDWORD);
 extern BOOL delegate_real_ProcessIdToSessionId(const char *, const int, const char *, DWORD, DWORD *);
 extern BOOL delegate_real_GetNamedPipeClientProcessId(const char *, const int, const char *, HANDLE, PULONG);
+extern BOOL delegate_real_GetNamedPipeServerProcessId(const char *, const int, const char *, HANDLE, PULONG);
+extern BOOL delegate_real_GetQueuedCompletionStatus(const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR,
+                                                    LPOVERLAPPED *, DWORD);
 extern DWORD delegate_real_GetTempPathW(const char *, const int, const char *, DWORD, LPWSTR);
 extern UINT delegate_real_GetTempFileNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR);
 extern HMODULE delegate_real_GetModuleHandleW(const char *, const int, const char *, LPCWSTR);
@@ -497,6 +509,9 @@ class Mock_windows
                 (const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID, DWORD, PDWORD));
     MOCK_METHOD(BOOL, ProcessIdToSessionId, (const char *, const int, const char *, DWORD, DWORD *));
     MOCK_METHOD(BOOL, GetNamedPipeClientProcessId, (const char *, const int, const char *, HANDLE, PULONG));
+    MOCK_METHOD(BOOL, GetNamedPipeServerProcessId, (const char *, const int, const char *, HANDLE, PULONG));
+    MOCK_METHOD(BOOL, GetQueuedCompletionStatus,
+                (const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR, LPOVERLAPPED *, DWORD));
     MOCK_METHOD(DWORD, GetTempPathW, (const char *, const int, const char *, DWORD, LPWSTR));
     MOCK_METHOD(UINT, GetTempFileNameW,
                 (const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR));
