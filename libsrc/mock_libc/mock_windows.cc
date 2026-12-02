@@ -87,6 +87,22 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, GetOverlappedResult(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetOverlappedResult));
     ON_CALL(*this, GetTokenInformation(_, _, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetTokenInformation));
+    ON_CALL(*this, OpenProcessToken(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_OpenProcessToken));
+    ON_CALL(*this, OpenThreadToken(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_OpenThreadToken));
+    ON_CALL(*this, DuplicateTokenEx(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_DuplicateTokenEx));
+    ON_CALL(*this, SetTokenInformation(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetTokenInformation));
+    ON_CALL(*this, LookupAccountNameW(_, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_LookupAccountNameW));
+    ON_CALL(*this, LookupAccountSidW(_, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_LookupAccountSidW));
+    ON_CALL(*this, LogonUserW(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_LogonUserW));
+    ON_CALL(*this, CreateProcessAsUserW(_, _, _, _, _, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_CreateProcessAsUserW));
+    ON_CALL(*this, CreateProcessWithTokenW(_, _, _, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_CreateProcessWithTokenW));
+    ON_CALL(*this, CreateProcessWithLogonW(_, _, _, _, _, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_CreateProcessWithLogonW));
+    ON_CALL(*this, AllocateLocallyUniqueId(_, _, _, _)).WillByDefault(Invoke(delegate_real_AllocateLocallyUniqueId));
     ON_CALL(*this, ProcessIdToSessionId(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_ProcessIdToSessionId));
     ON_CALL(*this, GetNamedPipeClientProcessId(_, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetNamedPipeClientProcessId));
@@ -102,8 +118,7 @@ Mock_windows::Mock_windows()
         .WillByDefault(Invoke(delegate_real_CompareStringOrdinal));
     ON_CALL(*this, StartTraceW(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_StartTraceW));
     ON_CALL(*this, ControlTraceW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ControlTraceW));
-    ON_CALL(*this, EnableTraceEx2(_, _, _, _, _, _, _, _, _, _, _))
-        .WillByDefault(Invoke(delegate_real_EnableTraceEx2));
+    ON_CALL(*this, EnableTraceEx2(_, _, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_EnableTraceEx2));
     ON_CALL(*this, OpenTraceW(_, _, _, _)).WillByDefault(Invoke(delegate_real_OpenTraceW));
     ON_CALL(*this, ProcessTrace(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ProcessTrace));
     ON_CALL(*this, CloseTrace(_, _, _, _)).WillByDefault(Invoke(delegate_real_CloseTrace));

@@ -24,6 +24,11 @@ Mock_unistd::Mock_unistd()
     ON_CALL(*this, read(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_read));
     ON_CALL(*this, write(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_write));
     ON_CALL(*this, geteuid(_, _, _)).WillByDefault(Invoke(delegate_real_geteuid));
+    ON_CALL(*this, getuid(_, _, _)).WillByDefault(Invoke(delegate_real_getuid));
+    ON_CALL(*this, getgid(_, _, _)).WillByDefault(Invoke(delegate_real_getgid));
+    ON_CALL(*this, getegid(_, _, _)).WillByDefault(Invoke(delegate_real_getegid));
+    ON_CALL(*this, setresuid(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_setresuid));
+    ON_CALL(*this, setresgid(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_setresgid));
     ON_CALL(*this, getpid(_, _, _)).WillByDefault(Invoke(delegate_real_getpid));
     ON_CALL(*this, kill(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_kill));
     ON_CALL(*this, pipe(_, _, _, _)).WillByDefault(Invoke(delegate_real_pipe));

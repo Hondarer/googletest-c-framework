@@ -102,6 +102,27 @@ extern "C"
     extern BOOL mock_GetOverlappedResult(const char *, const int, const char *, HANDLE, LPOVERLAPPED, LPDWORD, BOOL);
     extern BOOL mock_GetTokenInformation(const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID,
                                          DWORD, PDWORD);
+    extern BOOL mock_OpenProcessToken(const char *, const int, const char *, HANDLE, DWORD, PHANDLE);
+    extern BOOL mock_OpenThreadToken(const char *, const int, const char *, HANDLE, DWORD, BOOL, PHANDLE);
+    extern BOOL mock_DuplicateTokenEx(const char *, const int, const char *, HANDLE, DWORD, LPSECURITY_ATTRIBUTES,
+                                      SECURITY_IMPERSONATION_LEVEL, TOKEN_TYPE, PHANDLE);
+    extern BOOL mock_SetTokenInformation(const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID,
+                                         DWORD);
+    extern BOOL mock_LookupAccountNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, PSID, LPDWORD, LPWSTR,
+                                        LPDWORD, PSID_NAME_USE);
+    extern BOOL mock_LookupAccountSidW(const char *, const int, const char *, LPCWSTR, PSID, LPWSTR, LPDWORD, LPWSTR,
+                                       LPDWORD, PSID_NAME_USE);
+    extern BOOL mock_LogonUserW(const char *, const int, const char *, LPCWSTR, LPCWSTR, LPCWSTR, DWORD, DWORD,
+                                PHANDLE);
+    extern BOOL mock_CreateProcessAsUserW(const char *, const int, const char *, HANDLE, LPCWSTR, LPWSTR,
+                                          LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID, LPCWSTR,
+                                          LPSTARTUPINFOW, LPPROCESS_INFORMATION);
+    extern BOOL mock_CreateProcessWithTokenW(const char *, const int, const char *, HANDLE, DWORD, LPCWSTR, LPWSTR,
+                                             DWORD, LPVOID, LPCWSTR, LPSTARTUPINFOW, LPPROCESS_INFORMATION);
+    extern BOOL mock_CreateProcessWithLogonW(const char *, const int, const char *, LPCWSTR, LPCWSTR, LPCWSTR, DWORD,
+                                             LPCWSTR, LPWSTR, DWORD, LPVOID, LPCWSTR, LPSTARTUPINFOW,
+                                             LPPROCESS_INFORMATION);
+    extern BOOL mock_AllocateLocallyUniqueId(const char *, const int, const char *, PLUID);
     extern BOOL mock_ProcessIdToSessionId(const char *, const int, const char *, DWORD, DWORD *);
     extern BOOL mock_GetNamedPipeClientProcessId(const char *, const int, const char *, HANDLE, PULONG);
     extern BOOL mock_GetNamedPipeServerProcessId(const char *, const int, const char *, HANDLE, PULONG);
@@ -264,6 +285,48 @@ extern "C"
                                         token_information_length, return_length) \
                 mock_GetTokenInformation(__FILE__, __LINE__, __func__, token_handle, token_information_class, \
                                          token_information, token_information_length, return_length)
+            #define OpenProcessToken(process_handle, desired_access, token_handle) \
+                mock_OpenProcessToken(__FILE__, __LINE__, __func__, process_handle, desired_access, token_handle)
+            #define OpenThreadToken(thread_handle, desired_access, open_as_self, token_handle) \
+                mock_OpenThreadToken(__FILE__, __LINE__, __func__, thread_handle, desired_access, open_as_self, \
+                                     token_handle)
+            #define DuplicateTokenEx(existing_token, desired_access, token_attributes, impersonation_level, \
+                                     token_type, new_token) \
+                mock_DuplicateTokenEx(__FILE__, __LINE__, __func__, existing_token, desired_access, token_attributes, \
+                                      impersonation_level, token_type, new_token)
+            #define SetTokenInformation(token_handle, token_information_class, token_information, \
+                                        token_information_length) \
+                mock_SetTokenInformation(__FILE__, __LINE__, __func__, token_handle, token_information_class, \
+                                         token_information, token_information_length)
+            #define LookupAccountNameW(system_name, account_name, sid, sid_size, referenced_domain_name, \
+                                       referenced_domain_name_size, use) \
+                mock_LookupAccountNameW(__FILE__, __LINE__, __func__, system_name, account_name, sid, sid_size, \
+                                        referenced_domain_name, referenced_domain_name_size, use)
+            #define LookupAccountSidW(system_name, sid, name, name_size, referenced_domain_name, \
+                                      referenced_domain_name_size, use) \
+                mock_LookupAccountSidW(__FILE__, __LINE__, __func__, system_name, sid, name, name_size, \
+                                       referenced_domain_name, referenced_domain_name_size, use)
+            #define LogonUserW(username, domain, password, logon_type, logon_provider, token) \
+                mock_LogonUserW(__FILE__, __LINE__, __func__, username, domain, password, logon_type, logon_provider, \
+                                token)
+            #define CreateProcessAsUserW(token, application_name, command_line, process_attributes, thread_attributes, \
+                                         inherit_handles, creation_flags, environment, current_directory, \
+                                         startup_info, process_information) \
+                mock_CreateProcessAsUserW(__FILE__, __LINE__, __func__, token, application_name, command_line, \
+                                          process_attributes, thread_attributes, inherit_handles, creation_flags, \
+                                          environment, current_directory, startup_info, process_information)
+            #define CreateProcessWithTokenW(token, logon_flags, application_name, command_line, creation_flags, \
+                                            environment, current_directory, startup_info, process_information) \
+                mock_CreateProcessWithTokenW(__FILE__, __LINE__, __func__, token, logon_flags, application_name, \
+                                             command_line, creation_flags, environment, current_directory, \
+                                             startup_info, process_information)
+            #define CreateProcessWithLogonW(username, domain, password, logon_flags, application_name, command_line, \
+                                            creation_flags, environment, current_directory, startup_info, \
+                                            process_information) \
+                mock_CreateProcessWithLogonW(__FILE__, __LINE__, __func__, username, domain, password, logon_flags, \
+                                             application_name, command_line, creation_flags, environment, \
+                                             current_directory, startup_info, process_information)
+            #define AllocateLocallyUniqueId(luid) mock_AllocateLocallyUniqueId(__FILE__, __LINE__, __func__, luid)
             #define ProcessIdToSessionId(process_id, session_id) \
                 mock_ProcessIdToSessionId(__FILE__, __LINE__, __func__, process_id, session_id)
             #define GetNamedPipeClientProcessId(pipe, client_process_id) \
@@ -396,6 +459,27 @@ extern BOOL delegate_real_GetOverlappedResult(const char *, const int, const cha
                                               BOOL);
 extern BOOL delegate_real_GetTokenInformation(const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS,
                                               LPVOID, DWORD, PDWORD);
+extern BOOL delegate_real_OpenProcessToken(const char *, const int, const char *, HANDLE, DWORD, PHANDLE);
+extern BOOL delegate_real_OpenThreadToken(const char *, const int, const char *, HANDLE, DWORD, BOOL, PHANDLE);
+extern BOOL delegate_real_DuplicateTokenEx(const char *, const int, const char *, HANDLE, DWORD, LPSECURITY_ATTRIBUTES,
+                                           SECURITY_IMPERSONATION_LEVEL, TOKEN_TYPE, PHANDLE);
+extern BOOL delegate_real_SetTokenInformation(const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS,
+                                              LPVOID, DWORD);
+extern BOOL delegate_real_LookupAccountNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, PSID, LPDWORD,
+                                             LPWSTR, LPDWORD, PSID_NAME_USE);
+extern BOOL delegate_real_LookupAccountSidW(const char *, const int, const char *, LPCWSTR, PSID, LPWSTR, LPDWORD,
+                                            LPWSTR, LPDWORD, PSID_NAME_USE);
+extern BOOL delegate_real_LogonUserW(const char *, const int, const char *, LPCWSTR, LPCWSTR, LPCWSTR, DWORD, DWORD,
+                                     PHANDLE);
+extern BOOL delegate_real_CreateProcessAsUserW(const char *, const int, const char *, HANDLE, LPCWSTR, LPWSTR,
+                                               LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID,
+                                               LPCWSTR, LPSTARTUPINFOW, LPPROCESS_INFORMATION);
+extern BOOL delegate_real_CreateProcessWithTokenW(const char *, const int, const char *, HANDLE, DWORD, LPCWSTR, LPWSTR,
+                                                  DWORD, LPVOID, LPCWSTR, LPSTARTUPINFOW, LPPROCESS_INFORMATION);
+extern BOOL delegate_real_CreateProcessWithLogonW(const char *, const int, const char *, LPCWSTR, LPCWSTR, LPCWSTR,
+                                                  DWORD, LPCWSTR, LPWSTR, DWORD, LPVOID, LPCWSTR, LPSTARTUPINFOW,
+                                                  LPPROCESS_INFORMATION);
+extern BOOL delegate_real_AllocateLocallyUniqueId(const char *, const int, const char *, PLUID);
 extern BOOL delegate_real_ProcessIdToSessionId(const char *, const int, const char *, DWORD, DWORD *);
 extern BOOL delegate_real_GetNamedPipeClientProcessId(const char *, const int, const char *, HANDLE, PULONG);
 extern BOOL delegate_real_GetNamedPipeServerProcessId(const char *, const int, const char *, HANDLE, PULONG);
@@ -512,18 +596,41 @@ class Mock_windows
                 (const char *, const int, const char *, HANDLE, LPOVERLAPPED, LPDWORD, BOOL));
     MOCK_METHOD(BOOL, GetTokenInformation,
                 (const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID, DWORD, PDWORD));
+    MOCK_METHOD(BOOL, OpenProcessToken, (const char *, const int, const char *, HANDLE, DWORD, PHANDLE));
+    MOCK_METHOD(BOOL, OpenThreadToken, (const char *, const int, const char *, HANDLE, DWORD, BOOL, PHANDLE));
+    MOCK_METHOD(BOOL, DuplicateTokenEx,
+                (const char *, const int, const char *, HANDLE, DWORD, LPSECURITY_ATTRIBUTES,
+                 SECURITY_IMPERSONATION_LEVEL, TOKEN_TYPE, PHANDLE));
+    MOCK_METHOD(BOOL, SetTokenInformation,
+                (const char *, const int, const char *, HANDLE, TOKEN_INFORMATION_CLASS, LPVOID, DWORD));
+    MOCK_METHOD(BOOL, LookupAccountNameW,
+                (const char *, const int, const char *, LPCWSTR, LPCWSTR, PSID, LPDWORD, LPWSTR, LPDWORD,
+                 PSID_NAME_USE));
+    MOCK_METHOD(BOOL, LookupAccountSidW,
+                (const char *, const int, const char *, LPCWSTR, PSID, LPWSTR, LPDWORD, LPWSTR, LPDWORD,
+                 PSID_NAME_USE));
+    MOCK_METHOD(BOOL, LogonUserW,
+                (const char *, const int, const char *, LPCWSTR, LPCWSTR, LPCWSTR, DWORD, DWORD, PHANDLE));
+    MOCK_METHOD(BOOL, CreateProcessAsUserW,
+                (const char *, const int, const char *, HANDLE, LPCWSTR, LPWSTR, LPSECURITY_ATTRIBUTES,
+                 LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID, LPCWSTR, LPSTARTUPINFOW, LPPROCESS_INFORMATION));
+    MOCK_METHOD(BOOL, CreateProcessWithTokenW,
+                (const char *, const int, const char *, HANDLE, DWORD, LPCWSTR, LPWSTR, DWORD, LPVOID, LPCWSTR,
+                 LPSTARTUPINFOW, LPPROCESS_INFORMATION));
+    MOCK_METHOD(BOOL, CreateProcessWithLogonW,
+                (const char *, const int, const char *, LPCWSTR, LPCWSTR, LPCWSTR, DWORD, LPCWSTR, LPWSTR, DWORD,
+                 LPVOID, LPCWSTR, LPSTARTUPINFOW, LPPROCESS_INFORMATION));
+    MOCK_METHOD(BOOL, AllocateLocallyUniqueId, (const char *, const int, const char *, PLUID));
     MOCK_METHOD(BOOL, ProcessIdToSessionId, (const char *, const int, const char *, DWORD, DWORD *));
     MOCK_METHOD(BOOL, GetNamedPipeClientProcessId, (const char *, const int, const char *, HANDLE, PULONG));
     MOCK_METHOD(BOOL, GetNamedPipeServerProcessId, (const char *, const int, const char *, HANDLE, PULONG));
     MOCK_METHOD(BOOL, GetQueuedCompletionStatus,
                 (const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR, LPOVERLAPPED *, DWORD));
     MOCK_METHOD(DWORD, GetTempPathW, (const char *, const int, const char *, DWORD, LPWSTR));
-    MOCK_METHOD(UINT, GetTempFileNameW,
-                (const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR));
+    MOCK_METHOD(UINT, GetTempFileNameW, (const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR));
     MOCK_METHOD(HMODULE, GetModuleHandleW, (const char *, const int, const char *, LPCWSTR));
     MOCK_METHOD(FARPROC, GetProcAddress, (const char *, const int, const char *, HMODULE, LPCSTR));
-    MOCK_METHOD(int, CompareStringOrdinal,
-                (const char *, const int, const char *, LPCWCH, int, LPCWCH, int, BOOL));
+    MOCK_METHOD(int, CompareStringOrdinal, (const char *, const int, const char *, LPCWCH, int, LPCWCH, int, BOOL));
     MOCK_METHOD(ULONG, StartTraceW,
                 (const char *, const int, const char *, CONTROLTRACE_ID *, LPCWSTR, PEVENT_TRACE_PROPERTIES));
     MOCK_METHOD(ULONG, ControlTraceW,
@@ -531,8 +638,7 @@ class Mock_windows
     MOCK_METHOD(ULONG, EnableTraceEx2,
                 (const char *, const int, const char *, CONTROLTRACE_ID, LPCGUID, ULONG, UCHAR, ULONGLONG, ULONGLONG,
                  ULONG, PENABLE_TRACE_PARAMETERS));
-    MOCK_METHOD(PROCESSTRACE_HANDLE, OpenTraceW,
-                (const char *, const int, const char *, PEVENT_TRACE_LOGFILEW));
+    MOCK_METHOD(PROCESSTRACE_HANDLE, OpenTraceW, (const char *, const int, const char *, PEVENT_TRACE_LOGFILEW));
     MOCK_METHOD(ULONG, ProcessTrace,
                 (const char *, const int, const char *, PROCESSTRACE_HANDLE *, ULONG, LPFILETIME, LPFILETIME));
     MOCK_METHOD(ULONG, CloseTrace, (const char *, const int, const char *, PROCESSTRACE_HANDLE));

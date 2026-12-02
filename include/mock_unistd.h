@@ -30,6 +30,11 @@ extern "C"
     extern ssize_t mock_read(const char *, const int, const char *, int, void *, size_t);
     extern ssize_t mock_write(const char *, const int, const char *, int, const void *, size_t);
     extern uid_t mock_geteuid(const char *, const int, const char *);
+    extern uid_t mock_getuid(const char *, const int, const char *);
+    extern gid_t mock_getgid(const char *, const int, const char *);
+    extern gid_t mock_getegid(const char *, const int, const char *);
+    extern int mock_setresuid(const char *, const int, const char *, uid_t, uid_t, uid_t);
+    extern int mock_setresgid(const char *, const int, const char *, gid_t, gid_t, gid_t);
     extern pid_t mock_getpid(const char *, const int, const char *);
     extern int mock_kill(const char *, const int, const char *, pid_t, int);
     extern int mock_pipe(const char *, const int, const char *, int[2]);
@@ -76,6 +81,11 @@ extern intptr_t mock__get_osfhandle(const char *, const int, const char *, int);
         #define read(fd, buf, count)      mock_read(__FILE__, __LINE__, __func__, fd, buf, count)
         #define write(fd, buf, count)     mock_write(__FILE__, __LINE__, __func__, fd, buf, count)
         #define geteuid()                 mock_geteuid(__FILE__, __LINE__, __func__)
+        #define getuid()                  mock_getuid(__FILE__, __LINE__, __func__)
+        #define getgid()                  mock_getgid(__FILE__, __LINE__, __func__)
+        #define getegid()                 mock_getegid(__FILE__, __LINE__, __func__)
+        #define setresuid(rid, eid, sid)  mock_setresuid(__FILE__, __LINE__, __func__, rid, eid, sid)
+        #define setresgid(rid, eid, sid)  mock_setresgid(__FILE__, __LINE__, __func__, rid, eid, sid)
         #define getpid()                  mock_getpid(__FILE__, __LINE__, __func__)
         #define kill(pid, signal)         mock_kill(__FILE__, __LINE__, __func__, pid, signal)
         #define pipe(pipefd)              mock_pipe(__FILE__, __LINE__, __func__, pipefd)
@@ -147,6 +157,11 @@ extern int delegate_real_dup2(const char *, const int, const char *, int, int);
 extern ssize_t delegate_real_read(const char *, const int, const char *, int, void *, size_t);
 extern ssize_t delegate_real_write(const char *, const int, const char *, int, const void *, size_t);
 extern uid_t delegate_real_geteuid(const char *, const int, const char *);
+extern uid_t delegate_real_getuid(const char *, const int, const char *);
+extern gid_t delegate_real_getgid(const char *, const int, const char *);
+extern gid_t delegate_real_getegid(const char *, const int, const char *);
+extern int delegate_real_setresuid(const char *, const int, const char *, uid_t, uid_t, uid_t);
+extern int delegate_real_setresgid(const char *, const int, const char *, gid_t, gid_t, gid_t);
 extern pid_t delegate_real_getpid(const char *, const int, const char *);
 extern int delegate_real_kill(const char *, const int, const char *, pid_t, int);
 extern int delegate_real_pipe(const char *, const int, const char *, int[2]);
@@ -178,6 +193,11 @@ class Mock_unistd
     MOCK_METHOD(ssize_t, read, (const char *, const int, const char *, int, void *, size_t));
     MOCK_METHOD(ssize_t, write, (const char *, const int, const char *, int, const void *, size_t));
     MOCK_METHOD(uid_t, geteuid, (const char *, const int, const char *));
+    MOCK_METHOD(uid_t, getuid, (const char *, const int, const char *));
+    MOCK_METHOD(gid_t, getgid, (const char *, const int, const char *));
+    MOCK_METHOD(gid_t, getegid, (const char *, const int, const char *));
+    MOCK_METHOD(int, setresuid, (const char *, const int, const char *, uid_t, uid_t, uid_t));
+    MOCK_METHOD(int, setresgid, (const char *, const int, const char *, gid_t, gid_t, gid_t));
     MOCK_METHOD(pid_t, getpid, (const char *, const int, const char *));
     MOCK_METHOD(int, kill, (const char *, const int, const char *, pid_t, int));
     MOCK_METHOD(int, pipe, (const char *, const int, const char *, int[2]));

@@ -1,0 +1,19 @@
+#include <test_com.h>
+#include <mock_unistd.h>
+
+#ifndef _WIN32
+
+gid_t delegate_real_getgid(const char *file, const int line, const char *func)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return getgid();
+}
+
+gid_t mock_getgid(const char *file, const int line, const char *func)
+{
+    return (_mock_unistd != nullptr) ? _mock_unistd->getgid(file, line, func) : delegate_real_getgid(file, line, func);
+}
+
+#endif // _WIN32
