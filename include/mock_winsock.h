@@ -22,6 +22,8 @@ extern "C"
     extern int mock_WSACleanup(const char *, const int, const char *);
     extern int mock_WSAGetLastError(const char *, const int, const char *);
     extern int mock_WSAPoll(const char *, const int, const char *, LPWSAPOLLFD, ULONG, INT);
+    extern int mock_WSAIoctl(const char *, const int, const char *, SOCKET, DWORD, LPVOID, DWORD, LPVOID, DWORD,
+                             LPDWORD, LPWSAOVERLAPPED, LPWSAOVERLAPPED_COMPLETION_ROUTINE);
     extern WSAEVENT mock_WSACreateEvent(const char *, const int, const char *);
     extern BOOL mock_WSACloseEvent(const char *, const int, const char *, WSAEVENT);
     extern BOOL mock_WSASetEvent(const char *, const int, const char *, WSAEVENT);
@@ -66,6 +68,10 @@ extern "C"
             #define WSACleanup()                    mock_WSACleanup(__FILE__, __LINE__, __func__)
             #define WSAGetLastError()               mock_WSAGetLastError(__FILE__, __LINE__, __func__)
             #define WSAPoll(fd_array, fds, timeout) mock_WSAPoll(__FILE__, __LINE__, __func__, fd_array, fds, timeout)
+            #define WSAIoctl(s, io_control_code, in_buffer, in_size, out_buffer, out_size, bytes_returned, overlapped, \
+                             completion_routine)                                                                       \
+                mock_WSAIoctl(__FILE__, __LINE__, __func__, s, io_control_code, in_buffer, in_size, out_buffer,       \
+                              out_size, bytes_returned, overlapped, completion_routine)
             #define WSACreateEvent() mock_WSACreateEvent(__FILE__, __LINE__, __func__)
             #define WSACloseEvent(event) mock_WSACloseEvent(__FILE__, __LINE__, __func__, event)
             #define WSASetEvent(event) mock_WSASetEvent(__FILE__, __LINE__, __func__, event)
@@ -112,6 +118,8 @@ extern int delegate_real_WSAStartup(const char *, const int, const char *, WORD,
 extern int delegate_real_WSACleanup(const char *, const int, const char *);
 extern int delegate_real_WSAGetLastError(const char *, const int, const char *);
 extern int delegate_real_WSAPoll(const char *, const int, const char *, LPWSAPOLLFD, ULONG, INT);
+extern int delegate_real_WSAIoctl(const char *, const int, const char *, SOCKET, DWORD, LPVOID, DWORD, LPVOID, DWORD,
+                                  LPDWORD, LPWSAOVERLAPPED, LPWSAOVERLAPPED_COMPLETION_ROUTINE);
 extern WSAEVENT delegate_real_WSACreateEvent(const char *, const int, const char *);
 extern BOOL delegate_real_WSACloseEvent(const char *, const int, const char *, WSAEVENT);
 extern BOOL delegate_real_WSASetEvent(const char *, const int, const char *, WSAEVENT);
@@ -152,6 +160,9 @@ class Mock_winsock
     MOCK_METHOD(int, WSACleanup, (const char *, const int, const char *));
     MOCK_METHOD(int, WSAGetLastError, (const char *, const int, const char *));
     MOCK_METHOD(int, WSAPoll, (const char *, const int, const char *, LPWSAPOLLFD, ULONG, INT));
+    MOCK_METHOD(int, WSAIoctl,
+                (const char *, const int, const char *, SOCKET, DWORD, LPVOID, DWORD, LPVOID, DWORD, LPDWORD,
+                 LPWSAOVERLAPPED, LPWSAOVERLAPPED_COMPLETION_ROUTINE));
     MOCK_METHOD(WSAEVENT, WSACreateEvent, (const char *, const int, const char *));
     MOCK_METHOD(BOOL, WSACloseEvent, (const char *, const int, const char *, WSAEVENT));
     MOCK_METHOD(BOOL, WSASetEvent, (const char *, const int, const char *, WSAEVENT));

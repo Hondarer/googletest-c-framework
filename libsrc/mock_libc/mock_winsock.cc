@@ -16,6 +16,7 @@ Mock_winsock::Mock_winsock()
     ON_CALL(*this, WSACleanup(_, _, _)).WillByDefault(Invoke(delegate_real_WSACleanup));
     ON_CALL(*this, WSAGetLastError(_, _, _)).WillByDefault(Invoke(delegate_real_WSAGetLastError));
     ON_CALL(*this, WSAPoll(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_WSAPoll));
+    ON_CALL(*this, WSAIoctl(_, _, _, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_WSAIoctl));
     ON_CALL(*this, WSACreateEvent(_, _, _)).WillByDefault(Invoke(delegate_real_WSACreateEvent));
     ON_CALL(*this, WSACloseEvent(_, _, _, _)).WillByDefault(Invoke(delegate_real_WSACloseEvent));
     ON_CALL(*this, WSASetEvent(_, _, _, _)).WillByDefault(Invoke(delegate_real_WSASetEvent));
@@ -184,6 +185,41 @@ int mock_WSAPoll(const char *file, const int line, const char *func, LPWSAPOLLFD
     }
 
     TRACE_WINSOCK_CALL(WSAPoll);
+
+    return mock_ret;
+}
+
+int delegate_real_WSAIoctl(const char *file, const int line, const char *func, SOCKET s, DWORD io_control_code,
+                           LPVOID in_buffer, DWORD in_size, LPVOID out_buffer, DWORD out_size, LPDWORD bytes_returned,
+                           LPWSAOVERLAPPED overlapped, LPWSAOVERLAPPED_COMPLETION_ROUTINE completion_routine)
+{
+    // avoid -Wunused-parameter
+    (void)file;
+    (void)line;
+    (void)func;
+
+    return WSAIoctl(s, io_control_code, in_buffer, in_size, out_buffer, out_size, bytes_returned, overlapped,
+                    completion_routine);
+}
+
+int mock_WSAIoctl(const char *file, const int line, const char *func, SOCKET s, DWORD io_control_code, LPVOID in_buffer,
+                  DWORD in_size, LPVOID out_buffer, DWORD out_size, LPDWORD bytes_returned, LPWSAOVERLAPPED overlapped,
+                  LPWSAOVERLAPPED_COMPLETION_ROUTINE completion_routine)
+{
+    int mock_ret;
+
+    if (_mock_winsock != nullptr)
+    {
+        mock_ret = _mock_winsock->WSAIoctl(file, line, func, s, io_control_code, in_buffer, in_size, out_buffer,
+                                           out_size, bytes_returned, overlapped, completion_routine);
+    }
+    else
+    {
+        mock_ret = delegate_real_WSAIoctl(file, line, func, s, io_control_code, in_buffer, in_size, out_buffer,
+                                          out_size, bytes_returned, overlapped, completion_routine);
+    }
+
+    TRACE_WINSOCK_CALL(WSAIoctl);
 
     return mock_ret;
 }
