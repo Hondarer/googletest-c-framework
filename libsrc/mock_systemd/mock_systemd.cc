@@ -45,6 +45,18 @@ Mock_systemd::Mock_systemd()
     ON_CALL(*this, sd_bus_message_is_method_error(_, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_sd_bus_message_is_method_error));
     ON_CALL(*this, sd_bus_message_get_error(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_message_get_error));
+    ON_CALL(*this, sd_bus_open_system(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_open_system));
+    ON_CALL(*this, sd_bus_match_signal(_, _, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_sd_bus_match_signal));
+    ON_CALL(*this, sd_bus_attach_event(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_attach_event));
+    ON_CALL(*this, sd_bus_flush_close_unref(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_flush_close_unref));
+    ON_CALL(*this, sd_bus_message_get_path(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_message_get_path));
+    ON_CALL(*this, sd_bus_path_decode(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_path_decode));
+    ON_CALL(*this, sd_bus_message_enter_container(_, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_sd_bus_message_enter_container));
+    ON_CALL(*this, sd_bus_message_exit_container(_, _, _, _))
+        .WillByDefault(Invoke(delegate_real_sd_bus_message_exit_container));
+    ON_CALL(*this, sd_bus_message_skip(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_bus_message_skip));
     ON_CALL(*this, sd_get_sessions(_, _, _, _)).WillByDefault(Invoke(delegate_real_sd_get_sessions));
     ON_CALL(*this, sd_session_get_uid(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_get_uid));
     ON_CALL(*this, sd_session_get_state(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sd_session_get_state));

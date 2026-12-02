@@ -59,6 +59,17 @@ extern "C"
     extern int mock_sd_bus_message_is_method_error(const char *, const int, const char *, sd_bus_message *,
                                                    const char *);
     extern const sd_bus_error *mock_sd_bus_message_get_error(const char *, const int, const char *, sd_bus_message *);
+    extern int mock_sd_bus_open_system(const char *, const int, const char *, sd_bus **);
+    extern int mock_sd_bus_match_signal(const char *, const int, const char *, sd_bus *, sd_bus_slot **, const char *,
+                                        const char *, const char *, const char *, sd_bus_message_handler_t, void *);
+    extern int mock_sd_bus_attach_event(const char *, const int, const char *, sd_bus *, sd_event *, int);
+    extern sd_bus *mock_sd_bus_flush_close_unref(const char *, const int, const char *, sd_bus *);
+    extern const char *mock_sd_bus_message_get_path(const char *, const int, const char *, sd_bus_message *);
+    extern int mock_sd_bus_path_decode(const char *, const int, const char *, const char *, const char *, char **);
+    extern int mock_sd_bus_message_enter_container(const char *, const int, const char *, sd_bus_message *, char,
+                                                   const char *);
+    extern int mock_sd_bus_message_exit_container(const char *, const int, const char *, sd_bus_message *);
+    extern int mock_sd_bus_message_skip(const char *, const int, const char *, sd_bus_message *, const char *);
     extern int mock_sd_get_sessions(const char *, const int, const char *, char ***);
     extern int mock_sd_session_get_uid(const char *, const int, const char *, const char *, uid_t *);
     extern int mock_sd_session_get_state(const char *, const int, const char *, const char *, char **);
@@ -112,7 +123,21 @@ extern "C"
         #define sd_bus_error_free(e)    mock_sd_bus_error_free(__FILE__, __LINE__, __func__, e)
         #define sd_bus_message_is_method_error(m, name) \
             mock_sd_bus_message_is_method_error(__FILE__, __LINE__, __func__, m, name)
-        #define sd_bus_message_get_error(m)      mock_sd_bus_message_get_error(__FILE__, __LINE__, __func__, m)
+        #define sd_bus_message_get_error(m) mock_sd_bus_message_get_error(__FILE__, __LINE__, __func__, m)
+        #define sd_bus_open_system(ret)     mock_sd_bus_open_system(__FILE__, __LINE__, __func__, ret)
+        #define sd_bus_match_signal(bus, ret, sender, path, interface, member, callback, userdata) \
+            mock_sd_bus_match_signal(__FILE__, __LINE__, __func__, bus, ret, sender, path, interface, member, \
+                                     callback, userdata)
+        #define sd_bus_attach_event(bus, e, priority) \
+            mock_sd_bus_attach_event(__FILE__, __LINE__, __func__, bus, e, priority)
+        #define sd_bus_flush_close_unref(bus) mock_sd_bus_flush_close_unref(__FILE__, __LINE__, __func__, bus)
+        #define sd_bus_message_get_path(m)    mock_sd_bus_message_get_path(__FILE__, __LINE__, __func__, m)
+        #define sd_bus_path_decode(path, prefix, ret_external_id) \
+            mock_sd_bus_path_decode(__FILE__, __LINE__, __func__, path, prefix, ret_external_id)
+        #define sd_bus_message_enter_container(m, type, contents) \
+            mock_sd_bus_message_enter_container(__FILE__, __LINE__, __func__, m, type, contents)
+        #define sd_bus_message_exit_container(m) mock_sd_bus_message_exit_container(__FILE__, __LINE__, __func__, m)
+        #define sd_bus_message_skip(m, types)    mock_sd_bus_message_skip(__FILE__, __LINE__, __func__, m, types)
         #define sd_get_sessions(sessions)        mock_sd_get_sessions(__FILE__, __LINE__, __func__, sessions)
         #define sd_session_get_uid(session, uid) mock_sd_session_get_uid(__FILE__, __LINE__, __func__, session, uid)
         #define sd_session_get_state(session, state) \
@@ -168,6 +193,18 @@ extern int delegate_real_sd_bus_message_is_method_error(const char *, const int,
                                                         const char *);
 extern const sd_bus_error *delegate_real_sd_bus_message_get_error(const char *, const int, const char *,
                                                                   sd_bus_message *);
+extern int delegate_real_sd_bus_open_system(const char *, const int, const char *, sd_bus **);
+extern int delegate_real_sd_bus_match_signal(const char *, const int, const char *, sd_bus *, sd_bus_slot **,
+                                             const char *, const char *, const char *, const char *,
+                                             sd_bus_message_handler_t, void *);
+extern int delegate_real_sd_bus_attach_event(const char *, const int, const char *, sd_bus *, sd_event *, int);
+extern sd_bus *delegate_real_sd_bus_flush_close_unref(const char *, const int, const char *, sd_bus *);
+extern const char *delegate_real_sd_bus_message_get_path(const char *, const int, const char *, sd_bus_message *);
+extern int delegate_real_sd_bus_path_decode(const char *, const int, const char *, const char *, const char *, char **);
+extern int delegate_real_sd_bus_message_enter_container(const char *, const int, const char *, sd_bus_message *, char,
+                                                        const char *);
+extern int delegate_real_sd_bus_message_exit_container(const char *, const int, const char *, sd_bus_message *);
+extern int delegate_real_sd_bus_message_skip(const char *, const int, const char *, sd_bus_message *, const char *);
 extern int delegate_real_sd_get_sessions(const char *, const int, const char *, char ***);
 extern int delegate_real_sd_session_get_uid(const char *, const int, const char *, const char *, uid_t *);
 extern int delegate_real_sd_session_get_state(const char *, const int, const char *, const char *, char **);
@@ -220,6 +257,18 @@ class Mock_systemd
                 (const char *, const int, const char *, sd_bus_message *, const char *));
     MOCK_METHOD(const sd_bus_error *, sd_bus_message_get_error,
                 (const char *, const int, const char *, sd_bus_message *));
+    MOCK_METHOD(int, sd_bus_open_system, (const char *, const int, const char *, sd_bus **));
+    MOCK_METHOD(int, sd_bus_match_signal,
+                (const char *, const int, const char *, sd_bus *, sd_bus_slot **, const char *, const char *,
+                 const char *, const char *, sd_bus_message_handler_t, void *));
+    MOCK_METHOD(int, sd_bus_attach_event, (const char *, const int, const char *, sd_bus *, sd_event *, int));
+    MOCK_METHOD(sd_bus *, sd_bus_flush_close_unref, (const char *, const int, const char *, sd_bus *));
+    MOCK_METHOD(const char *, sd_bus_message_get_path, (const char *, const int, const char *, sd_bus_message *));
+    MOCK_METHOD(int, sd_bus_path_decode, (const char *, const int, const char *, const char *, const char *, char **));
+    MOCK_METHOD(int, sd_bus_message_enter_container,
+                (const char *, const int, const char *, sd_bus_message *, char, const char *));
+    MOCK_METHOD(int, sd_bus_message_exit_container, (const char *, const int, const char *, sd_bus_message *));
+    MOCK_METHOD(int, sd_bus_message_skip, (const char *, const int, const char *, sd_bus_message *, const char *));
     MOCK_METHOD(int, sd_get_sessions, (const char *, const int, const char *, char ***));
     MOCK_METHOD(int, sd_session_get_uid, (const char *, const int, const char *, const char *, uid_t *));
     MOCK_METHOD(int, sd_session_get_state, (const char *, const int, const char *, const char *, char **));

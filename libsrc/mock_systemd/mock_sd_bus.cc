@@ -256,4 +256,232 @@ const sd_bus_error *mock_sd_bus_message_get_error(const char *file, const int li
     return mock_ret;
 }
 
+int delegate_real_sd_bus_open_system(const char *file, const int line, const char *func, sd_bus **ret)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_open_system(ret);
+}
+
+int mock_sd_bus_open_system(const char *file, const int line, const char *func, sd_bus **ret)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_open_system(file, line, func, ret);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_open_system(file, line, func, ret);
+    }
+
+    return mock_ret;
+}
+
+int delegate_real_sd_bus_match_signal(const char *file, const int line, const char *func, sd_bus *bus,
+                                      sd_bus_slot **ret, const char *sender, const char *path, const char *interface,
+                                      const char *member, sd_bus_message_handler_t callback, void *userdata)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_match_signal(bus, ret, sender, path, interface, member, callback, userdata);
+}
+
+int mock_sd_bus_match_signal(const char *file, const int line, const char *func, sd_bus *bus, sd_bus_slot **ret,
+                             const char *sender, const char *path, const char *interface, const char *member,
+                             sd_bus_message_handler_t callback, void *userdata)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_match_signal(file, line, func, bus, ret, sender, path, interface, member,
+                                                      callback, userdata);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_match_signal(file, line, func, bus, ret, sender, path, interface, member,
+                                                     callback, userdata);
+    }
+
+    return mock_ret;
+}
+
+int delegate_real_sd_bus_attach_event(const char *file, const int line, const char *func, sd_bus *bus, sd_event *e,
+                                      int priority)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_attach_event(bus, e, priority);
+}
+
+int mock_sd_bus_attach_event(const char *file, const int line, const char *func, sd_bus *bus, sd_event *e, int priority)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_attach_event(file, line, func, bus, e, priority);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_attach_event(file, line, func, bus, e, priority);
+    }
+
+    return mock_ret;
+}
+
+sd_bus *delegate_real_sd_bus_flush_close_unref(const char *file, const int line, const char *func, sd_bus *bus)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_flush_close_unref(bus);
+}
+
+sd_bus *mock_sd_bus_flush_close_unref(const char *file, const int line, const char *func, sd_bus *bus)
+{
+    sd_bus *mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_flush_close_unref(file, line, func, bus);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_flush_close_unref(file, line, func, bus);
+    }
+
+    return mock_ret;
+}
+
+const char *delegate_real_sd_bus_message_get_path(const char *file, const int line, const char *func, sd_bus_message *m)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_message_get_path(m);
+}
+
+const char *mock_sd_bus_message_get_path(const char *file, const int line, const char *func, sd_bus_message *m)
+{
+    const char *mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_message_get_path(file, line, func, m);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_message_get_path(file, line, func, m);
+    }
+
+    return mock_ret;
+}
+
+int delegate_real_sd_bus_path_decode(const char *file, const int line, const char *func, const char *path,
+                                     const char *prefix, char **ret_external_id)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_path_decode(path, prefix, ret_external_id);
+}
+
+int mock_sd_bus_path_decode(const char *file, const int line, const char *func, const char *path, const char *prefix,
+                            char **ret_external_id)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_path_decode(file, line, func, path, prefix, ret_external_id);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_path_decode(file, line, func, path, prefix, ret_external_id);
+    }
+
+    return mock_ret;
+}
+
+int delegate_real_sd_bus_message_enter_container(const char *file, const int line, const char *func, sd_bus_message *m,
+                                                 char type, const char *contents)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_message_enter_container(m, type, contents);
+}
+
+int mock_sd_bus_message_enter_container(const char *file, const int line, const char *func, sd_bus_message *m,
+                                        char type, const char *contents)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_message_enter_container(file, line, func, m, type, contents);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_message_enter_container(file, line, func, m, type, contents);
+    }
+
+    return mock_ret;
+}
+
+int delegate_real_sd_bus_message_exit_container(const char *file, const int line, const char *func, sd_bus_message *m)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_message_exit_container(m);
+}
+
+int mock_sd_bus_message_exit_container(const char *file, const int line, const char *func, sd_bus_message *m)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_message_exit_container(file, line, func, m);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_message_exit_container(file, line, func, m);
+    }
+
+    return mock_ret;
+}
+
+int delegate_real_sd_bus_message_skip(const char *file, const int line, const char *func, sd_bus_message *m,
+                                      const char *types)
+{
+    (void)file;
+    (void)line;
+    (void)func;
+    return sd_bus_message_skip(m, types);
+}
+
+int mock_sd_bus_message_skip(const char *file, const int line, const char *func, sd_bus_message *m, const char *types)
+{
+    int mock_ret;
+
+    if (_mock_systemd != nullptr)
+    {
+        mock_ret = _mock_systemd->sd_bus_message_skip(file, line, func, m, types);
+    }
+    else
+    {
+        mock_ret = delegate_real_sd_bus_message_skip(file, line, func, m, types);
+    }
+
+    return mock_ret;
+}
+
 #endif // _WIN32
