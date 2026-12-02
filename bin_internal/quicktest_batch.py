@@ -61,7 +61,7 @@ def parse_gtest_json(path, fallback_encoding):
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
-        text = raw.decode(fallback_encoding, errors="replace")
+        text = raw.decode(fallback_encoding)
     data = json.loads(text)
     cases = {}
     for suite in data.get("testsuites", []):
@@ -208,8 +208,9 @@ def main():
 
     encoding = text_encoding(args.encoding)
     output_encoding = "utf-8" if encoding == "utf-8-sig" else encoding
-    selected = parse_selected_list(Path(args.selected_list).read_text(encoding=encoding, errors="replace"))
+    selected = parse_selected_list(Path(args.selected_list).read_text(encoding=encoding))
     json_cases = load_json_cases(args.json, encoding)
+    # テスト対象のプログラムの出力は任意のバイト列を含みうる。目的は結果の文書への表示のため、デコードの失敗は置き換えて表示する。
     main_line, blocks, outside = parse_batch_stdout(Path(args.stdout).read_text(encoding=encoding, errors="replace"))
 
     index = None
@@ -272,6 +273,7 @@ def main():
         })
 
     if hasattr(sys.stdout, "reconfigure"):
+        # テスト対象のプログラムの出力を、解釈できないバイトも変えずにコンソールへ素通しする。
         sys.stdout.reconfigure(encoding=output_encoding, errors="surrogateescape", newline="\n")
     if args.is_windows == "1":
         enable_windows_ansi()
@@ -319,12 +321,15 @@ def main():
         journal_lines.extend(line + "\n" for line in extra_lines)
         sys.stdout.write("\n" + "".join(colorize_line(line) + "\n" for line in extra_lines))
 
+    # 記録する行はテスト対象のプログラムの出力を含み、出力の文字コードで表せない文字を含みうる。
+    # 目的は結果の文書への表示のため、表せない文字は置き換えて書く。
     with open(report_state / "summary", "a", encoding=output_encoding, errors="replace", newline="\n") as handle:
         handle.write("".join(journal_lines))
     (report_state / "batch_counts").write_text(
         f"{tally['PASSED']}\n{tally['WARNING']}\n{tally['FAILED']}\n", encoding="utf-8", newline="\n"
     )
     (report_state / "batch_summary").write_text(
+        # 要約の行はテスト対象のプログラムの出力を含みうる。表示が目的のため、表せない文字は置き換えて書く。
         "".join(summary_lines), encoding=output_encoding, errors="replace", newline="\n"
     )
     return 0

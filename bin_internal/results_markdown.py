@@ -79,6 +79,8 @@ def admonition(kind, message):
 
 
 def read(path, encoding="utf-8", replace=False):
+    # replace はテスト対象のプログラムの出力を読む場合だけ指定する。出力は任意のバイト列を含みうるため、
+    # 結果の文書への表示を目的として、デコードの失敗は置き換えて表示する。
     return Path(path).read_text(encoding=text_encoding(encoding), errors="replace" if replace else "strict")
 
 
@@ -305,7 +307,7 @@ def main():
         evidence = read(args.evidence) if args.evidence else ""
         error = read(args.error) if args.error else ""
         output = read(args.input, encoding, True) if args.input else ""
-        comment = os.fsencode(args.comment).decode(encoding, errors="replace") if encoding not in ("utf-8", "utf-8-sig") else args.comment
+        comment = os.fsencode(args.comment).decode(encoding) if encoding not in ("utf-8", "utf-8-sig") else args.comment
         content = individual(args.test_id, args.status, evidence, output, args.binary, comment, args.definition, error, args.console, args.executed_at)
         if args.console_output:
             console = individual(args.test_id, args.status, evidence, output, args.binary, comment, args.definition, error, True)
@@ -317,6 +319,7 @@ def main():
         if args.prefix:
             content = content.split("## 実行結果\n", 1)[0] + "## 実行結果\n\n```text\n"
     elif args.mode == "decode":
+        # テスト対象のプログラムの出力は任意のバイト列を含みうる。目的は結果の文書への表示のため、デコードの失敗は置き換えて表示する。
         content = read(args.input, encoding, True) if args.input else sys.stdin.buffer.read().decode(encoding, errors="replace")
     elif args.mode == "summary":
         content = summary(args.directory, read(args.input, encoding, True), args.counts_dir, args.coverage, args.filter, Path(args.input).parent)

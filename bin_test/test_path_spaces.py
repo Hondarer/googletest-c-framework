@@ -168,7 +168,7 @@ int main(int argc, char **argv) {
             ]
         result = subprocess.run(
             command, cwd=cls.leaf, env=cls.env, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", timeout=480,
+            stderr=subprocess.STDOUT, encoding="utf-8", timeout=480,
         )
         if result.returncode:
             raise RuntimeError(result.stdout)
@@ -184,6 +184,8 @@ int main(int argc, char **argv) {
             env.pop("TESTFW_QUICKTEST", None)
         if source_path is not None:
             env["TEST_SRCS"] = source_path
+        # Shift_JIS のテストは、テスト対象のプログラムが Shift_JIS の文字をそのまま出力する。
+        # 出力は失敗時の表示にだけ使うため、デコードの失敗は置き換えて表示する。
         result = subprocess.run(
             [BASH, str(self.script)], cwd=self.leaf, env=env,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -367,7 +369,7 @@ int main(int argc, char **argv) {
             def run():
                 return subprocess.run([BASH, str(self.script)], cwd=self.leaf, env=env,
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                      encoding="utf-8", errors="replace", timeout=480)
+                                      encoding="utf-8", timeout=480)
             first = run()
             self.assertEqual(first.returncode, 0, first.stdout)
             second = run()
@@ -375,14 +377,14 @@ int main(int argc, char **argv) {
             quick_env = dict(env, TESTFW_QUICKTEST="1")
             quick_first = subprocess.run([BASH, str(self.script)], cwd=self.leaf, env=quick_env,
                                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                         encoding="utf-8", errors="replace", timeout=480)
+                                         encoding="utf-8", timeout=480)
             # スタンプは通常実行と一括実行で共通であり、どちらの成功後も他方を省略する。
             self.assertEqual(quick_first.returncode, 0, quick_first.stdout)
             self.assertIn("Skipping test", quick_first.stdout)
             (self.leaf / "test.stamp").unlink()
             quick_second = subprocess.run([BASH, str(self.script)], cwd=self.leaf, env=quick_env,
                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                          encoding="utf-8", errors="replace", timeout=480)
+                                          encoding="utf-8", timeout=480)
             self.assertEqual(quick_second.returncode, 0, quick_second.stdout)
             self.assertNotIn("Skipping test", quick_second.stdout)
             after_quick = run()
@@ -593,7 +595,7 @@ int main(int argc, char **argv) {
         for directory, command in [*commands, (cls.leaf, link)]:
             result = subprocess.run(
                 command, cwd=directory, env=cls.env, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", timeout=480,
+                stderr=subprocess.STDOUT, encoding="utf-8", timeout=480,
             )
             if result.returncode:
                 raise RuntimeError(result.stdout)
@@ -604,7 +606,7 @@ int main(int argc, char **argv) {
         result = subprocess.run(
             [BASH, str(self.script)], cwd=self.leaf, env=env,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            encoding="utf-8", errors="replace", timeout=480,
+            encoding="utf-8", timeout=480,
         )
         if (self.leaf / "results/all_tests/summary.md").exists():
             assert_results(self, self.leaf / "results")

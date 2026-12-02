@@ -462,7 +462,7 @@ def main():
     if args.console_prefix_output:
         from results_markdown import individual
         import os
-        comment = os.fsencode(args.comment).decode(encoding, errors="replace") if encoding not in ("utf-8", "utf-8-sig") else args.comment
+        comment = os.fsencode(args.comment).decode(encoding) if encoding not in ("utf-8", "utf-8-sig") else args.comment
         console = individual(args.display_id or args.test_id, "PASSED", report, "", args.binary,
                              comment, args.definition, console=True)
         console = console.split("## 実行結果\n", 1)[0] + "## 実行結果\n\n```text\n"

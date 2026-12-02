@@ -398,6 +398,8 @@ else:
             env['PARTIAL'] = '1'
         if list_error:
             env['LIST_ERROR'] = '1'
+        # Shift_JIS の経路は、テスト対象の出力に Shift_JIS の文字を含む。出力は失敗時の表示にだけ使うため、
+        # デコードの失敗は置き換えて表示する。
         result = subprocess.run([shutil.which('bash') or 'bash', str(scripts / 'exec_test_dotnet.sh')], cwd=leaf, env=env, capture_output=True, encoding='utf-8', errors='replace', timeout=120)
         return result, leaf / 'results'
 

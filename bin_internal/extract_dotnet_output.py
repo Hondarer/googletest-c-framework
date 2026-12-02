@@ -28,6 +28,7 @@ from test_summary import text_encoding
 
 
 def extract_output(batch_file, test_id, result, encoding="utf-8"):
+    # テスト対象のプログラムの出力は任意のバイト列を含みうる。目的は結果の文書への表示のため、デコードの失敗は置き換えて表示する。
     with open(batch_file, 'r', encoding=text_encoding(encoding), errors='replace') as f:
         lines = f.readlines()
 

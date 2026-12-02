@@ -151,6 +151,7 @@ def generate_gcov(source_path, coverage_info, output_dir, encoding=None):
     gcov_filename = f"{source_name}.gcov"
     output_path = os.path.join(output_dir, gcov_filename)
 
+    # 読み込みで保存した不正なバイトを、変えずに書き戻す。
     with open(output_path, "w", encoding=("utf-8" if encoding == "utf-8-sig" else encoding) if encoding else "utf-8", newline="\n", errors="surrogateescape") as f:
         # gcov ヘッダー行
         f.write(f"        -:    0:Source:{source_path}\n")

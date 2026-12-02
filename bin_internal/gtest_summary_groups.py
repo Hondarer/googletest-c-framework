@@ -106,8 +106,8 @@ def main():
     try:
         encoding = text_encoding(args.encoding)
         if args.mode == "prepare":
-            prepare(Path(args.full_list).read_text(encoding=encoding, errors="replace"),
-                    Path(args.selected_list).read_text(encoding=encoding, errors="replace"),
+            prepare(Path(args.full_list).read_text(encoding=encoding),
+                    Path(args.selected_list).read_text(encoding=encoding),
                     args.manifest, args.is_windows, encoding)
         else:
             finish(args.manifest, encoding, args.counts_dir)

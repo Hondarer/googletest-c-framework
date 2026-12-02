@@ -161,7 +161,7 @@ public class SubprocedureTests : IDisposable {
         result = subprocess.run(
             ["make", "--no-print-directory", "test", "JOBS=1"],
             cwd=self.leaf, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            encoding="utf-8", errors="replace", timeout=960,
+            encoding="utf-8", timeout=960,
         )
         skip_if_nuget_unreachable(self, result)
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -190,7 +190,7 @@ public class SubprocedureTests : IDisposable {
         self.assertIn("test --list-tests", calls)
         self.assertIn("--results-directory", calls)
         for warning in self.leaf.rglob("*.warn"):
-            self.assertEqual(warning.stat().st_size, 0, warning.read_text(encoding="utf-8", errors="replace"))
+            self.assertEqual(warning.stat().st_size, 0, warning.read_text(encoding="utf-8"))
 
         source = self.leaf / "ExampleTests.cs"
         original = source.read_text(encoding="utf-8")
@@ -200,7 +200,7 @@ public class SubprocedureTests : IDisposable {
                 [BASH, str(self.root / "framework/testfw/bin_internal/exec_test_dotnet.sh")],
                 cwd=self.leaf, env=dict(self.env, CONFIG="RelWithDebInfo"),
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                encoding="utf-8", errors="replace", timeout=240,
+                encoding="utf-8", timeout=240,
             )
             self.assertEqual(failed.returncode, 1, failed.stdout)
             failed_log = (self.leaf / "results/ExampleTests.Pass/results.md").read_text(encoding="utf-8")
@@ -213,7 +213,7 @@ public class SubprocedureTests : IDisposable {
         result = subprocess.run(
             [BASH, str(TESTFW / "bin_internal/exec_test_dotnet.sh")],
             cwd=self.leaf, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            encoding="utf-8", errors="replace", timeout=120,
+            encoding="utf-8", timeout=120,
         )
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("--list-tests failed", result.stdout)
@@ -233,7 +233,7 @@ public class SubprocedureTests : IDisposable {
         result = subprocess.run(
             [BASH, str(TESTFW / "bin_internal/exec_test_dotnet.sh")],
             cwd=self.leaf, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            encoding="utf-8", errors="replace", timeout=120,
+            encoding="utf-8", timeout=120,
         )
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("--list-tests found no tests", result.stdout)
