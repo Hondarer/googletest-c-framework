@@ -132,15 +132,29 @@ class BuildInputSignatureTest(unittest.TestCase):
         return self.leaf / "bin" / (self.leaf.name + (".exe" if os.name == "nt" else ""))
 
     @property
+    def obj_dir(self):
+        """makefw の OBJDIR。Windows は CRT ごとに obj を分ける (obj/md など) ため、make に問い合わせる。"""
+        if not hasattr(self, "_obj_dir"):
+            result = subprocess.run(
+                ["make", "--no-print-directory", "-s", "-C", str(self.leaf),
+                 "--eval=__print_objdir: ; @echo $(OBJDIR)", "__print_objdir"],
+                env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                encoding="utf-8", timeout=300,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self._obj_dir = self.leaf / result.stdout.strip().splitlines()[-1]
+        return self._obj_dir
+
+    @property
     def record(self):
-        return self.leaf / "obj" / "build_input.signature"
+        return self.obj_dir / "build_input.signature"
 
     def test_record_is_written_after_link(self):
         self.make_ok("build")
         self.assertTrue(self.executable.is_file())
         text = self.record.read_text(encoding="utf-8")
         self.assertIn("buildInputTest.cc", text)
-        self.assertFalse((self.leaf / "obj/build_input.signature.pending").exists())
+        self.assertFalse((self.obj_dir / "build_input.signature.pending").exists())
 
     def test_record_is_not_touched_by_dry_run(self):
         self.make_ok("-n", "build")
