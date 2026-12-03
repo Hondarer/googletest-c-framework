@@ -255,7 +255,8 @@ class BuildInputSignatureTest(unittest.TestCase):
                 handle.write("int %s(void);\nint %s(void) { return %d; }\n" % (function, function, index))
         with open(self.leaf / "makepart.mk", "a", encoding="utf-8", newline="\n") as handle:
             handle.write("ADD_SRCS += $(wildcard ../longAddSrcsInputs/*.c)\n")
-        listed = self.make_ok("-s", "--eval=__print_add_srcs: ; @echo $(ADD_SRCS)", "__print_add_srcs")
+        # 一覧は 8,192 文字を超えるため、sh を通さず make の $(info) で表示する (sh の -c では切り詰められる)。
+        listed = self.make_ok("-s", "--eval=__print_add_srcs: ; @:$(info $(ADD_SRCS))", "__print_add_srcs")
         self.assertGreater(len(listed.strip().splitlines()[-1]), 8192)
 
         arguments = ["--trace", "test"]
