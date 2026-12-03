@@ -257,6 +257,8 @@ class BuildInputSignatureTest(unittest.TestCase):
             handle.write("ADD_SRCS += $(wildcard ../longAddSrcsInputs/*.c)\n")
         # 一覧は 8,192 文字を超えるため、sh を通さず make の $(info) で表示する (sh の -c では切り詰められる)。
         listed = self.make_ok("-s", "--eval=__print_add_srcs: ; @:$(info $(ADD_SRCS))", "__print_add_srcs")
+        # 正規化で語が消えると一覧が空や不足のまま進むため、件数を先に比べて原因を示す。
+        self.assertEqual(len(listed.split()), len(names), listed[:400])
         self.assertGreater(len(listed.strip().splitlines()[-1]), 8192)
 
         arguments = ["--trace", "test"]
