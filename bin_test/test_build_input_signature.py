@@ -237,6 +237,32 @@ class BuildInputSignatureTest(unittest.TestCase):
         self.assertIn("VARIANT=2", third)
         self.assertIn(SKIPPING, self.make_ok("test"))
 
+    def test_long_add_srcs_keeps_test_recipe_short(self):
+        # ADD_SRCS が多いテストでも、_test_main のレシピは入力の一覧を含まず、短いままにする。
+        # MSYS の sh は、Windows のネイティブの make から渡された -c の文字列を約 8,186 文字で
+        # 切り詰める (MSYS 3.6.10 で実測)。一覧をレシピに展開すると、引用符の対応が崩れて失敗する。
+        # see: https://sourceware.org/pipermail/cygwin/2014-May/215364.html
+        inputs = self.root / "framework/testfw/test/src/longAddSrcsInputs"
+        inputs.mkdir()
+        for index in range(120):
+            name = "long_add_srcs_input_with_a_deliberately_long_file_name_for_recipe_length_%03d" % index
+            with open(inputs / (name + ".c"), "w", encoding="utf-8", newline="\n") as handle:
+                handle.write("int %s(void);\nint %s(void) { return %d; }\n" % (name, name, index))
+        with open(self.leaf / "makepart.mk", "a", encoding="utf-8", newline="\n") as handle:
+            handle.write("ADD_SRCS += $(wildcard ../longAddSrcsInputs/*.c)\n")
+        listed = self.make_ok("-s", "--eval=__print_add_srcs: ; @echo $(ADD_SRCS)", "__print_add_srcs")
+        self.assertGreater(len(listed.strip().splitlines()[-1]), 8192)
+
+        output = self.make_ok("--trace", "test")
+        self.assertIn("MARKER=one", output)
+        # --trace が表示する _test_main のレシピは、TESTSH の確認で始まり、exit $status で終わる。
+        end = output.index("exit $status")
+        start = output.rindex('if [ -z "', 0, end)
+        recipe = output[start:end]
+        # 失敗時の表示が長くならないよう、レシピの先頭だけを示す。
+        self.assertFalse("long_add_srcs_input_with" in recipe, recipe[:400])
+        self.assertLess(len(recipe), 4096, recipe[:400])
+
 
 if __name__ == "__main__":
     unittest.main()
