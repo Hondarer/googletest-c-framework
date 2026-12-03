@@ -237,32 +237,81 @@ class BuildInputSignatureTest(unittest.TestCase):
         self.assertIn("VARIANT=2", third)
         self.assertIn(SKIPPING, self.make_ok("test"))
 
-    def test_long_add_srcs_keeps_test_recipe_short(self):
-        # ADD_SRCS が多いテストでも、_test_main のレシピは入力の一覧を含まず、短いままにする。
+    def test_long_add_srcs_keeps_recipes_short(self):
+        # ADD_SRCS が多いテストでも、レシピは入力の一覧を含まず、短いままにする。
         # MSYS の sh は、Windows のネイティブの make から渡された -c の文字列を約 8,186 文字で
-        # 切り詰める (MSYS 3.6.10 で実測)。一覧をレシピに展開すると、引用符の対応が崩れて失敗する。
+        # 切り詰める (MSYS 3.6.10 で実測)。一覧をレシピに展開すると、引用符の対応が崩れて失敗するか、
+        # 後ろのコマンドが実行されないまま成功する。
+        # Windows では、コンパイル、.gitignore の生成、テストの実行、clean がそれぞれ通ることで確かめる。
         # see: https://sourceware.org/pipermail/cygwin/2014-May/215364.html
         inputs = self.root / "framework/testfw/test/src/longAddSrcsInputs"
         inputs.mkdir()
+        names = []
         for index in range(120):
-            name = "long_add_srcs_input_with_a_deliberately_long_file_name_for_recipe_length_%03d" % index
-            with open(inputs / (name + ".c"), "w", encoding="utf-8", newline="\n") as handle:
-                handle.write("int %s(void);\nint %s(void) { return %d; }\n" % (name, name, index))
+            name = "long_add_srcs_input_with_a_deliberately_long_file_name_for_recipe_length_%03d.c" % index
+            names.append(name)
+            function = name[:-2]
+            with open(inputs / name, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write("int %s(void);\nint %s(void) { return %d; }\n" % (function, function, index))
         with open(self.leaf / "makepart.mk", "a", encoding="utf-8", newline="\n") as handle:
             handle.write("ADD_SRCS += $(wildcard ../longAddSrcsInputs/*.c)\n")
         listed = self.make_ok("-s", "--eval=__print_add_srcs: ; @echo $(ADD_SRCS)", "__print_add_srcs")
         self.assertGreater(len(listed.strip().splitlines()[-1]), 8192)
 
-        output = self.make_ok("--trace", "test")
+        arguments = ["--trace", "test"]
+        env = None
+        if os.name != "nt":
+            # Linux の sh は切り詰めないため、make が sh へ渡す -c の文字列の長さを記録して確かめる。
+            # Linux 専用の gcc のコンパイルの規則 (gcc_pch.py) は、同じ言語のソースを引数に並べるが、
+            # Windows では使わず、Linux の引数の上限は十分に大きいため対象から外す。
+            # ワークスペースのパスは空白を含むため、SHELL に指定するスクリプトは空白のない場所に置く。
+            shell_dir = tempfile.TemporaryDirectory(prefix="testfw_record_shell_")
+            self.addCleanup(shell_dir.cleanup)
+            lengths = Path(shell_dir.name) / "lengths.txt"
+            shell = Path(shell_dir.name) / "record_shell.sh"
+            with open(shell, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(
+                    "#!/bin/bash\n"
+                    'if [ "$1" = "-c" ]; then\n'
+                    '    case "$2" in *gcc_pch.py*) kind=linux-compile ;; *) kind=common ;; esac\n'
+                    '    printf \'%s %s\\n\' "$kind" "${#2}" >> "$MAKEFW_TEST_SHELL_LENGTHS"\n'
+                    'fi\n'
+                    'exec /bin/bash "$@"\n'
+                )
+            shell.chmod(0o755)
+            arguments.append("SHELL=" + shell.as_posix())
+            env = dict(self.env, MAKEFW_TEST_SHELL_LENGTHS=str(lengths))
+        output = self.make_ok(*arguments, env=env)
         self.assertIn("MARKER=one", output)
+
         # --trace が表示する _test_main のレシピは、TESTSH の確認で始まり、exit $status で終わる。
         end = output.index("exit $status")
         start = output.rindex('if [ -z "', 0, end)
         recipe = output[start:end]
         # 失敗時の表示が長くならないよう、レシピの先頭だけを示す。
-        self.assertFalse("long_add_srcs_input_with" in recipe, recipe[:400])
+        self.assertFalse(names[0] in recipe, recipe[:400])
         self.assertLess(len(recipe), 4096, recipe[:400])
+        if os.name != "nt":
+            recorded = [
+                int(length) for kind, length in
+                (line.split() for line in lengths.read_text(encoding="utf-8").splitlines())
+                if kind == "common"
+            ]
+            self.assertTrue(recorded)
+            self.assertLess(max(recorded), 8000)
 
+        # .gitignore は、引き込んだすべてのソースを含む。
+        ignored = (self.leaf / ".gitignore").read_text(encoding="utf-8").split()
+        for name in names:
+            self.assertIn("/" + name, ignored)
+
+        # clean は、引き込んだすべてのソースを削除し、.gitignore を作り直す。
+        self.assertTrue((self.leaf / names[-1]).exists() or (self.leaf / names[-1]).is_symlink())
+        self.make_ok("clean")
+        for name in names:
+            self.assertFalse((self.leaf / name).exists() or (self.leaf / name).is_symlink(), name)
+        ignored = (self.leaf / ".gitignore").read_text(encoding="utf-8").split()
+        self.assertIn("/" + names[-1], ignored)
 
 if __name__ == "__main__":
     unittest.main()
