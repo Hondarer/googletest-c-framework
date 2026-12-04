@@ -247,8 +247,10 @@ class BuildInputSignatureTest(unittest.TestCase):
         inputs = self.root / "framework/testfw/test/src/longAddSrcsInputs"
         inputs.mkdir()
         names = []
-        for index in range(120):
-            name = "long_add_srcs_input_with_a_deliberately_long_file_name_for_recipe_length_%03d.c" % index
+        # ファイル名を短くしても、本数で一覧を 8,192 文字より長く保つ。
+        # TEMP が長い Windows でも、ソースのパスが 260 文字の上限に達しないようにするため。
+        for index in range(160):
+            name = "long_add_srcs_input_for_recipe_%03d.c" % index
             names.append(name)
             function = name[:-2]
             with open(inputs / name, "w", encoding="utf-8", newline="\n") as handle:

@@ -95,7 +95,12 @@ function collect_test_sources() {
         fi
         while IFS= read -r -d '' source; do
             [ -n "$source" ] || continue
-            source_file=$(realpath -m --relative-to="$PWD" "$child_dir/$source") || {
+            # makefw は、Windows でワークスペースのパスが空白を含まない場合、TEST_SRCS を絶対パスで返す。
+            case "$source" in
+                /* | [A-Za-z]:/*) ;;
+                *) source="$child_dir/$source" ;;
+            esac
+            source_file=$(realpath -m --relative-to="$PWD" "$source") || {
                 rm -f "$report_file"
                 return 1
             }
