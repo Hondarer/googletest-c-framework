@@ -154,6 +154,7 @@ extern "C"
                                    LPFILETIME);
     extern ULONG mock_CloseTrace(const char *, const int, const char *, PROCESSTRACE_HANDLE);
     extern BOOL mock_ChangeServiceConfig2W(const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID);
+    extern BOOL mock_StartServiceCtrlDispatcherW(const char *, const int, const char *, const SERVICE_TABLE_ENTRYW *);
     extern DWORD mock_WTSGetActiveConsoleSessionId(const char *, const int, const char *);
 
         #ifdef __cplusplus
@@ -390,6 +391,8 @@ extern "C"
             #define CloseTrace(trace_handle) mock_CloseTrace(__FILE__, __LINE__, __func__, trace_handle)
             #define ChangeServiceConfig2W(service, info_level, info) \
                 mock_ChangeServiceConfig2W(__FILE__, __LINE__, __func__, service, info_level, info)
+            #define StartServiceCtrlDispatcherW(service_start_table) \
+                mock_StartServiceCtrlDispatcherW(__FILE__, __LINE__, __func__, service_start_table)
             #define WTSGetActiveConsoleSessionId() mock_WTSGetActiveConsoleSessionId(__FILE__, __LINE__, __func__)
 
         #else // _IN_OVERRIDE_HEADER_WINDOWS_H
@@ -545,6 +548,8 @@ extern ULONG delegate_real_ProcessTrace(const char *, const int, const char *, P
                                         LPFILETIME);
 extern ULONG delegate_real_CloseTrace(const char *, const int, const char *, PROCESSTRACE_HANDLE);
 extern BOOL delegate_real_ChangeServiceConfig2W(const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID);
+extern BOOL delegate_real_StartServiceCtrlDispatcherW(const char *, const int, const char *,
+                                                      const SERVICE_TABLE_ENTRYW *);
 extern DWORD delegate_real_WTSGetActiveConsoleSessionId(const char *, const int, const char *);
 
 class Mock_windows
@@ -701,6 +706,8 @@ class Mock_windows
                 (const char *, const int, const char *, PROCESSTRACE_HANDLE *, ULONG, LPFILETIME, LPFILETIME));
     MOCK_METHOD(ULONG, CloseTrace, (const char *, const int, const char *, PROCESSTRACE_HANDLE));
     MOCK_METHOD(BOOL, ChangeServiceConfig2W, (const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID));
+    MOCK_METHOD(BOOL, StartServiceCtrlDispatcherW,
+                (const char *, const int, const char *, const SERVICE_TABLE_ENTRYW *));
     MOCK_METHOD(DWORD, WTSGetActiveConsoleSessionId, (const char *, const int, const char *));
 
     void switch_to_real_time();
