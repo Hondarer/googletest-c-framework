@@ -38,6 +38,7 @@ extern "C"
     extern pid_t mock_getpid(const char *, const int, const char *);
     extern int mock_kill(const char *, const int, const char *, pid_t, int);
     extern int mock_pipe(const char *, const int, const char *, int[2]);
+    extern int mock_setpgid(const char *, const int, const char *, pid_t, pid_t);
     extern int mock_execve(const char *, const int, const char *, const char *, char *const[], char *const[]);
     extern ssize_t mock_readlink(const char *, const int, const char *, const char *, char *, size_t);
     extern int mock_usleep(const char *, const int, const char *, useconds_t);
@@ -89,6 +90,7 @@ extern intptr_t mock__get_osfhandle(const char *, const int, const char *, int);
         #define getpid()                  mock_getpid(__FILE__, __LINE__, __func__)
         #define kill(pid, signal)         mock_kill(__FILE__, __LINE__, __func__, pid, signal)
         #define pipe(pipefd)              mock_pipe(__FILE__, __LINE__, __func__, pipefd)
+        #define setpgid(pid, pgid)        mock_setpgid(__FILE__, __LINE__, __func__, pid, pgid)
         #define execve(path, argv, envp)  mock_execve(__FILE__, __LINE__, __func__, path, argv, envp)
         #define readlink(path, buf, size) mock_readlink(__FILE__, __LINE__, __func__, path, buf, size)
         #define usleep(usec)              mock_usleep(__FILE__, __LINE__, __func__, usec)
@@ -165,6 +167,7 @@ extern int delegate_real_setresgid(const char *, const int, const char *, gid_t,
 extern pid_t delegate_real_getpid(const char *, const int, const char *);
 extern int delegate_real_kill(const char *, const int, const char *, pid_t, int);
 extern int delegate_real_pipe(const char *, const int, const char *, int[2]);
+extern int delegate_real_setpgid(const char *, const int, const char *, pid_t, pid_t);
 extern int delegate_real_execve(const char *, const int, const char *, const char *, char *const[], char *const[]);
 extern ssize_t delegate_real_readlink(const char *, const int, const char *, const char *, char *, size_t);
 extern int delegate_real_usleep(const char *, const int, const char *, useconds_t);
@@ -201,6 +204,7 @@ class Mock_unistd
     MOCK_METHOD(pid_t, getpid, (const char *, const int, const char *));
     MOCK_METHOD(int, kill, (const char *, const int, const char *, pid_t, int));
     MOCK_METHOD(int, pipe, (const char *, const int, const char *, int[2]));
+    MOCK_METHOD(int, setpgid, (const char *, const int, const char *, pid_t, pid_t));
     MOCK_METHOD(int, execve, (const char *, const int, const char *, const char *, char *const[], char *const[]));
     MOCK_METHOD(ssize_t, readlink, (const char *, const int, const char *, const char *, char *, size_t));
     MOCK_METHOD(int, usleep, (const char *, const int, const char *, useconds_t));

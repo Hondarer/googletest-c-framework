@@ -68,6 +68,16 @@ extern "C"
     extern HANDLE mock_OpenProcess(const char *, const int, const char *, DWORD, BOOL, DWORD);
     extern HANDLE mock_OpenThread(const char *, const int, const char *, DWORD, BOOL, DWORD);
     extern BOOL mock_SetPriorityClass(const char *, const int, const char *, HANDLE, DWORD);
+    extern HANDLE mock_CreateJobObjectW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES, LPCWSTR);
+    extern BOOL mock_AssignProcessToJobObject(const char *, const int, const char *, HANDLE, HANDLE);
+    extern BOOL mock_TerminateJobObject(const char *, const int, const char *, HANDLE, UINT);
+    extern BOOL mock_GenerateConsoleCtrlEvent(const char *, const int, const char *, DWORD, DWORD);
+    extern DWORD mock_ResumeThread(const char *, const int, const char *, HANDLE);
+    extern BOOL mock_CreatePipe(const char *, const int, const char *, PHANDLE, PHANDLE, LPSECURITY_ATTRIBUTES, DWORD);
+    extern UINT mock_GetSystemDirectoryW(const char *, const int, const char *, LPWSTR, UINT);
+    extern HANDLE mock_CreateEventW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES, BOOL, BOOL, LPCWSTR);
+    extern DWORD mock_WaitForMultipleObjects(const char *, const int, const char *, DWORD, const HANDLE *, BOOL, DWORD);
+    extern BOOL mock_SystemParametersInfoW(const char *, const int, const char *, UINT, UINT, PVOID, UINT);
     extern DWORD mock_GetPriorityClass(const char *, const int, const char *, HANDLE);
     extern BOOL mock_SetProcessInformation(const char *, const int, const char *, HANDLE, PROCESS_INFORMATION_CLASS,
                                            LPVOID, DWORD);
@@ -230,6 +240,25 @@ extern "C"
                 mock_OpenThread(__FILE__, __LINE__, __func__, desired_access, inherit_handle, thread_id)
             #define SetPriorityClass(process, priority_class) \
                 mock_SetPriorityClass(__FILE__, __LINE__, __func__, process, priority_class)
+            #define CreateJobObjectW(attributes, name) \
+                mock_CreateJobObjectW(__FILE__, __LINE__, __func__, attributes, name)
+            #define AssignProcessToJobObject(job, process) \
+                mock_AssignProcessToJobObject(__FILE__, __LINE__, __func__, job, process)
+            #define TerminateJobObject(job, exit_code) \
+                mock_TerminateJobObject(__FILE__, __LINE__, __func__, job, exit_code)
+            #define GenerateConsoleCtrlEvent(ctrl_event, process_group_id) \
+                mock_GenerateConsoleCtrlEvent(__FILE__, __LINE__, __func__, ctrl_event, process_group_id)
+            #define ResumeThread(thread) mock_ResumeThread(__FILE__, __LINE__, __func__, thread)
+            #define CreatePipe(read_pipe, write_pipe, attributes, size) \
+                mock_CreatePipe(__FILE__, __LINE__, __func__, read_pipe, write_pipe, attributes, size)
+            #define GetSystemDirectoryW(buffer, size) \
+                mock_GetSystemDirectoryW(__FILE__, __LINE__, __func__, buffer, size)
+            #define CreateEventW(attributes, manual_reset, initial_state, name) \
+                mock_CreateEventW(__FILE__, __LINE__, __func__, attributes, manual_reset, initial_state, name)
+            #define WaitForMultipleObjects(count, handles, wait_all, milliseconds) \
+                mock_WaitForMultipleObjects(__FILE__, __LINE__, __func__, count, handles, wait_all, milliseconds)
+            #define SystemParametersInfoW(action, param, pv_param, win_ini) \
+                mock_SystemParametersInfoW(__FILE__, __LINE__, __func__, action, param, pv_param, win_ini)
             #define GetPriorityClass(process) mock_GetPriorityClass(__FILE__, __LINE__, __func__, process)
             #define SetProcessInformation(process, information_class, information, information_size) \
                 mock_SetProcessInformation(__FILE__, __LINE__, __func__, process, information_class, information, \
@@ -424,6 +453,19 @@ extern BOOL delegate_real_DuplicateHandle(const char *, const int, const char *,
 extern HANDLE delegate_real_OpenProcess(const char *, const int, const char *, DWORD, BOOL, DWORD);
 extern HANDLE delegate_real_OpenThread(const char *, const int, const char *, DWORD, BOOL, DWORD);
 extern BOOL delegate_real_SetPriorityClass(const char *, const int, const char *, HANDLE, DWORD);
+extern HANDLE delegate_real_CreateJobObjectW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES, LPCWSTR);
+extern BOOL delegate_real_AssignProcessToJobObject(const char *, const int, const char *, HANDLE, HANDLE);
+extern BOOL delegate_real_TerminateJobObject(const char *, const int, const char *, HANDLE, UINT);
+extern BOOL delegate_real_GenerateConsoleCtrlEvent(const char *, const int, const char *, DWORD, DWORD);
+extern DWORD delegate_real_ResumeThread(const char *, const int, const char *, HANDLE);
+extern BOOL delegate_real_CreatePipe(const char *, const int, const char *, PHANDLE, PHANDLE, LPSECURITY_ATTRIBUTES,
+                                     DWORD);
+extern UINT delegate_real_GetSystemDirectoryW(const char *, const int, const char *, LPWSTR, UINT);
+extern HANDLE delegate_real_CreateEventW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES, BOOL, BOOL,
+                                         LPCWSTR);
+extern DWORD delegate_real_WaitForMultipleObjects(const char *, const int, const char *, DWORD, const HANDLE *, BOOL,
+                                                  DWORD);
+extern BOOL delegate_real_SystemParametersInfoW(const char *, const int, const char *, UINT, UINT, PVOID, UINT);
 extern DWORD delegate_real_GetPriorityClass(const char *, const int, const char *, HANDLE);
 extern BOOL delegate_real_SetProcessInformation(const char *, const int, const char *, HANDLE,
                                                 PROCESS_INFORMATION_CLASS, LPVOID, DWORD);
@@ -561,6 +603,19 @@ class Mock_windows
     MOCK_METHOD(HANDLE, OpenProcess, (const char *, const int, const char *, DWORD, BOOL, DWORD));
     MOCK_METHOD(HANDLE, OpenThread, (const char *, const int, const char *, DWORD, BOOL, DWORD));
     MOCK_METHOD(BOOL, SetPriorityClass, (const char *, const int, const char *, HANDLE, DWORD));
+    MOCK_METHOD(HANDLE, CreateJobObjectW, (const char *, const int, const char *, LPSECURITY_ATTRIBUTES, LPCWSTR));
+    MOCK_METHOD(BOOL, AssignProcessToJobObject, (const char *, const int, const char *, HANDLE, HANDLE));
+    MOCK_METHOD(BOOL, TerminateJobObject, (const char *, const int, const char *, HANDLE, UINT));
+    MOCK_METHOD(BOOL, GenerateConsoleCtrlEvent, (const char *, const int, const char *, DWORD, DWORD));
+    MOCK_METHOD(DWORD, ResumeThread, (const char *, const int, const char *, HANDLE));
+    MOCK_METHOD(BOOL, CreatePipe,
+                (const char *, const int, const char *, PHANDLE, PHANDLE, LPSECURITY_ATTRIBUTES, DWORD));
+    MOCK_METHOD(UINT, GetSystemDirectoryW, (const char *, const int, const char *, LPWSTR, UINT));
+    MOCK_METHOD(HANDLE, CreateEventW,
+                (const char *, const int, const char *, LPSECURITY_ATTRIBUTES, BOOL, BOOL, LPCWSTR));
+    MOCK_METHOD(DWORD, WaitForMultipleObjects,
+                (const char *, const int, const char *, DWORD, const HANDLE *, BOOL, DWORD));
+    MOCK_METHOD(BOOL, SystemParametersInfoW, (const char *, const int, const char *, UINT, UINT, PVOID, UINT));
     MOCK_METHOD(DWORD, GetPriorityClass, (const char *, const int, const char *, HANDLE));
     MOCK_METHOD(BOOL, SetProcessInformation,
                 (const char *, const int, const char *, HANDLE, PROCESS_INFORMATION_CLASS, LPVOID, DWORD));

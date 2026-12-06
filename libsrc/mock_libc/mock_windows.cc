@@ -53,6 +53,20 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, OpenProcess(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_OpenProcess));
     ON_CALL(*this, OpenThread(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_OpenThread));
     ON_CALL(*this, SetPriorityClass(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetPriorityClass));
+    ON_CALL(*this, CreateJobObjectW(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreateJobObjectW));
+    ON_CALL(*this, AssignProcessToJobObject(_, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_AssignProcessToJobObject));
+    ON_CALL(*this, TerminateJobObject(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_TerminateJobObject));
+    ON_CALL(*this, GenerateConsoleCtrlEvent(_, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_GenerateConsoleCtrlEvent));
+    ON_CALL(*this, ResumeThread(_, _, _, _)).WillByDefault(Invoke(delegate_real_ResumeThread));
+    ON_CALL(*this, CreatePipe(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreatePipe));
+    ON_CALL(*this, GetSystemDirectoryW(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetSystemDirectoryW));
+    ON_CALL(*this, CreateEventW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreateEventW));
+    ON_CALL(*this, WaitForMultipleObjects(_, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_WaitForMultipleObjects));
+    ON_CALL(*this, SystemParametersInfoW(_, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_SystemParametersInfoW));
     ON_CALL(*this, GetPriorityClass(_, _, _, _)).WillByDefault(Invoke(delegate_real_GetPriorityClass));
     ON_CALL(*this, SetProcessInformation(_, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_SetProcessInformation));
