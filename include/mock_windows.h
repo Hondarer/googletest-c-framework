@@ -138,6 +138,9 @@ extern "C"
     extern BOOL mock_GetNamedPipeServerProcessId(const char *, const int, const char *, HANDLE, PULONG);
     extern BOOL mock_GetQueuedCompletionStatus(const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR,
                                                LPOVERLAPPED *, DWORD);
+    extern BOOL mock_PostQueuedCompletionStatus(const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR,
+                                                LPOVERLAPPED);
+    extern BOOL mock_ConnectNamedPipe(const char *, const int, const char *, HANDLE, LPOVERLAPPED);
     extern DWORD mock_GetTempPathW(const char *, const int, const char *, DWORD, LPWSTR);
     extern UINT mock_GetTempFileNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR);
     extern HMODULE mock_GetModuleHandleW(const char *, const int, const char *, LPCWSTR);
@@ -368,6 +371,11 @@ extern "C"
                                               milliseconds) \
                 mock_GetQueuedCompletionStatus(__FILE__, __LINE__, __func__, completion_port, bytes_transferred, \
                                                completion_key, overlapped, milliseconds)
+            #define PostQueuedCompletionStatus(completion_port, bytes_transferred, completion_key, overlapped) \
+                mock_PostQueuedCompletionStatus(__FILE__, __LINE__, __func__, completion_port, bytes_transferred, \
+                                                completion_key, overlapped)
+            #define ConnectNamedPipe(named_pipe, overlapped) \
+                mock_ConnectNamedPipe(__FILE__, __LINE__, __func__, named_pipe, overlapped)
             #define GetTempPathW(buffer_length, buffer) \
                 mock_GetTempPathW(__FILE__, __LINE__, __func__, buffer_length, buffer)
             #define GetTempFileNameW(path_name, prefix_string, unique, temp_file_name) \
@@ -532,6 +540,9 @@ extern BOOL delegate_real_GetNamedPipeClientProcessId(const char *, const int, c
 extern BOOL delegate_real_GetNamedPipeServerProcessId(const char *, const int, const char *, HANDLE, PULONG);
 extern BOOL delegate_real_GetQueuedCompletionStatus(const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR,
                                                     LPOVERLAPPED *, DWORD);
+extern BOOL delegate_real_PostQueuedCompletionStatus(const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR,
+                                                     LPOVERLAPPED);
+extern BOOL delegate_real_ConnectNamedPipe(const char *, const int, const char *, HANDLE, LPOVERLAPPED);
 extern DWORD delegate_real_GetTempPathW(const char *, const int, const char *, DWORD, LPWSTR);
 extern UINT delegate_real_GetTempFileNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR);
 extern HMODULE delegate_real_GetModuleHandleW(const char *, const int, const char *, LPCWSTR);
@@ -689,6 +700,9 @@ class Mock_windows
     MOCK_METHOD(BOOL, GetNamedPipeServerProcessId, (const char *, const int, const char *, HANDLE, PULONG));
     MOCK_METHOD(BOOL, GetQueuedCompletionStatus,
                 (const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR, LPOVERLAPPED *, DWORD));
+    MOCK_METHOD(BOOL, PostQueuedCompletionStatus,
+                (const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR, LPOVERLAPPED));
+    MOCK_METHOD(BOOL, ConnectNamedPipe, (const char *, const int, const char *, HANDLE, LPOVERLAPPED));
     MOCK_METHOD(DWORD, GetTempPathW, (const char *, const int, const char *, DWORD, LPWSTR));
     MOCK_METHOD(UINT, GetTempFileNameW, (const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR));
     MOCK_METHOD(HMODULE, GetModuleHandleW, (const char *, const int, const char *, LPCWSTR));

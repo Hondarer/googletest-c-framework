@@ -124,6 +124,9 @@ Mock_windows::Mock_windows()
         .WillByDefault(Invoke(delegate_real_GetNamedPipeServerProcessId));
     ON_CALL(*this, GetQueuedCompletionStatus(_, _, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetQueuedCompletionStatus));
+    ON_CALL(*this, PostQueuedCompletionStatus(_, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_PostQueuedCompletionStatus));
+    ON_CALL(*this, ConnectNamedPipe(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_ConnectNamedPipe));
     ON_CALL(*this, GetTempPathW(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetTempPathW));
     ON_CALL(*this, GetTempFileNameW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetTempFileNameW));
     ON_CALL(*this, GetModuleHandleW(_, _, _, _)).WillByDefault(Invoke(delegate_real_GetModuleHandleW));
