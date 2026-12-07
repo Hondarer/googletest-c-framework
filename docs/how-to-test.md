@@ -90,19 +90,52 @@ Windows の計測に使う OpenCppCoverage は行カバレッジのみを提供�
 テスト ディレクトリ名は、対象ソースのファイル名を lowerCamelCase 化して `Test` を付けた名前とします。  
 対象ソースが担う代表的な関数名や機能名をディレクトリ名にしません。同じソースを対象とするテストが分裂する原因になります。
 
+対象ソースのファイル名がハイフンを含む場合 (コマンドのソースなど) は、lowerCamelCase 化せず、ソースのファイル名にそのまま `Test` を付けた名前とします。
+
+```text
+prod/src/cmd/sample-command/sample-command.c
+    -> test/src/cmd/sample-commandTest/
+```
+
+対象ソースが OS ごとに分かれている場合 (ファイル名の末尾が `_linux` または `_windows`) は、OS の接尾辞を除いた名前からディレクトリ名を導きます。  
+同じ語幹の OS ごとのソースと共通のソースを、1 つのディレクトリの `TEST_SRCS` に並べます。  
+1 回のビルドで中身がコンパイルされるのは組のうち 1 本だけのため、カバレッジは重複計上されません。
+
+組を OS ごとに別々のディレクトリで試験する場合 (`SKIP_BUILD` で OS ごとにビルドを分ける場合など) に限り、ディレクトリ名に OS の接尾辞を含めます。  
+組の片方しかないソースは、接尾辞を除いた名前とします。
+
+```text
+prod/libsrc/sample/sample_io_linux.c、sample_io_windows.c
+    -> test/src/libsampleTest/sampleIoTest/   TEST_SRCS = sample_io_linux.c sample_io_windows.c
+    または test/src/libsampleTest/sampleIoLinuxTest/ と sampleIoWindowsTest/
+prod/libsrc/sample/sample_lsa_windows.c (Linux 版なし)
+    -> test/src/libsampleTest/sampleLsaTest/
+```
+
 ### テスト ファイルとスイート名を一致させる
 
 1 つのテスト ディレクトリ内では、テスト対象の関数ごとにテスト ファイルを分けられます。  
 ディレクトリ内のすべての `.cc` がビルド対象になるため、`makepart.mk` の変更は不要です。
 
 テスト ファイル名とスイート名 (`TEST_F` の第 1 引数) は一致させ、1 ファイルに 1 スイートのみを配置します。  
+テスト ファイル名とスイート名は、lowerCamelCase で末尾に `Test` を付けた名前とします。  
 対象関数が少なくファイルを分ける必要がない場合は、ディレクトリ名と同じ名前のファイル 1 本にします。
+
+テスト ファイルを複数持つディレクトリでは、すべてのテスト ファイル名とスイート名を、ディレクトリ名の語幹 (末尾の `Test` を除いた部分) で始まる名前とします。
 
 ```text
 prod/libsrc/sample/sample_name.c
     -> test/src/libsampleTest/sampleNameTest/
-       +- sampleFooTest.cc   TEST_F(sampleFooTest, ...)
-       +- sampleBarTest.cc   TEST_F(sampleBarTest, ...)
+       +- sampleNameTest.cc      TEST_F(sampleNameTest, ...)
+       +- sampleNameFooTest.cc   TEST_F(sampleNameFooTest, ...)
+       +- sampleNameBarTest.cc   TEST_F(sampleNameBarTest, ...)
+```
+
+対象ソースのファイル名がハイフンを含む場合は、テスト ファイル名を「ソースのファイル名 + `Test`」とし、スイート名はハイフンをアンダースコアに置き換えた名前とします。
+
+```text
+test/src/cmd/sample-commandTest/
+   +- sample-commandTest.cc   TEST_F(sample_commandTest, ...)
 ```
 
 分割した場合も `TEST_SRCS` は対象ソース 1 本のままです。カバレッジはディレクトリ単位で集計されるため、分割によって重複計上は発生しません。
@@ -147,8 +180,14 @@ MSVC のモック実装は、ヘッダーが指定する `/INCLUDE` と `/ALTERN
 `TEST_SRCS` が空のテストは、リンクした実ライブラリに対する黒箱テストになります。  
 このとき、実際に動作を確認したソース ファイルはカバレッジの帰属先を持たず、計測から漏れます。
 
-例外は、ライブラリ全体を対象とする検査 (公開シンボル表の照合など) に限ります。  
-この場合は、`TEST_SRCS` を空にしている理由を `makepart.mk` にコメントとして残してください。
+例外は、ライブラリ全体を対象とする検査 (公開シンボル表の照合、公開 API 全件の契約の検査) と、`.c` を持たずヘッダーだけで実装された対象の検査に限ります。  
+この場合は、`TEST_SRCS` を空にしている理由を `makepart.mk` にコメントとして残してください。  
+ヘッダーだけの検査のディレクトリ名は、ヘッダーのファイル名から導きます (例: `atomic.h` -> `atomicTest`)。
+
+ビルド済みのライブラリを呼び出して動作を確かめる試験は、統合テストとして `test/src/integration/` に置きます。
+
+override ヘッダーによる置換を効かせるために、製品ソースのカバレッジ以外の目的で `TEST_SRCS` を使う場合 (mock ライブラリの試験の補助ソース、統合テストでの OS の mock の注入) は、理由を `makepart.mk` に書いたうえで認めます。  
+mock ライブラリの試験のディレクトリ名は「mock ライブラリ名 + `Test`」とします (例: `mockCjsonTest`)。
 
 ### ファイル内に閉じた関数は inject で到達させる
 
@@ -158,7 +197,7 @@ MSVC のモック実装は、ヘッダーが指定する `/INCLUDE` と `/ALTERN
 結合されたコードは対象ソースと同じ翻訳単位に入るため、`static` 関数や `static` 変数へ直接アクセスできます。  
 テスト コードから呼び出すためのアクセサーを `.inject.c` に定義し、その宣言を `<対象ソース名>.inject.h` に配置します。
 
-静的関数を扱うテストは、`app/example/test/src/static-access/` のように専用ディレクトリへ配置します。ファイルの引き込み方法 (シンボリック リンクとコピーの切り替え) は [makeparts.md](../../makefw/docs/makeparts.md) を参照してください。
+静的関数を扱うテストは、`app/tutorial/test/src/samplestaticTest/` のように専用ディレクトリへ配置します。ファイルの引き込み方法 (シンボリック リンクとコピーの切り替え) は [makeparts.md](../../makefw/docs/makeparts.md) を参照してください。
 
 > [!NOTE]
 > inject ファイルを配置すると、対象ソースはシンボリック リンクではなくコピーで引き込まれます。
