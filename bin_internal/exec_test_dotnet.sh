@@ -1,5 +1,12 @@
 #!/bin/bash
 
+# プラットフォーム検出
+if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "mingw"* || "$OSTYPE" == "cygwin"* ]]; then
+    IS_WINDOWS=1
+else
+    IS_WINDOWS=0
+fi
+
 # このスクリプトの絶対パス
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
@@ -47,6 +54,119 @@ function safe_tput() {
     fi
 }
 
+# テスト 1 件あたりの上限時間 (秒) を TESTFW_TEST_TIMEOUT_SEC から求める。
+# 未設定または空の場合は 300 秒、0 の場合は上限を設けない。0 以上の整数でない値はエラーとする。
+# 以降の上限時間の関数は exec_test_c_cpp.sh と同じものである。変更する場合は両方をそろえる。
+function resolve_test_timeout() {
+    local value="${TESTFW_TEST_TIMEOUT_SEC:-300}"
+    if [[ ! "$value" =~ ^[0-9]+$ ]]; then
+        echo -e "\e[31mError: TESTFW_TEST_TIMEOUT_SEC must be a non-negative integer (seconds): '$value'\e[0m" >&2
+        return 1
+    fi
+    TEST_TIMEOUT_SEC=$((10#$value))
+}
+
+# 指定したプロセスの子孫を止める。2 つめの引数のプロセスとその子孫は除く。
+# 子孫は /proc から親子関係をたどって集め、すべて集めてから止める。
+# 先に親を止めると、子の親が付け替わり、たどれなくなるためである。
+# Windows では、ネイティブのプロセスが子を起動する (OpenCppCoverage.exe の子のテストの実行ファイル、dotnet の子の testhost など)。
+# MSYS の /proc に現れるのは MSYS が起動したプロセスだけで、その先のネイティブの子は現れない。
+# そのため、MSYS のプロセスに対応する Windows の PID (/proc/<pid>/winpid) を
+# taskkill /T で止め、ネイティブの子を含むプロセス ツリーごと止める。
+# MSYS は / で始まる引数をパスへ変換するため、taskkill のオプションは // で書く。
+# see: https://cygwin.com/cygwin-ug-net/proc.html
+# see: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill
+# see: https://www.msys2.org/docs/filesystem-paths/
+function stop_process_tree() {
+    local root="$1"
+    local exclude="$2"
+    local -A children=()
+    local entry pid ppid stat
+    for entry in /proc/[0-9]*; do
+        pid=${entry#/proc/}
+        if [ "$IS_WINDOWS" -eq 1 ]; then
+            read -r ppid 2> /dev/null < "$entry/ppid" || continue
+        else
+            # 2 番目の項目 (comm) は空白と括弧を含みうるため、最後の ") " より後を読む。
+            read -r stat 2> /dev/null < "$entry/stat" || continue
+            stat=${stat##*) }
+            ppid=${stat#* }
+            ppid=${ppid%% *}
+        fi
+        children[$ppid]+=" $pid"
+    done
+    local -a queue=("$root") found=()
+    local current
+    while [ ${#queue[@]} -gt 0 ]; do
+        current=${queue[0]}
+        queue=("${queue[@]:1}")
+        for pid in ${children[$current]}; do
+            if [ "$pid" = "$exclude" ]; then
+                continue
+            fi
+            found+=("$pid")
+            queue+=("$pid")
+        done
+    done
+    if [ ${#found[@]} -eq 0 ]; then
+        return 0
+    fi
+    if [ "$IS_WINDOWS" -eq 1 ]; then
+        local winpid
+        for pid in "${found[@]}"; do
+            if read -r winpid 2> /dev/null < "/proc/$pid/winpid"; then
+                taskkill //F //T //PID "$winpid" > /dev/null 2>&1
+            fi
+        done
+    fi
+    kill -KILL "${found[@]}" 2> /dev/null
+    return 0
+}
+
+# 上限時間を見張る。run_with_timeout がプロセス置換で起動する。
+# 標準入力は、run_with_timeout が書き込み側を持つパイプである。コマンドが終わると
+# 書き込み側が閉じられ、read が EOF で戻る。上限時間に達した場合だけ、read は 128 を超える値で戻る。
+# sleep のプロセスを使わないのは、見張りを止めたときに sleep が残らないようにするためである。
+function watch_test_timeout() {
+    local limit="$1"
+    local marker="$2"
+    local parent="$3"
+    local _
+    read -r -t "$limit" _
+    if [ $? -le 128 ]; then
+        return 0
+    fi
+    : > "$marker"
+    stop_process_tree "$parent" "$BASHPID"
+}
+
+# コマンドを上限時間 (秒) 付きで実行し、コマンドの終了コードを返す。0 の場合は上限を設けない。
+# 上限時間を超えた場合は、コマンドとその子孫を止め、2 つめの引数のファイルを作る。
+# コマンドは前面で実行し、Ctrl+C (SIGINT) を通常どおり受け取らせる。
+# 本体はサブシェルで実行し、子孫をたどる起点 (BASHPID) を、このコマンドだけの親にする。
+function run_with_timeout() (
+    local limit="$1"
+    local marker="$2"
+    shift 2
+    rm -f "$marker"
+    if [ "$limit" -eq 0 ]; then
+        "$@"
+        exit $?
+    fi
+    # プロセス置換の中の BASHPID は見張り自身を指すため、起点は先に求める。
+    local parent=$BASHPID
+    local watch_fd watcher status
+    exec {watch_fd}> >(watch_test_timeout "$limit" "$marker" "$parent" > /dev/null 2>&1)
+    watcher=$!
+    # 見張りへのパイプの書き込み側は、コマンドへ引き継がない。
+    "$@" {watch_fd}>&-
+    status=$?
+    exec {watch_fd}>&-
+    # 止める処理の途中で戻らないよう、見張りの終了を待つ。
+    wait "$watcher" 2> /dev/null
+    exit "$status"
+)
+
 # テスト一覧を取得
 function list_tests() {
     "$DOTNET_CMD" test --list-tests --no-build -c "$CONFIG" -o "$OUTPUT_DIR" 2> "$REPORT_STATE/list_error" | \
@@ -65,6 +185,12 @@ function run_all_tests_batch() {
     local tests
     tests=$(list_tests)
     local list_exit_code=$?
+    # 上限時間に加える件数は、パラメーター付きテストの重複を除く前の行の数とする。
+    local listed_count=0
+    if [ -n "$tests" ]; then
+        listed_count=$(printf '%s\n' "$tests" | wc -l)
+        listed_count=$((listed_count))
+    fi
     tests=$(printf '%s\n' "$tests" | sed 's/(.*//' | sort -u)
     # テスト ホストとの通信に失敗しても、dotnet test --list-tests は終了コード 0 で
     # 一覧を空にすることがある。0 件を成功扱いにすると、テストを実行していないのに
@@ -94,17 +220,38 @@ function run_all_tests_batch() {
     local batch_exit_code=0
 
     echo "Running all tests in batch mode..." > "$batch_output"
+    # dotnet test の実行の全体に上限時間を設ける。
+    # 上限時間は TESTFW_TEST_TIMEOUT_SEC に、列挙したテストの件数 × 1 秒を加えた値とする。
+    # 一覧の取得 (dotnet test --list-tests) には適用しない。
+    local batch_timeout=0
+    if [ "$TEST_TIMEOUT_SEC" -gt 0 ]; then
+        batch_timeout=$((TEST_TIMEOUT_SEC + listed_count))
+    fi
+    local timeout_marker="$REPORT_STATE/timed_out"
     local batch_started_at=$(bash "$SCRIPT_DIR/local_time.sh")
-    "$DOTNET_CMD" test \
+    run_with_timeout "$batch_timeout" "$timeout_marker" "$DOTNET_CMD" test \
         --no-build -c "$CONFIG" -o "$OUTPUT_DIR" \
         --verbosity normal \
         --logger "trx;LogFileName=results.trx" \
         --results-directory "$trx_dir" >> "$batch_output" 2>&1
     batch_exit_code=$?
+    local timeout_message=""
+    if [ -f "$timeout_marker" ]; then
+        rm -f "$timeout_marker"
+        timeout_message="Error: dotnet test timed out after $batch_timeout seconds (TESTFW_TEST_TIMEOUT_SEC=$TEST_TIMEOUT_SEC, $listed_count tests)."
+        # 止めた後の記録は、dotnet test が非 0 で終わった場合と同じにする。
+        if [ "$batch_exit_code" -eq 0 ]; then
+            batch_exit_code=1
+        fi
+    fi
 
     # バッチ実行時の dotnet test 出力を表示 (失敗時のみ)
     if [ $batch_exit_code -ne 0 ]; then
         cat "$batch_output"
+        if [ -n "$timeout_message" ]; then
+            printf '%s\n' "$timeout_message" >> "$SUMMARY_JOURNAL"
+            echo -e "\e[31m$timeout_message\e[0m" >&2
+        fi
         printf 'Error: dotnet test failed with exit code %s.\n' "$batch_exit_code" >> "$SUMMARY_JOURNAL"
         python3 "$SCRIPT_DIR/results_markdown.py" decode --input "$batch_output" --encoding "${FILES_LANG#*.}" >> "$SUMMARY_JOURNAL"
         echo ""
@@ -267,6 +414,12 @@ function run_all_tests_batch() {
 
 # メイン処理
 function main() {
+    # 上限時間の指定が不正な場合は、テストを実行せずに終了する。
+    if ! resolve_test_timeout; then
+        bash "$SCRIPT_DIR/banner.sh" FAILED "\e[31m"
+        return 1
+    fi
+
     # 既存の results ディレクトリを削除して新規作成
     rm -rf "$RESULTS_DIR"
     mkdir -p "$RESULTS_DIR/all_tests"

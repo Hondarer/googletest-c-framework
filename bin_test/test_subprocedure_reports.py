@@ -197,7 +197,7 @@ class SubprocedureTest(unittest.TestCase):
                 alias.symlink_to(cpp)
             except OSError as error:
                 # Windows では開発者モードか管理者権限がないとシンボリック リンクを作れない。
-                self.skipTest(f"シンボリック リンクを作成できない: {error}")
+                self.skipTest(f"[Privilege] シンボリック リンクを作成できない: {error}")
             index = SourceIndex.from_paths([cpp, alias])
             self.assertEqual(len(index.tests["Suite.Case"]), 1)
             self.assertIn("正常系:1", index.report("Suite.Case"))
