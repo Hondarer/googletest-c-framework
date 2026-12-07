@@ -19,13 +19,13 @@ TEST(mockSystemdTest, registers_and_rejects_multiple_instances)
     // Act
 
     // Assert
+    // [確認_異常系] - 2 個目の Mock_systemd 生成が多重生成の非致命的失敗を報告すること。
     EXPECT_NONFATAL_FAILURE(
         {
             Mock_systemd duplicate_mock_systemd;
             (void)duplicate_mock_systemd;
         },
         "Only one mock instance may exist for _mock_systemd at a time.");
-    // [確認_異常系] - 2 個目の Mock_systemd 生成が多重生成の非致命的失敗を報告すること。
     EXPECT_EQ(&mock_systemd, _mock_systemd); // [確認_異常系] - 多重生成検出後も最初の登録が維持されること。
 }
 
@@ -36,12 +36,13 @@ TEST(mockSystemdTest, intercepts_calls_via_override_headers)
     Mock_systemd mock_systemd;
 
     // Pre-Assert
-    EXPECT_CALL(mock_systemd, sd_notify(_, _, _, 0, StrEq("READY=1")))
-        .WillOnce(Return(1)); // [Pre-Assert確認_正常系] - sd_notify() が 1 回呼び出されること。
-                              // [Pre-Assert手順] - sd_notify() から 1 を返す。
+    // [Pre-Assert確認_正常系] - sd_notify() が 1 回呼び出されること。
+    // [Pre-Assert手順] - sd_notify() から 1 を返す。
+    EXPECT_CALL(mock_systemd, sd_notify(_, _, _, 0, StrEq("READY=1"))).WillOnce(Return(1));
+    // [Pre-Assert確認_正常系] - sd_bus_message_is_method_error() が 1 回呼び出されること。
+    // [Pre-Assert手順] - sd_bus_message_is_method_error() から 1 を返す。
     EXPECT_CALL(mock_systemd, sd_bus_message_is_method_error(_, _, _, nullptr, StrEq("org.example.Err")))
-        .WillOnce(Return(1)); // [Pre-Assert確認_正常系] - sd_bus_message_is_method_error() が 1 回呼び出されること。
-                              // [Pre-Assert手順] - sd_bus_message_is_method_error() から 1 を返す。
+        .WillOnce(Return(1));
 
     // Act
     int actual_ret_notify = mock_systemd_target_notify("READY=1"); // [手順] - override 経由で sd_notify() を呼び出す。

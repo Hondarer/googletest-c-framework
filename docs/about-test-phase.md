@@ -12,6 +12,50 @@
 - `[状態確認]` タグは、テスト対象の振る舞いの確認に直接寄与しない確認 (準備した資源の確認、結果を取り出す補助の関数の成否など) に使用します。被テスト関数の振る舞いを判定する `[確認_*]` とは区別します。
 - `[状態]` タグを付けない場合も `// Arrange` は省略しません。
 
+## タグの置き場所
+
+`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` の文に必要なタグは、次のどちらかに置きます。
+
+1. 文末と同じ行 (行末のコメント)
+2. 文の直前のコメント行
+
+文の直後のコメント行には置きません。行末のコメントの下に桁をそろえて続けるコメント行も、直後のコメント行です。
+
+使い分けは次のとおりです。
+
+- タグが 1 つで、行末に置いても 120 桁以内に収まる場合は、行末に置きます。
+- 行末に置くと 120 桁を超える場合は、文の直前のコメント行に置きます。
+- 1 つの文に複数のタグを付ける場合 (`EXPECT_CALL` の `[Pre-Assert確認_*]` と `[Pre-Assert手順]`、準備と確認を兼ねる `ASSERT_*` の `[状態]` と `[状態確認]`) は、すべてのタグを文の直前のコメント行に、エビデンスへ出力する順で並べます。
+- 複数行にわたる文 (`EXPECT_CALL(...).WillOnce(...)` の連鎖など) の「行末」は、`;` のある最後の行の行末です。
+- 連鎖の途中の行には、タグを置きません。連鎖の動作ごとにタグがある場合も、複数のタグとして、すべて文の直前のコメント行に並べます。この規則に例外は設けません。
+- ラムダの本体の中のタグは、ラムダの中の文に付くタグです。この規則の対象の文のタグではなく、置き方は変えません。
+
+```cpp
+// タグが 1 つで、行末に置いても 120 桁以内に収まる場合
+EXPECT_EQ(2, b); // [確認_正常系] - b が 2 であること。
+EXPECT_CALL(mock, Stop()).Times(0); // [Pre-Assert確認_異常系] - Stop() が呼び出されないこと。
+
+// 行末に置くと 120 桁を超える場合
+// [状態確認] - ワーカーの同期オブジェクトを用意できること。
+ASSERT_EQ(CPLAT_OK, test_filter_sample_prepare_worker_sync());
+
+// 複数のタグを付ける場合
+// [Pre-Assert確認_正常系] - fsync() が kFakeFd を指定して 1 回呼び出されること。
+// [Pre-Assert手順] - fsync() から 0 を返す。
+EXPECT_CALL(mock_unistd_, fsync(_, _, _, kFakeFd)).WillOnce(Return(0));
+
+// [状態] - cplat_strncpy() から 0 を返すように既定動作を設定する。
+ON_CALL(mock_cplat_, cplat_strncpy(_, _, _, _)).WillByDefault(Return(0));
+
+// 複数行にわたる連鎖で、タグが 1 つの場合 (最後の行の行末)
+EXPECT_CALL(mock_cplat, cplat_local_lock_try_lock(_))
+    .Times(0); // [Pre-Assert確認_異常系] - cplat_local_lock_try_lock() が呼び出されないこと。
+```
+
+この置き方は、確認のマクロを含まない文の `[状態]` と `[手順]` のタグの置き方 (行末、または文の直前の行) と同じ向きです。
+
+`text_style_jp.py --mode cpp --dry-run` の検査は、文の直前のコメントの塊、文内、文末と同じ行のコメントのタグを数え、直後のコメント行のタグを数えません。検査は、連鎖の途中の行のタグと、桁数やタグの個数による使い分けを見ません。検査が数える範囲の詳細は、[text_style_jp](../../docsfw/docs/text_style_jp.md) の「C++ テスト エビデンス用コメントの診断」を参照してください。
+
 ## Arrange フェーズ [状態] [状態確認]
 
 ### 目的
@@ -67,11 +111,12 @@ char *buffer = (char *)malloc(16); // [状態] - 16 バイトのバッファー�
 ASSERT_NE(nullptr, buffer); // [状態確認] - buffer が nullptr 以外であること。
 ```
 
-1 行の `ASSERT_*` / `EXPECT_*` が準備と確認を兼ねるときは、`EXPECT_CALL` に `[Pre-Assert確認_*]` と `[Pre-Assert手順]` を並べるのと同じく、`[状態]` と `[状態確認]` の両方を付けます。`[状態確認]` だけでは、何を用意したかが `### 状態` に残りません。
+1 行の `ASSERT_*` / `EXPECT_*` が準備と確認を兼ねるときは、`EXPECT_CALL` に `[Pre-Assert確認_*]` と `[Pre-Assert手順]` を付けるのと同じく、`[状態]` と `[状態確認]` の両方を付けます。`[状態確認]` だけでは、何を用意したかが `### 状態` に残りません。2 つのタグは、[タグの置き場所](#タグの置き場所) に従い、`[状態]`、`[状態確認]` の順で文の直前のコメント行に並べます。
 
 ```cpp
-ASSERT_EQ(0, pipe(pipe_fds)); // [状態] - パイプを生成する。
-                              // [状態確認] - pipe() の戻り値が 0 であること。
+// [状態] - パイプを生成する。
+// [状態確認] - pipe() の戻り値が 0 であること。
+ASSERT_EQ(0, pipe(pipe_fds));
 ```
 
 ## Pre-Assert フェーズ [Pre-Assert確認_*] [Pre-Assert手順]
@@ -137,18 +182,18 @@ EXPECT_CALL(mock_cplat_, cplat_fopen(StrEq("/tmp/output.bin"), StrEq("wb"), _))
 ```
 
 ```cpp
-EXPECT_CALL(mock_cplat_, cplat_fopen(StrEq(path), StrEq("rb"), nullptr))
-    .WillOnce(Return(file_)); // [Pre-Assert確認_正常系] - cplat_fopen() が path と等しい文字列、"rb" と等しい文字列、nullptr を指定して 1 回呼び出されること。
-                              // [Pre-Assert手順] - cplat_fopen() から設定ファイルを開くハンドルを返す。
+// [Pre-Assert確認_正常系] - cplat_fopen() が path と等しい文字列、"rb" と等しい文字列、nullptr を指定して 1 回呼び出されること。
+// [Pre-Assert手順] - cplat_fopen() から設定ファイルを開くハンドルを返す。
+EXPECT_CALL(mock_cplat_, cplat_fopen(StrEq(path), StrEq("rb"), nullptr)).WillOnce(Return(file_));
 ```
 
 ### 例
 
 ```cpp
 // モック メソッドが呼び出されたとき true を返すことを期待
-EXPECT_CALL(mockDependency, SomeMethod())
-    .WillOnce(Return(true)); // [Pre-Assert確認_正常系] - SomeMethod() が 1 回呼び出されること。
-                             // [Pre-Assert手順] - SomeMethod() から true を返す。
+// [Pre-Assert確認_正常系] - SomeMethod() が 1 回呼び出されること。
+// [Pre-Assert手順] - SomeMethod() から true を返す。
+EXPECT_CALL(mockDependency, SomeMethod()).WillOnce(Return(true));
 ```
 
 ### 動作を注入しない呼び出しの期待
@@ -391,9 +436,9 @@ Table: 注入の文型
 動詞は「返却する」ではなく「返す」を使います。委譲先は、[モックの作成方法](how-to-mock.md) の「用語」の節の呼び方 (「製品 (prod) の処理」「libc の処理」など) で書きます。
 
 ```cpp
-EXPECT_CALL(mock_unistd_, fsync(_, _, _, kFakeFd))
-    .WillOnce(Return(0)); // [Pre-Assert確認_正常系] - fsync() が kFakeFd を指定して 1 回呼び出されること。
-                          // [Pre-Assert手順] - fsync() から 0 を返す。
+// [Pre-Assert確認_正常系] - fsync() が kFakeFd を指定して 1 回呼び出されること。
+// [Pre-Assert手順] - fsync() から 0 を返す。
+EXPECT_CALL(mock_unistd_, fsync(_, _, _, kFakeFd)).WillOnce(Return(0));
 ```
 
 > [!NOTE]

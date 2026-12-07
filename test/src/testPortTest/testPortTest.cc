@@ -118,12 +118,10 @@ TEST_F(testPortTest, allocates_distinct_ports_outside_ephemeral_range)
     // Assert
     EXPECT_TRUE(actual_ret);      // [確認_正常系] - allocateTestPorts() の戻り値が true であること。
     EXPECT_EQ(64U, ports.size()); // [確認_正常系] - ports の要素数が 64 であること。
-    EXPECT_EQ(
-        0U,
-        count_outside_range(
-            ports)); // [確認_正常系] - 20000 から 32767 の外、または OS の一時的なポートの範囲の中にある番号が 0 個であること。
-    EXPECT_EQ(64U, std::set<uint16_t>(ports.begin(), ports.end())
-                       .size()); // [確認_正常系] - ports の重複を除いた個数が 64 であること。
+    // [確認_正常系] - 20000 から 32767 の外、または OS の一時的なポートの範囲の中にある番号が 0 個であること。
+    EXPECT_EQ(0U, count_outside_range(ports));
+    // [確認_正常系] - ports の重複を除いた個数が 64 であること。
+    EXPECT_EQ(64U, std::set<uint16_t>(ports.begin(), ports.end()).size());
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
 
@@ -168,8 +166,8 @@ TEST_F(testPortTest, does_not_reallocate_recent_1024_ports)
     EXPECT_EQ(0U, recent.count(0U));             // [確認_正常系] - 最初の 1024 回に失敗 (0) がないこと。
     EXPECT_EQ(REGISTRY_CAPACITY, recent.size()); // [確認_正常系] - 最初の 1024 回の番号が互いに異なること。
     EXPECT_NE(0U, ports.back());                 // [確認_正常系] - 1025 回目の払い出しが成功すること。
-    EXPECT_EQ(0U,
-              recent.count(ports.back())); // [確認_正常系] - 1025 回目の番号が、直近の 1024 件のどれとも異なること。
+    // [確認_正常系] - 1025 回目の番号が、直近の 1024 件のどれとも異なること。
+    EXPECT_EQ(0U, recent.count(ports.back()));
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
 
@@ -179,8 +177,9 @@ TEST_F(testPortTest, allocate_from_skips_recorded_ports)
 {
     // Arrange
     std::vector<uint16_t> candidates;
-    ASSERT_TRUE(allocateTestPorts(2U, candidates)); // [状態] - 空いている番号を 2 個用意する。
+    // [状態] - 空いている番号を 2 個用意する。
     // [状態確認] - allocateTestPorts() の戻り値が true であること。
+    ASSERT_TRUE(allocateTestPorts(2U, candidates));
     write_registry(make_registry(REGISTRY_VERSION, 0U)); // [状態] - 記録を空にする。
     std::vector<uint16_t> first;
     std::vector<uint16_t> second;
@@ -201,11 +200,10 @@ TEST_F(testPortTest, allocate_from_skips_recorded_ports)
     EXPECT_TRUE(actual_second);   // [確認_正常系] - 2 回目の allocate_from() の戻り値が true であること。
     ASSERT_EQ(1U, first.size());  // [状態確認] - 1 回目の払い出しが 1 個であること。
     ASSERT_EQ(1U, second.size()); // [状態確認] - 2 回目の払い出しが 1 個であること。
-    EXPECT_EQ((std::set<uint16_t>{candidates[0], candidates[1]}),
-              (std::set<uint16_t>{
-                  first[0], second[0]})); // [確認_正常系] - 1 回目と 2 回目で、2 個の候補を 1 個ずつ払い出すこと。
-    EXPECT_FALSE(
-        actual_third); // [確認_異常系] - 候補がすべて記録にある 3 回目の allocate_from() の戻り値が false であること。
+    // [確認_正常系] - 1 回目と 2 回目で、2 個の候補を 1 個ずつ払い出すこと。
+    EXPECT_EQ((std::set<uint16_t>{candidates[0], candidates[1]}), (std::set<uint16_t>{first[0], second[0]}));
+    // [確認_異常系] - 候補がすべて記録にある 3 回目の allocate_from() の戻り値が false であること。
+    EXPECT_FALSE(actual_third);
     EXPECT_TRUE(third.empty()); // [確認_異常系] - 失敗した払い出しの格納先が空であること。
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
@@ -227,13 +225,15 @@ TEST_F(testPortTest, skips_ports_in_use)
 
     // Act
     write_registry(make_registry(REGISTRY_VERSION, 0U)); // [手順] - 記録を空にする。
-    ASSERT_TRUE(bind_wildcard(SOCK_STREAM, port, sock)); // [手順] - TCP のソケットで 0.0.0.0 の番号を使用中にする。
+    // [手順] - TCP のソケットで 0.0.0.0 の番号を使用中にする。
     // [状態確認] - TCP の bind_wildcard() の戻り値が true であること。
+    ASSERT_TRUE(bind_wildcard(SOCK_STREAM, port, sock));
     bool actual_tcp = testing::test_port_internal::allocate_from(
         "test", candidates, 1U, tcp_ports); // [手順] - TCP で使用中の番号だけを候補として allocate_from() を呼び出す。
     close_socket(sock);                     // [手順] - TCP のソケットを閉じる。
-    ASSERT_TRUE(bind_wildcard(SOCK_DGRAM, port, sock)); // [手順] - UDP のソケットで 0.0.0.0 の番号を使用中にする。
+    // [手順] - UDP のソケットで 0.0.0.0 の番号を使用中にする。
     // [状態確認] - UDP の bind_wildcard() の戻り値が true であること。
+    ASSERT_TRUE(bind_wildcard(SOCK_DGRAM, port, sock));
     bool actual_udp = testing::test_port_internal::allocate_from(
         "test", candidates, 1U, udp_ports); // [手順] - UDP で使用中の番号だけを候補として allocate_from() を呼び出す。
     close_socket(sock);                     // [手順] - UDP のソケットを閉じる。
@@ -241,12 +241,12 @@ TEST_F(testPortTest, skips_ports_in_use)
         "test", candidates, 1U, free_ports); // [手順] - ソケットを閉じた後に、同じ候補で allocate_from() を呼び出す。
 
     // Assert
-    EXPECT_FALSE(
-        actual_tcp); // [確認_異常系] - TCP で使用中の番号に対する allocate_from() の戻り値が false であること。
-    EXPECT_FALSE(
-        actual_udp); // [確認_異常系] - UDP で使用中の番号に対する allocate_from() の戻り値が false であること。
-    EXPECT_TRUE(
-        actual_free); // [確認_正常系] - 使用中でなくなった番号に対する allocate_from() の戻り値が true であること。
+    // [確認_異常系] - TCP で使用中の番号に対する allocate_from() の戻り値が false であること。
+    EXPECT_FALSE(actual_tcp);
+    // [確認_異常系] - UDP で使用中の番号に対する allocate_from() の戻り値が false であること。
+    EXPECT_FALSE(actual_udp);
+    // [確認_正常系] - 使用中でなくなった番号に対する allocate_from() の戻り値が true であること。
+    EXPECT_TRUE(actual_free);
     EXPECT_EQ(std::vector<uint16_t>{port}, free_ports); // [確認_正常系] - 使用中でなくなった番号を払い出すこと。
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
@@ -291,9 +291,8 @@ TEST_F(testPortTest, reinitializes_registry_with_wrong_version)
     std::vector<uint8_t> registry = read_registry();
     ASSERT_EQ(REGISTRY_SIZE, registry.size());               // [状態確認] - 記録のファイルの内容を読めること。
     EXPECT_EQ(REGISTRY_VERSION, registry_u32(registry, 0U)); // [確認_正常系] - 記録の版が REGISTRY_VERSION に戻ること。
-    EXPECT_EQ(1U, registry_u32(
-                      registry,
-                      4U)); // [確認_正常系] - 記録の次の書き込み位置が 1 であること。(初期化してから記録したことの確認)
+    // [確認_正常系] - 記録の次の書き込み位置が 1 であること。(初期化してから記録したことの確認)
+    EXPECT_EQ(1U, registry_u32(registry, 4U));
     EXPECT_EQ(actual_port, registry_port(registry, 0U)); // [確認_正常系] - 記録の先頭が払い出した番号であること。
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
@@ -316,9 +315,8 @@ TEST_F(testPortTest, reinitializes_registry_with_invalid_next)
     EXPECT_NE(0U, actual_port); // [確認_正常系] - allocateTestPort() の戻り値が 0 以外であること。
     std::vector<uint8_t> registry = read_registry();
     ASSERT_EQ(REGISTRY_SIZE, registry.size()); // [状態確認] - 記録のファイルの内容を読めること。
-    EXPECT_EQ(1U, registry_u32(
-                      registry,
-                      4U)); // [確認_正常系] - 記録の次の書き込み位置が 1 であること。(初期化してから記録したことの確認)
+    // [確認_正常系] - 記録の次の書き込み位置が 1 であること。(初期化してから記録したことの確認)
+    EXPECT_EQ(1U, registry_u32(registry, 4U));
     EXPECT_EQ(actual_port, registry_port(registry, 0U)); // [確認_正常系] - 記録の先頭が払い出した番号であること。
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
@@ -340,8 +338,9 @@ TEST_F(testPortTest, does_not_overlap_with_parallel_process)
         startProcessAsync(executable_path(), {CHILD_OPTION, std::to_string(PARALLEL_COUNT)},
                           opts); // [状態] - 自分自身を、200 個を払い出す子プロセスとして起動する。
     ASSERT_NE(nullptr, child);   // [状態確認] - startProcessAsync() の戻り値が nullptr 以外であること。
-    ASSERT_TRUE(tryWaitForOutput(child, "ready", 10000)); // [状態] - 子プロセスが開始の合図を待つまで待機する。
+    // [状態] - 子プロセスが開始の合図を待つまで待機する。
     // [状態確認] - tryWaitForOutput() の戻り値が true であること。
+    ASSERT_TRUE(tryWaitForOutput(child, "ready", 10000));
     std::vector<uint16_t> ports;
 
     // Pre-Assert
@@ -356,9 +355,8 @@ TEST_F(testPortTest, does_not_overlap_with_parallel_process)
 
     // Assert
     EXPECT_TRUE(actual_go); // [確認_正常系] - writeLineStdin() の戻り値が true であること。
-    EXPECT_EQ(
-        0,
-        actual_exit); // [確認_正常系] - 子プロセスの終了コードが 0 であること。(子プロセスの 200 回の払い出しが成功したことの確認)
+    // [確認_正常系] - 子プロセスの終了コードが 0 であること。(子プロセスの 200 回の払い出しが成功したことの確認)
+    EXPECT_EQ(0, actual_exit);
     std::istringstream child_output(getStdout(child));
     std::string line;
     while (std::getline(child_output, line))
@@ -425,13 +423,12 @@ TEST_F(testPortTest, removes_ephemeral_overlap)
 
     // Assert
     EXPECT_EQ(12768U, candidates_without_overlap.size()); // [確認_正常系] - 重ならない場合の候補が 12768 個であること。
-    EXPECT_EQ(10000U,
-              candidates_upper_overlap.size()); // [確認_正常系] - 30000 以上が重なる場合の候補が 10000 個であること。
-    EXPECT_EQ(
-        29999U,
-        candidates_upper_overlap.back()); // [確認_正常系] - 30000 以上が重なる場合の候補の末尾が 29999 であること。
-    EXPECT_EQ(11768U,
-              candidates_inner_overlap.size()); // [確認_正常系] - 範囲の途中が重なる場合の候補が 11768 個であること。
+    // [確認_正常系] - 30000 以上が重なる場合の候補が 10000 個であること。
+    EXPECT_EQ(10000U, candidates_upper_overlap.size());
+    // [確認_正常系] - 30000 以上が重なる場合の候補の末尾が 29999 であること。
+    EXPECT_EQ(29999U, candidates_upper_overlap.back());
+    // [確認_正常系] - 範囲の途中が重なる場合の候補が 11768 個であること。
+    EXPECT_EQ(11768U, candidates_inner_overlap.size());
     EXPECT_TRUE(std::find(candidates_inner_overlap.begin(), candidates_inner_overlap.end(), 25500U) ==
                 candidates_inner_overlap.end());  // [確認_正常系] - 範囲の途中が重なる場合の候補に 25500 がないこと。
     EXPECT_TRUE(candidates_full_overlap.empty()); // [確認_異常系] - すべて重なる場合の候補が空であること。
@@ -465,12 +462,12 @@ TEST_F(testPortTest, reads_ephemeral_range_file)
     // Assert
     EXPECT_EQ(25000U, actual_valid.first); // [確認_正常系] - 正しい形式のファイルの範囲の先頭が 25000 であること。
     EXPECT_EQ(40000U, actual_valid.last);  // [確認_正常系] - 正しい形式のファイルの範囲の末尾が 40000 であること。
-    EXPECT_EQ(32768U,
-              actual_invalid.first); // [確認_異常系] - 不正な形式のファイルの範囲の先頭が既定の 32768 であること。
-    EXPECT_EQ(60999U,
-              actual_invalid.last); // [確認_異常系] - 不正な形式のファイルの範囲の末尾が既定の 60999 であること。
-    EXPECT_EQ(32768U,
-              actual_missing.first);        // [確認_異常系] - 存在しないファイルの範囲の先頭が既定の 32768 であること。
+    // [確認_異常系] - 不正な形式のファイルの範囲の先頭が既定の 32768 であること。
+    EXPECT_EQ(32768U, actual_invalid.first);
+    // [確認_異常系] - 不正な形式のファイルの範囲の末尾が既定の 60999 であること。
+    EXPECT_EQ(60999U, actual_invalid.last);
+    // [確認_異常系] - 存在しないファイルの範囲の先頭が既定の 32768 であること。
+    EXPECT_EQ(32768U, actual_missing.first);
     EXPECT_EQ(60999U, actual_missing.last); // [確認_異常系] - 存在しないファイルの範囲の末尾が既定の 60999 であること。
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
