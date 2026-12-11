@@ -51,7 +51,8 @@ std::vector<uint8_t> make_registry(uint32_t version, uint32_t next);
 uint32_t registry_u32(const std::vector<uint8_t> &bytes, size_t offset);
 uint16_t registry_port(const std::vector<uint8_t> &bytes, size_t index);
 size_t count_outside_range(const std::vector<uint16_t> &ports);
-bool bind_wildcard(int type, uint16_t port, intptr_t &sock);
+bool bind_loopback(int type, uint16_t port, intptr_t &sock);
+bool listen_socket(intptr_t sock);
 void close_socket(intptr_t sock);
 
 std::vector<std::string> s_saved_env_names;
@@ -208,7 +209,7 @@ TEST_F(testPortTest, allocate_from_skips_recorded_ports)
 }
 // [サブ手順参照 名前=testPortTest.TearDown]
 
-// TCP または UDP で使用中の番号を避けることの確認
+// 待ち受け中の TCP の番号と、使用中の UDP の番号を避けることの確認
 // [サブ手順参照 名前=testPortTest.SetUp]
 TEST_F(testPortTest, skips_ports_in_use)
 {
@@ -225,15 +226,18 @@ TEST_F(testPortTest, skips_ports_in_use)
 
     // Act
     write_registry(make_registry(REGISTRY_VERSION, 0U)); // [手順] - 記録を空にする。
-    // [手順] - TCP のソケットで 0.0.0.0 の番号を使用中にする。
-    // [状態確認] - TCP の bind_wildcard() の戻り値が true であること。
-    ASSERT_TRUE(bind_wildcard(SOCK_STREAM, port, sock));
-    bool actual_tcp = testing::test_port_internal::allocate_from(
-        "test", candidates, 1U, tcp_ports); // [手順] - TCP で使用中の番号だけを候補として allocate_from() を呼び出す。
-    close_socket(sock);                     // [手順] - TCP のソケットを閉じる。
-    // [手順] - UDP のソケットで 0.0.0.0 の番号を使用中にする。
-    // [状態確認] - UDP の bind_wildcard() の戻り値が true であること。
-    ASSERT_TRUE(bind_wildcard(SOCK_DGRAM, port, sock));
+    // [手順] - TCP のソケットを 127.0.0.1 の番号へ bind する。
+    // [状態確認] - TCP の bind_loopback() の戻り値が true であること。
+    ASSERT_TRUE(bind_loopback(SOCK_STREAM, port, sock));
+    // [手順] - TCP のソケットで待ち受けを始める。
+    // [状態確認] - listen_socket() の戻り値が true であること。
+    ASSERT_TRUE(listen_socket(sock));
+    // [手順] - TCP で待ち受け中の番号だけを候補として allocate_from() を呼び出す。
+    bool actual_tcp = testing::test_port_internal::allocate_from("test", candidates, 1U, tcp_ports);
+    close_socket(sock); // [手順] - TCP のソケットを閉じる。
+    // [手順] - UDP のソケットで 127.0.0.1 の番号を使用中にする。
+    // [状態確認] - UDP の bind_loopback() の戻り値が true であること。
+    ASSERT_TRUE(bind_loopback(SOCK_DGRAM, port, sock));
     bool actual_udp = testing::test_port_internal::allocate_from(
         "test", candidates, 1U, udp_ports); // [手順] - UDP で使用中の番号だけを候補として allocate_from() を呼び出す。
     close_socket(sock);                     // [手順] - UDP のソケットを閉じる。
@@ -241,7 +245,7 @@ TEST_F(testPortTest, skips_ports_in_use)
         "test", candidates, 1U, free_ports); // [手順] - ソケットを閉じた後に、同じ候補で allocate_from() を呼び出す。
 
     // Assert
-    // [確認_異常系] - TCP で使用中の番号に対する allocate_from() の戻り値が false であること。
+    // [確認_異常系] - TCP で待ち受け中の番号に対する allocate_from() の戻り値が false であること。
     EXPECT_FALSE(actual_tcp);
     // [確認_異常系] - UDP で使用中の番号に対する allocate_from() の戻り値が false であること。
     EXPECT_FALSE(actual_udp);
@@ -730,9 +734,9 @@ size_t count_outside_range(const std::vector<uint16_t> &ports)
 }
 
 /**
- * type のソケットを作り、0.0.0.0 の port へ bind したまま sock に返す。
+ * type のソケットを作り、127.0.0.1 の port へ bind したまま sock に返す。
  */
-bool bind_wildcard(int type, uint16_t port, intptr_t &sock)
+bool bind_loopback(int type, uint16_t port, intptr_t &sock)
 {
 #if defined(_WIN32)
     WSADATA data = {};
@@ -749,7 +753,7 @@ bool bind_wildcard(int type, uint16_t port, intptr_t &sock)
     sockaddr_in addr = {};
 
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = htons(port);
     sock = static_cast<intptr_t>(value);
     // testfw.h の using namespace std があると、bind は std::bind と曖昧になるため、グローバルの関数を指定する。
@@ -758,6 +762,18 @@ bool bind_wildcard(int type, uint16_t port, intptr_t &sock)
            ::bind(value, reinterpret_cast<sockaddr *>(&addr), static_cast<int>(sizeof(addr))) == 0;
 #else
     return value >= 0 && ::bind(value, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == 0;
+#endif /* _WIN32 */
+}
+
+/**
+ * bind_loopback() で bind した TCP のソケットで待ち受けを始める。
+ */
+bool listen_socket(intptr_t sock)
+{
+#if defined(_WIN32)
+    return listen(static_cast<SOCKET>(sock), SOMAXCONN) == 0;
+#else
+    return listen(static_cast<int>(sock), SOMAXCONN) == 0;
 #endif /* _WIN32 */
 }
 

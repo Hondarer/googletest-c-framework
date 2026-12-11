@@ -33,12 +33,12 @@ struct port_range
     uint16_t last;
 };
 
-/** bind による確認の結果。 */
+/** 空きの確認の結果。 */
 enum class probe_result
 {
-    AVAILABLE, ///< TCP と UDP の両方で bind できた。
-    IN_USE,    ///< どちらかの bind が失敗した。
-    FAILED     ///< bind 以外の失敗 (ソケットの作成など)。理由は標準エラー出力へ出力済み。
+    AVAILABLE, ///< すべての確認が空きを示した。
+    IN_USE,    ///< bind が失敗した。Windows は使用中の一覧に番号がある場合を含む。
+    FAILED     ///< bind 以外の失敗 (ソケットの作成、Windows の使用中の一覧の取得など)。理由は標準エラー出力へ出力済み。
 };
 
 /** ロックした払い出しの記録のファイル。Linux はファイル記述子、Windows は HANDLE の値を持つ。 */
@@ -53,7 +53,7 @@ struct registry_file
 std::vector<uint16_t> build_candidates(const port_range &excluded);
 
 /**
- * 払い出しの記録をロックし、candidates のうち直近の記録になく bind できる番号を count 個払い出して記録する。
+ * 払い出しの記録をロックし、candidates のうち直近の記録になく空いている番号を count 個払い出して記録する。
  * 失敗時は false を返し、理由を標準エラー出力へ出す。ports は失敗時に空にする。
  */
 bool allocate_from(const char *caller, const std::vector<uint16_t> &candidates, size_t count,
@@ -79,7 +79,14 @@ bool registry_write(const char *caller, registry_file &file, const std::vector<u
 /** ロックを解放し、記録のファイルを閉じる。 */
 void registry_close(registry_file &file);
 
-/** 0.0.0.0 の port へ、アドレスの再利用の指定なしで TCP と UDP の bind を試みる。 */
+/**
+ * port が空いているかを確かめる。
+ * Linux は 0.0.0.0 へ、アドレスの再利用の指定なしで TCP と UDP の bind を試み、
+ * 0.0.0.0 で TCP または UDP が使用中の番号 (bind だけで待ち受けていない TCP を含む) を IN_USE とする。
+ * Windows は TCP と UDP の使用中の一覧の照合と、127.0.0.1 への TCP と UDP の bind を行い、
+ * 待ち受け中または接続中の TCP の番号、使用中の UDP の番号 (IPv4 と IPv6)、ループバックで使用中の番号、
+ * 予約された除外範囲の番号を IN_USE とする。
+ */
 probe_result probe_port(const char *caller, uint16_t port);
 
 #ifndef _WIN32

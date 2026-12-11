@@ -222,8 +222,12 @@ prefix = (ws + "/") if ws else "/"
 entries = []
 for p in sys.argv[3:]:
     try:
+        # 大きな mock のライブラリ (数 GB) でもメモリの使用量を一定にするため、1 MiB ごとのブロックで読む。
+        h = hashlib.md5()
         with open(p, "rb") as f:
-            h = hashlib.md5(f.read()).hexdigest()
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        digest = h.hexdigest()
     except OSError:
         sys.exit(1)
     norm = os.path.realpath(p).replace("\\", "/")
@@ -235,7 +239,7 @@ for p in sys.argv[3:]:
         rel = "/" + norm[0].lower() + norm[2:]
     else:
         rel = norm
-    entries.append(f"{h}  {rel}\n")
+    entries.append(f"{digest}  {rel}\n")
 entries.sort()
 sys.stdout.write("".join(entries))
 ' "$IS_WINDOWS" "$ws_for_py" "${srcs_for_py[@]}"

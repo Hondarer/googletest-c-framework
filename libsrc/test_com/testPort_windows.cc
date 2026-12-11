@@ -4,14 +4,18 @@
 
     #include "testPort_impl.h"
 
+    #include <cstddef>
     #include <cstdio>
     #include <mutex>
     #include <string>
 
+    /* iphlpapi.h と windows.h は、winsock2.h と ws2tcpip.h の後に include する。 */
     #include <winsock2.h>
     #include <ws2tcpip.h>
+    #include <iphlpapi.h>
     #include <windows.h>
     #pragma comment(lib, "ws2_32.lib")
+    #pragma comment(lib, "iphlpapi.lib")
 
 namespace testing
 {
@@ -22,9 +26,14 @@ namespace
 
 /** Windows の既定の動的ポートの範囲。 */
 constexpr port_range DEFAULT_DYNAMIC_RANGE = {49152U, 65535U};
+/** 使用中の一覧の取得を、大きさの不足で取り直す回数を含めて試みる上限。 */
+constexpr int TABLE_MAX_ATTEMPTS = 5;
 
 bool get_registry_wide_path(std::wstring &path, unsigned long &error);
 bool start_winsock(const char *caller);
+bool check_tables(const char *caller, uint16_t port, probe_result &result);
+bool get_table(const char *caller, bool tcp, ULONG family, std::vector<DWORD> &buffer);
+template <typename Table> bool table_has_port(const std::vector<DWORD> &buffer, uint16_t port);
 bool try_bind(const char *caller, int type, int protocol, uint16_t port, probe_result &result);
 std::string to_utf8(const std::wstring &text);
 void report_error(const char *caller, const char *function, unsigned long error);
@@ -157,6 +166,19 @@ void registry_close(registry_file &file)
     file.value = -1;
 }
 
+/*
+ * 使用中の一覧の照合と、127.0.0.1 への bind の確認が、どちらも空きを示した場合だけ AVAILABLE を返す。
+ * 待ち受け中または接続中の TCP の番号、使用中の UDP の番号 (IPv4 と IPv6)、ループバックで使用中の番号、
+ * 予約された除外範囲の番号は IN_USE になる。別のプログラムが TCP で bind だけを行い、
+ * まだ待ち受けていない番号は一覧に現れないため検出できない。
+ *
+ * 0.0.0.0 への bind は、新しい実行ファイルごとに Firewall の確認画面を出させるため行わない。
+ * 127.0.0.1 への bind は、ワイルドカードのアドレス (0.0.0.0 など) で使用中の番号と衝突しないため、
+ * その番号を検出できない。そのため、TCP と UDP の使用中の一覧を照合する。
+ * see: https://learn.microsoft.com/en-us/windows/win32/winsock/using-so-reuseaddr-and-so-exclusiveaddruse
+ * see: https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable
+ * see: https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedudptable
+ */
 probe_result probe_port(const char *caller, uint16_t port)
 {
     if (!start_winsock(caller))
@@ -166,6 +188,10 @@ probe_result probe_port(const char *caller, uint16_t port)
 
     probe_result result = probe_result::AVAILABLE;
 
+    if (!check_tables(caller, port, result) || result != probe_result::AVAILABLE)
+    {
+        return result;
+    }
     if (!try_bind(caller, SOCK_STREAM, IPPROTO_TCP, port, result) || result != probe_result::AVAILABLE)
     {
         return result;
@@ -222,7 +248,119 @@ bool start_winsock(const char *caller)
 }
 
 /**
- * type のソケットを作り、0.0.0.0 の port へ bind して閉じる。
+ * TCP と UDP の、IPv4 と IPv6 の使用中の一覧に、ローカルの番号が port の項目があるかを確かめる。
+ * TCP は状態 (待ち受け、接続、TIME_WAIT など) を問わない。
+ * 項目があれば result を IN_USE にして true を返す。一覧の取得の失敗は result を FAILED にして false を返す。
+ */
+bool check_tables(const char *caller, uint16_t port, probe_result &result)
+{
+    std::vector<DWORD> buffer;
+
+    if (!get_table(caller, true, AF_INET, buffer))
+    {
+        result = probe_result::FAILED;
+        return false;
+    }
+
+    bool found = table_has_port<MIB_TCPTABLE_OWNER_PID>(buffer, port);
+
+    if (!found)
+    {
+        if (!get_table(caller, true, AF_INET6, buffer))
+        {
+            result = probe_result::FAILED;
+            return false;
+        }
+        found = table_has_port<MIB_TCP6TABLE_OWNER_PID>(buffer, port);
+    }
+    if (!found)
+    {
+        if (!get_table(caller, false, AF_INET, buffer))
+        {
+            result = probe_result::FAILED;
+            return false;
+        }
+        found = table_has_port<MIB_UDPTABLE_OWNER_PID>(buffer, port);
+    }
+    if (!found)
+    {
+        if (!get_table(caller, false, AF_INET6, buffer))
+        {
+            result = probe_result::FAILED;
+            return false;
+        }
+        found = table_has_port<MIB_UDP6TABLE_OWNER_PID>(buffer, port);
+    }
+    if (found)
+    {
+        result = probe_result::IN_USE;
+    }
+    return true;
+}
+
+/**
+ * TCP (tcp が true) または UDP の、family (AF_INET または AF_INET6) の使用中の一覧を buffer へ取得する。
+ * 必要な大きさを問い合わせてから確保し、ERROR_INSUFFICIENT_BUFFER の場合は TABLE_MAX_ATTEMPTS 回まで取り直す。
+ * 失敗時は関数名とエラーの値を標準エラー出力へ出し、false を返す。
+ */
+bool get_table(const char *caller, bool tcp, ULONG family, std::vector<DWORD> &buffer)
+{
+    const char *function = tcp ? "GetExtendedTcpTable" : "GetExtendedUdpTable";
+    DWORD size = 0U;
+
+    buffer.clear();
+    for (int attempt = 0; attempt < TABLE_MAX_ATTEMPTS; attempt++)
+    {
+        PVOID data = buffer.empty() ? nullptr : static_cast<PVOID>(buffer.data());
+        DWORD ret = tcp ? GetExtendedTcpTable(data, &size, FALSE, family, TCP_TABLE_OWNER_PID_ALL, 0U)
+                        : GetExtendedUdpTable(data, &size, FALSE, family, UDP_TABLE_OWNER_PID, 0U);
+
+        if (ret == NO_ERROR)
+        {
+            return true;
+        }
+        if (ret != ERROR_INSUFFICIENT_BUFFER)
+        {
+            report_error(caller, function, ret);
+            return false;
+        }
+        /* DWORD の配列で確保し、一覧の構造体の境界を揃える。 */
+        buffer.assign((static_cast<size_t>(size) + sizeof(DWORD) - 1U) / sizeof(DWORD), 0U);
+    }
+    report_error(caller, function, ERROR_INSUFFICIENT_BUFFER);
+    return false;
+}
+
+/**
+ * 取得した一覧 (Table は MIB_TCPTABLE_OWNER_PID などの型) に、ローカルの番号が port の項目があれば true を返す。
+ * dwLocalPort は下位 16 ビットにネットワーク バイト オーダーで番号を持つ。
+ */
+template <typename Table> bool table_has_port(const std::vector<DWORD> &buffer, uint16_t port)
+{
+    size_t bytes = buffer.size() * sizeof(DWORD);
+
+    if (bytes < offsetof(Table, table))
+    {
+        return false;
+    }
+
+    const Table *table = reinterpret_cast<const Table *>(buffer.data());
+    size_t capacity = (bytes - offsetof(Table, table)) / sizeof(table->table[0]);
+    size_t entries = static_cast<size_t>(table->dwNumEntries);
+    size_t count = (entries < capacity) ? entries : capacity;
+
+    for (size_t index = 0U; index < count; index++)
+    {
+        if (ntohs(static_cast<u_short>(table->table[index].dwLocalPort & 0xFFFFU)) == port)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * type のソケットを作り、アドレスの再利用の指定なしで 127.0.0.1 の port へ bind して閉じる。
  * bind の失敗は result を IN_USE にして true を返す。それ以外の失敗は result を FAILED にして false を返す。
  */
 bool try_bind(const char *caller, int type, int protocol, uint16_t port, probe_result &result)
@@ -239,7 +377,7 @@ bool try_bind(const char *caller, int type, int protocol, uint16_t port, probe_r
     sockaddr_in addr = {};
 
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = htons(port);
     if (::bind(sock, reinterpret_cast<sockaddr *>(&addr), static_cast<int>(sizeof(addr))) == SOCKET_ERROR)
     {
