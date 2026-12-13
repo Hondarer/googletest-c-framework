@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-11 17:39:12 JST
+最終更新日時: 2026-12-13 22:41:04 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 推進計画 `../../../../../app/general/docs/prompts/current/261211-remaining-backlog-plan-overview.md` (案件 P01)。対策元の残課題一覧 `../../../../../app/porter/docs/prompts/current/261209-porter-bidir-connect-race-backlog.md` の BL-001、`../../../../../app/general/docs/prompts/current/261203-past-backlog-inventory-backlog.md` の BL-026。削除されている場合があります。
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 4
 
-状態: 実施中
+状態: 成果物の承認待ち (第 3 ゲートは全案件の完了時にまとめて提示)
 
 ## 作業 WBS と進捗管理
 
