@@ -81,6 +81,12 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, CreateFileW(_, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreateFileW));
     ON_CALL(*this, GetFileInformationByHandleEx(_, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetFileInformationByHandleEx));
+    ON_CALL(*this, GetFileInformationByHandle(_, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_GetFileInformationByHandle));
+    ON_CALL(*this, GetFullPathNameW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetFullPathNameW));
+    ON_CALL(*this, MoveFileExW(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_MoveFileExW));
+    ON_CALL(*this, DeleteFileW(_, _, _, _)).WillByDefault(Invoke(delegate_real_DeleteFileW));
+    ON_CALL(*this, GetFileAttributesExW(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetFileAttributesExW));
     ON_CALL(*this, SetServiceStatus(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetServiceStatus));
     ON_CALL(*this, SetConsoleCtrlHandler(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetConsoleCtrlHandler));
     ON_CALL(*this, GetConsoleCP(_, _, _)).WillByDefault(Invoke(delegate_real_GetConsoleCP));

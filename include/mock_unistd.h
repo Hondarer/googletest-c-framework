@@ -6,6 +6,8 @@
     #include <sys/types.h>
     #include <unistd.h>
 #else // _WIN32
+    /* _waccess と _wsopen_s は wchar.h にも宣言がある。置換マクロの定義前に取り込み、再取り込みでの衝突を防ぐ。 */
+    #include <wchar.h>
     #include <io.h>
 #endif // _WIN32
 
@@ -57,6 +59,8 @@ extern int mock__read(const char *, const int, const char *, int, void *, unsign
 extern int mock__write(const char *, const int, const char *, int, const void *, unsigned int);
 extern int mock__open_osfhandle(const char *, const int, const char *, intptr_t, int);
 extern intptr_t mock__get_osfhandle(const char *, const int, const char *, int);
+extern int mock__waccess(const char *, const int, const char *, const wchar_t *, int);
+extern errno_t mock__wsopen_s(const char *, const int, const char *, int *, const wchar_t *, int, int, int);
 #endif // _WIN32
 
 #ifdef __cplusplus
@@ -136,6 +140,9 @@ extern intptr_t mock__get_osfhandle(const char *, const int, const char *, int);
         #define _write(fd, buf, count)            mock__write(__FILE__, __LINE__, __func__, fd, buf, count)
         #define _open_osfhandle(os_handle, flags) mock__open_osfhandle(__FILE__, __LINE__, __func__, os_handle, flags)
         #define _get_osfhandle(fd)                mock__get_osfhandle(__FILE__, __LINE__, __func__, fd)
+        #define _waccess(path, mode)              mock__waccess(__FILE__, __LINE__, __func__, path, mode)
+        #define _wsopen_s(pfh, path, oflag, shflag, pmode) \
+            mock__wsopen_s(__FILE__, __LINE__, __func__, pfh, path, oflag, shflag, pmode)
 
     #endif // _WIN32
 
@@ -227,6 +234,8 @@ extern int delegate_real__read(const char *, const int, const char *, int, void 
 extern int delegate_real__write(const char *, const int, const char *, int, const void *, unsigned int);
 extern int delegate_real__open_osfhandle(const char *, const int, const char *, intptr_t, int);
 extern intptr_t delegate_real__get_osfhandle(const char *, const int, const char *, int);
+extern int delegate_real__waccess(const char *, const int, const char *, const wchar_t *, int);
+extern errno_t delegate_real__wsopen_s(const char *, const int, const char *, int *, const wchar_t *, int, int, int);
 
 class Mock_unistd
 {
@@ -239,6 +248,8 @@ class Mock_unistd
     MOCK_METHOD(int, _write, (const char *, const int, const char *, int, const void *, unsigned int));
     MOCK_METHOD(int, _open_osfhandle, (const char *, const int, const char *, intptr_t, int));
     MOCK_METHOD(intptr_t, _get_osfhandle, (const char *, const int, const char *, int));
+    MOCK_METHOD(int, _waccess, (const char *, const int, const char *, const wchar_t *, int));
+    MOCK_METHOD(errno_t, _wsopen_s, (const char *, const int, const char *, int *, const wchar_t *, int, int, int));
 
     Mock_unistd();
     virtual ~Mock_unistd();

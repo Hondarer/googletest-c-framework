@@ -44,6 +44,7 @@ void Mock_stdio::switch_to_mock_fileio()
     ON_CALL(*this, fopen_s(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_fake_fopen_s));
     ON_CALL(*this, _wfopen_s(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_fake__wfopen_s));
     ON_CALL(*this, _wfsopen(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_fake__wfsopen));
+    ON_CALL(*this, _wremove(_, _, _, _)).WillByDefault(Invoke(delegate_fake__wremove));
 #endif
 
     ON_CALL(*this, fprintf(_, _, _, _, _)).WillByDefault(Invoke(delegate_fake_fprintf));
@@ -96,6 +97,7 @@ void Mock_stdio::switch_to_real_fileio()
     ON_CALL(*this, fopen_s(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_fopen_s));
     ON_CALL(*this, _wfopen_s(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real__wfopen_s));
     ON_CALL(*this, _wfsopen(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real__wfsopen));
+    ON_CALL(*this, _wremove(_, _, _, _)).WillByDefault(Invoke(delegate_real__wremove));
 #endif
 
     ON_CALL(*this, fprintf(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_fprintf));
