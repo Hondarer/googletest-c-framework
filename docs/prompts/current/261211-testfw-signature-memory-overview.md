@@ -1,10 +1,10 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 22:41:04 JST
+最終更新日時: 2026-12-13 23:26:26 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
-上流文書: 推進計画 `../../../../../app/general/docs/prompts/current/261211-remaining-backlog-plan-overview.md` (案件 P01)。対策元の残課題一覧 `../../../../../app/porter/docs/prompts/current/261209-porter-bidir-connect-race-backlog.md` の BL-001、`../../../../../app/general/docs/prompts/current/261203-past-backlog-inventory-backlog.md` の BL-026。削除されている場合があります。
+上流文書: 推進計画 `../../../../../app/general/docs/prompts/current/261211-remaining-backlog-plan-overview.md` (案件 P01)。対策元の残課題一覧 `../../../../../app/porter/docs/prompts/past/261209-porter-bidir-connect-race-backlog.md` の BL-001、`../../../../../app/general/docs/prompts/current/261203-past-backlog-inventory-backlog.md` の BL-026。削除されている場合があります。
 下流文書: `261211-testfw-signature-memory-discussion.md` (検討用 Markdown)、`261211-testfw-signature-memory-lightadr.md` (簡易 ADR)、`261211-testfw-signature-memory-design.md` (最終仕様)、`261211-testfw-signature-memory-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。同一セッション内で会話の文脈が要約 (コンパクション) された後や、長い中断の後に作業を続ける場合も再開として扱います。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS と実態 (対象成果物の内容や差分、生成物、検証結果など) を照合したうえで、`← **CURRENT**` の項目 (並行作業中の待ち状態で `← **CURRENT**` がない場合は実施中 (🔁️) の項目) から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 4
 
-状態: 成果物の承認待ち (第 3 ゲートは全案件の完了時にまとめて提示)
+状態: 完了 (2026-12-13 23:26 に成果物の承認を受領)
 
 ## 作業 WBS と進捗管理
 
@@ -52,9 +52,9 @@
     - ✅ 4.8. 受入条件への適合確認 (最終仕様の 7 項目をすべて満たす) と、対策元の残課題一覧の状態の更新 (porter の BL-001 と general の BL-026 を「対応済み」に)
     - ✅ 4.9. 簡易 ADR の最終確認 (LADR-004 の得られた事実に porter の観測の結果を追記。各決定は案件終了時点の決定と一致)
     - ✅ 4.10. 残課題一覧 (`261211-testfw-signature-memory-backlog.md`) の再構築と整理 (BL-001 から BL-003 の 3 件を残し、整理済みに)
-- 🚫 5. 成果物の承認の受付 (第 3 ゲート)
-    - 🚫 5.1. 成果物・検証結果・残課題の提示。停止理由: 推進計画の方針で、第 3 ゲートは全案件の完了時に一覧でまとめて提示する ← **CURRENT**
-    - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
+- ✅ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ✅ 5.1. 成果物・検証結果・残課題の提示
+    - ✅ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
 
@@ -64,7 +64,7 @@
 
 | 対策元 | 課題 ID | 題名 |
 | --- | --- | --- |
-| `../../../../../app/porter/docs/prompts/current/261209-porter-bidir-connect-race-backlog.md` | BL-001 | testfw の入力の署名がライブラリを丸ごとメモリへ読む |
+| `../../../../../app/porter/docs/prompts/past/261209-porter-bidir-connect-race-backlog.md` | BL-001 | testfw の入力の署名がライブラリを丸ごとメモリへ読む |
 | `../../../../../app/general/docs/prompts/current/261203-past-backlog-inventory-backlog.md` | BL-026 | testfw の `allocateTestPort()` が、Windows で新しいテストの実行ファイルごとに Firewall の確認画面を出させる |
 
 書き込み可能な検討文書: この文書、検討用 Markdown (`261211-testfw-signature-memory-discussion.md`)、簡易 ADR (`261211-testfw-signature-memory-lightadr.md`)
@@ -152,6 +152,7 @@
 | 2026-12-11 11:56 | 作り直しの完了と Q-010 の追加 | kiro-cli の作り直しが完了 (Linux の make と make test は成功)。テストが `0.0.0.0` で待ち受けて確認画面を出すおそれがあるため Q-010 を追加。Windows のビルドだけを c-mod-sub-win に依頼 |
 | 2026-12-11 11:59 | Windows のビルドの成功 | c-mod-sub-win がパッチ (MD5 一致) を当て、`libsrc/test_com` と `test/src/testPortTest` の make が成功 (警告なし、`.warn` なし)。テストの実行は Q-010 の回答の後 |
 | 2026-12-11 12:05 | Q-010 の解決と最終仕様の改版 | 回答 (11:59 保存、A) を検証し解決済み。LADR-003 を更新し、最終仕様のテストの節を改めて承認を依頼 |
+| 2026-12-13 23:26 | 成果物の承認 | ユーザーの指示 (「P01,03,05,公開ヘッダーの Doxygen の棚卸し は承認。pastに移せる案件はpastに移動して。」、2026-12-13 23:26:26 JST に受領) で成果物が承認され、第 3 ゲートを通過しました |
 
 ## 反映と検証の記録
 
