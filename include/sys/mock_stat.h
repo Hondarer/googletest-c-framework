@@ -19,6 +19,9 @@ extern "C"
     /* futimens / utimensat は POSIX.1-2008 のみ。Windows は SetFileTime を使うためモック対象外 */
     extern int mock_futimens(const char *, const int, const char *, int, const struct timespec *);
     extern int mock_utimensat(const char *, const int, const char *, int, const char *, const struct timespec *, int);
+    /* fchmod / chmod は POSIX のみ。Windows は SetNamedSecurityInfoW を使うためモック対象外 */
+    extern int mock_fchmod(const char *, const int, const char *, int, mode_t);
+    extern int mock_chmod(const char *, const int, const char *, const char *, mode_t);
 #endif // _WIN32
 
 #ifdef _WIN32
@@ -40,6 +43,8 @@ extern "C"
         #define futimens(fd, times) mock_futimens(__FILE__, __LINE__, __func__, fd, times)
         #define utimensat(dirfd, path, times, flags) \
             mock_utimensat(__FILE__, __LINE__, __func__, dirfd, path, times, flags)
+        #define fchmod(fd, mode)    mock_fchmod(__FILE__, __LINE__, __func__, fd, mode)
+        #define chmod(path, mode)   mock_chmod(__FILE__, __LINE__, __func__, path, mode)
     #endif // _WIN32
 
     #ifdef _WIN32
@@ -59,6 +64,8 @@ extern int delegate_real_mkdir(const char *, const int, const char *, const char
 extern int delegate_real_futimens(const char *, const int, const char *, int, const struct timespec *);
 extern int delegate_real_utimensat(const char *, const int, const char *, int, const char *, const struct timespec *,
                                    int);
+extern int delegate_real_fchmod(const char *, const int, const char *, int, mode_t);
+extern int delegate_real_chmod(const char *, const int, const char *, const char *, mode_t);
     #endif // _WIN32
 
     #ifdef _WIN32
@@ -77,6 +84,8 @@ class Mock_sys_stat
     MOCK_METHOD(int, futimens, (const char *, const int, const char *, int, const struct timespec *));
     MOCK_METHOD(int, utimensat,
                 (const char *, const int, const char *, int, const char *, const struct timespec *, int));
+    MOCK_METHOD(int, fchmod, (const char *, const int, const char *, int, mode_t));
+    MOCK_METHOD(int, chmod, (const char *, const int, const char *, const char *, mode_t));
     #endif // _WIN32
 
     #ifdef _WIN32

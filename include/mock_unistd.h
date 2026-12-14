@@ -50,6 +50,7 @@ extern "C"
     extern int mock_gethostname(const char *, const int, const char *, char *, size_t);
     extern long mock_syscall(const char *, const int, const char *, long, intptr_t, intptr_t, intptr_t, intptr_t,
                              intptr_t);
+    extern int mock_chown(const char *, const int, const char *, const char *, uid_t, gid_t);
 #else  // _WIN32
 extern __int64 mock__lseeki64(const char *, const int, const char *, int, __int64, int);
 extern int mock__close(const char *, const int, const char *, int);
@@ -102,6 +103,7 @@ extern errno_t mock__wsopen_s(const char *, const int, const char *, int *, cons
         #define rmdir(path)               mock_rmdir(__FILE__, __LINE__, __func__, path)
         #define isatty(fd)                mock_isatty(__FILE__, __LINE__, __func__, fd)
         #define gethostname(name, len)    mock_gethostname(__FILE__, __LINE__, __func__, name, len)
+        #define chown(path, owner, group) mock_chown(__FILE__, __LINE__, __func__, path, owner, group)
 
         /* syscall はシステム コール番号と 0 〜 5 個の追加引数を取る可変長引数関数である。 */
         /* MOCK_METHOD は可変長引数を扱えないため、引数の個数でマクロを選択し、           */
@@ -184,6 +186,7 @@ extern int delegate_real_isatty(const char *, const int, const char *, int);
 extern int delegate_real_gethostname(const char *, const int, const char *, char *, size_t);
 extern long delegate_real_syscall(const char *, const int, const char *, long, intptr_t, intptr_t, intptr_t, intptr_t,
                                   intptr_t);
+extern int delegate_real_chown(const char *, const int, const char *, const char *, uid_t, gid_t);
 
 class Mock_unistd
 {
@@ -221,6 +224,7 @@ class Mock_unistd
     MOCK_METHOD(int, gethostname, (const char *, const int, const char *, char *, size_t));
     MOCK_METHOD(long, syscall,
                 (const char *, const int, const char *, long, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t));
+    MOCK_METHOD(int, chown, (const char *, const int, const char *, const char *, uid_t, gid_t));
 
     Mock_unistd();
     virtual ~Mock_unistd();

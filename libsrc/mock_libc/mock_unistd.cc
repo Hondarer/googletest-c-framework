@@ -41,6 +41,7 @@ Mock_unistd::Mock_unistd()
     ON_CALL(*this, isatty(_, _, _, _)).WillByDefault(Invoke(delegate_real_isatty));
     ON_CALL(*this, gethostname(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_gethostname));
     ON_CALL(*this, syscall(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_syscall));
+    ON_CALL(*this, chown(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_chown));
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_unistd);
 }
