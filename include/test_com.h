@@ -20,8 +20,8 @@ constexpr int TRACE_NONE = 0;
 constexpr int TRACE_INFO = 1;
 constexpr int TRACE_DETAIL = 2;
 
-extern char *allocprintf(PRINTF_FMT const char *, ...) PRINTF_ATTR(1, 2);
-extern char *allocvprintf(PRINTF_FMT const char *, va_list) PRINTF_ATTR(1, 0);
+extern char *allocprintf(TESTFW_PRINTF_FORMAT_STRING const char *, ...) TESTFW_PRINTF_FORMAT(1, 2);
+extern char *allocvprintf(TESTFW_PRINTF_FORMAT_STRING const char *, va_list) TESTFW_PRINTF_FORMAT(1, 0);
 
 extern void resetTraceLevel(int = TRACE_NONE);
 extern int _getTraceLevel(const char *);

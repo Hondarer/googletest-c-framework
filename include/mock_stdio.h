@@ -26,19 +26,22 @@ extern "C"
     extern FILE *mock__wfsopen(const char *, const int, const char *, const wchar_t *, const wchar_t *, int);
     extern int mock__wremove(const char *, const int, const char *, const wchar_t *);
 #endif
-    extern int mock_printf(PRINTF_FMT const char *, const int, const char *, const char *, ...) PRINTF_ATTR(4, 5);
-    extern int mock_fprintf(PRINTF_FMT const char *, const int, const char *, FILE *, const char *, ...)
-        PRINTF_ATTR(5, 6);
-    extern int mock_vfprintf(PRINTF_FMT const char *, const int, const char *, FILE *, const char *, va_list)
-        PRINTF_ATTR(5, 0);
+    extern int mock_printf(TESTFW_PRINTF_FORMAT_STRING const char *, const int, const char *, const char *, ...)
+        TESTFW_PRINTF_FORMAT(4, 5);
+    extern int mock_fprintf(TESTFW_PRINTF_FORMAT_STRING const char *, const int, const char *, FILE *, const char *,
+                            ...) TESTFW_PRINTF_FORMAT(5, 6);
+    extern int mock_vfprintf(TESTFW_PRINTF_FORMAT_STRING const char *, const int, const char *, FILE *, const char *,
+                             va_list) TESTFW_PRINTF_FORMAT(5, 0);
     extern int mock_snprintf(const char *, const int, const char *, char *, size_t, const char *, ...)
-        PRINTF_ATTR(6, 7);
-    extern int mock_vsnprintf(const char *, const int, const char *, char *, size_t, PRINTF_FMT const char *, va_list)
-        PRINTF_ATTR(6, 0);
-    extern int mock_scanf(SCANF_FMT const char *, const int, const char *, const char *, ...) SCANF_ATTR(4, 5);
-    extern int mock_vscanf(SCANF_FMT const char *, const int, const char *, const char *, va_list) SCANF_ATTR(4, 0);
-    extern int mock_vfscanf(SCANF_FMT const char *, const int, const char *, FILE *, const char *, va_list)
-        SCANF_ATTR(5, 0);
+        TESTFW_PRINTF_FORMAT(6, 7);
+    extern int mock_vsnprintf(const char *, const int, const char *, char *, size_t,
+                              TESTFW_PRINTF_FORMAT_STRING const char *, va_list) TESTFW_PRINTF_FORMAT(6, 0);
+    extern int mock_scanf(TESTFW_SCANF_FORMAT_STRING const char *, const int, const char *, const char *, ...)
+        TESTFW_SCANF_FORMAT(4, 5);
+    extern int mock_vscanf(TESTFW_SCANF_FORMAT_STRING const char *, const int, const char *, const char *, va_list)
+        TESTFW_SCANF_FORMAT(4, 0);
+    extern int mock_vfscanf(TESTFW_SCANF_FORMAT_STRING const char *, const int, const char *, FILE *, const char *,
+                            va_list) TESTFW_SCANF_FORMAT(5, 0);
     extern char *mock_fgets(const char *, const int, const char *, char *, int, FILE *);
     extern size_t mock_fread(const char *, const int, const char *, void *, size_t, size_t, FILE *);
     extern size_t mock_fwrite(const char *, const int, const char *, const void *, size_t, size_t, FILE *);
@@ -143,9 +146,10 @@ extern size_t delegate_real_fwrite(const char *, const int, const char *, const 
 extern size_t delegate_fake_fwrite(const char *, const int, const char *, const void *, size_t, size_t, FILE *);
 
 extern int delegate_real_printf(const char *, const int, const char *, const char *);
-extern int delegate_real_scanf(const char *, const int, const char *, const char *, va_list) SCANF_ATTR(1, 0);
-extern int delegate_real_vscanf(const char *, const int, const char *, const char *, va_list) SCANF_ATTR(1, 0);
-extern int delegate_real_vfscanf(const char *, const int, const char *, FILE *, const char *, va_list) SCANF_ATTR(1, 0);
+extern int delegate_real_scanf(const char *, const int, const char *, const char *, va_list) TESTFW_SCANF_FORMAT(1, 0);
+extern int delegate_real_vscanf(const char *, const int, const char *, const char *, va_list) TESTFW_SCANF_FORMAT(1, 0);
+extern int delegate_real_vfscanf(const char *, const int, const char *, FILE *, const char *, va_list)
+    TESTFW_SCANF_FORMAT(1, 0);
 extern FILE *delegate_real_freopen(const char *, const int, const char *, const char *, const char *, FILE *);
 extern FILE *delegate_fake_freopen(const char *, const int, const char *, const char *, const char *, FILE *);
 extern int delegate_real_remove(const char *, const int, const char *, const char *);
