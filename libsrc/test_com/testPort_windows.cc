@@ -208,8 +208,9 @@ namespace
  */
 bool get_registry_wide_path(std::wstring &path, unsigned long &error)
 {
-    wchar_t dir[MAX_PATH + 1] = {};
-    DWORD length = GetTempPathW(MAX_PATH + 1, dir);
+    constexpr DWORD kTempDirWcharCount = MAX_PATH + 1U;
+    wchar_t dir[kTempDirWcharCount] = {};
+    DWORD length = GetTempPathW(kTempDirWcharCount, dir);
 
     if (length == 0U)
     {

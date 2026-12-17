@@ -768,10 +768,11 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
                 t_dbg = thread(
                     [p, reader_pid]()
                     {
+                        constexpr size_t kDbwinMessageSize = 4096U - sizeof(DWORD);
                         struct DbwinView
                         {
                             DWORD pid;
-                            char msg[4096 - sizeof(DWORD)];
+                            char msg[kDbwinMessageSize];
                         };
                         DbwinView *view = static_cast<DbwinView *>(p->dbwin_view);
                         HANDLE hBufReady = p->dbwin_buffer_ready;

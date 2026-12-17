@@ -547,8 +547,9 @@ std::string executable_path()
 std::string create_temp_dir()
 {
 #if defined(_WIN32)
-    char base[MAX_PATH + 1] = {};
-    DWORD length = GetTempPathA(MAX_PATH + 1, base);
+    constexpr DWORD kTempPathSize = MAX_PATH + 1U;
+    char base[kTempPathSize] = {};
+    DWORD length = GetTempPathA(kTempPathSize, base);
 
     if (length == 0U || length > MAX_PATH)
     {
@@ -608,8 +609,9 @@ void set_temp_dir_env(const std::string &dir)
     {
 #if defined(_WIN32)
         // GetTempPathW() はプロセスの環境変数 (GetEnvironmentVariableW) を読むため、Win32 の環境変数を切り替える。
-        char value[MAX_PATH + 1] = {};
-        DWORD length = GetEnvironmentVariableA(name, value, MAX_PATH + 1);
+        constexpr DWORD kValueSize = MAX_PATH + 1U;
+        char value[kValueSize] = {};
+        DWORD length = GetEnvironmentVariableA(name, value, kValueSize);
 
         s_saved_env_names.push_back(name);
         s_saved_env_values.push_back((length != 0U && length <= MAX_PATH) ? std::string(value, length) : "");
@@ -663,8 +665,9 @@ void restore_temp_dir_env()
 std::string test_registry_path()
 {
 #if defined(_WIN32)
-    char dir[MAX_PATH + 1] = {};
-    DWORD length = GetTempPathA(MAX_PATH + 1, dir);
+    constexpr DWORD kTempDirSize = MAX_PATH + 1U;
+    char dir[kTempDirSize] = {};
+    DWORD length = GetTempPathA(kTempDirSize, dir);
 
     return (length == 0U || length > MAX_PATH) ? std::string() : std::string(dir, length) + "testfw-port-registry.bin";
 #else
