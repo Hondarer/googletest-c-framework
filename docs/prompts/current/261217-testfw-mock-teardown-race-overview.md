@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 21:14:51 JST
+最終更新日時: 2026-12-17 21:29:20 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -15,28 +15,28 @@
 
 検討 ID: 261217-testfw-mock-teardown-race
 
-検討用 Markdown の版: 1
+検討用 Markdown の版: 2
 
-状態: 検討中
+状態: 最終仕様の作成中
 
 ## 作業 WBS と進捗管理
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-001 の原因の調査結果、mock の呼び出し口の件数、`mock_instance.h` の登録と解除)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式) から [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序)) の作成
-    - 🔁️ 1.3. ユーザー回答の受付と記録 ← **CURRENT**
-    - ⏸️ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映、WBS 見直し
-- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
-    - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
-    - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
-- ⏸️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
-    - ⏸️ 3.1. 最終仕様 (`261217-testfw-mock-teardown-race-design.md`) の作成
+    - ✅ 1.3. ユーザー回答の受付と記録 (版 1 の Q-001 から Q-007)
+    - ✅ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映 (LADR-001 から LADR-007)、WBS 見直し (版 2)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
+    - ✅ 2.1. 全論点の未解決事項・質問の解消確認
+    - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
+- 🔁️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
+    - 🔁️ 3.1. 最終仕様 (`261217-testfw-mock-teardown-race-design.md`) の作成 (呼び出し口の変種の調査を含む) ← **CURRENT**
     - ⏸️ 3.2. 受入条件と整合性の確認
     - ⏸️ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (回答に応じて具体化します)
-    - ⏸️ 4.1. testfw の共通の仕組みの実装 (`framework/testfw/include/mock_instance.h` ほか)
+    - ⏸️ 4.1. testfw の共通の仕組みの実装 (`framework/testfw/include/mock_instance.h` ほか) と単体テスト
     - ⏸️ 4.2. mock の呼び出し口の移行 (testfw、cplat、porter、そのほかの app)
     - ⏸️ 4.3. `ipcClientTest` のテストの見直し (`app/cplat/test/`)
     - ⏸️ 4.4. mock を作るスキルと正本文書への反映
@@ -50,9 +50,9 @@
 
 ## 対象と参照資料
 
-対象成果物: 未確定 (候補は `framework/testfw/include/mock_instance.h`、各 mock の呼び出し口のソース、`app/cplat/test/` の `ipcClientTest.cc`、mock を作るスキル)
+対象成果物: 確定 (`framework/testfw/include/mock_instance.h`、各 mock の呼び出し口のソース、`app/cplat/test/` の `ipcClientTest.cc`、mock を作るスキル)
 
-今回の対象範囲: 対策元の BL-001 (mock の破棄と、別のスレッドからの mock の呼び出しの競合)。範囲は Q-001 と Q-003 の回答で確定します。
+今回の対象範囲: 対策元の BL-001 (mock の破棄と、別のスレッドからの mock の呼び出しの競合)。すべての mock の呼び出し口と `ipcClientTest` の 6 つのテストを含みます (LADR-001、LADR-003、LADR-005)。
 
 書き込み可能な検討文書: この文書、検討用 Markdown (`discussion.md`)、簡易 ADR (`lightadr.md`)、残課題一覧 (`backlog.md`)、対策元の `app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md`
 
@@ -67,41 +67,42 @@
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | CI の不定期な異常終了をなくし、テストを書く人が競合を意識せずに済むこと (対策元の BL-001) |
-| 範囲・境界 | 未解決 | [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式)、[Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock)、[Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) |
+| 範囲・境界 | 確認済み | [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式)、[Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock)、[Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) |
 | 入力・根拠 | 確認済み | 対策元の BL-001 の再現と gdb の記録 |
-| 整合性・依存関係 | 未解決 | [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) |
-| 実現性・例外 | 未解決 | [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方)、[Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) |
-| 受入条件・検証 | 未解決 | [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) |
+| 整合性・依存関係 | 確認済み | [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) |
+| 実現性・例外 | 確認済み | [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方)、[Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) |
+| 受入条件・検証 | 確認済み | [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) |
 
 ## 質問一覧
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式) | 対策の方式 | 未回答 | なし | 未反映 |
-| [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方) | 待ちの上限と失敗のさせ方 | 未回答 | Q-001 | 未反映 |
-| [Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock) | 対象にする mock | 未回答 | Q-001 | 未反映 |
-| [Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) | 呼び出し口の移し方 | 未回答 | Q-001、Q-003 | 未反映 |
-| [Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) | ipcClientTest のテストの扱い | 未回答 | Q-001 | 未反映 |
-| [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) | 受入の確認の方法 | 未回答 | Q-001 | 未反映 |
-| [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) | ほかの案件との順序 | 未回答 | なし | 未反映 |
+| [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式) | 対策の方式 | 解決済み | なし | [LADR-001](261217-testfw-mock-teardown-race-lightadr.md#ladr-001-対策の方式) |
+| [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方) | 待ちの上限と失敗のさせ方 | 解決済み | Q-001 | [LADR-002](261217-testfw-mock-teardown-race-lightadr.md#ladr-002-待ちの上限と失敗のさせ方) |
+| [Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock) | 対象にする mock | 解決済み | Q-001 | [LADR-003](261217-testfw-mock-teardown-race-lightadr.md#ladr-003-対象にする-mock) |
+| [Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) | 呼び出し口の移し方 | 解決済み | Q-001、Q-003 | [LADR-004](261217-testfw-mock-teardown-race-lightadr.md#ladr-004-呼び出し口の移し方) |
+| [Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) | ipcClientTest のテストの扱い | 解決済み | Q-001 | [LADR-005](261217-testfw-mock-teardown-race-lightadr.md#ladr-005-ipcclienttest-のテストの扱い) |
+| [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) | 受入の確認の方法 | 解決済み | Q-001 | [LADR-006](261217-testfw-mock-teardown-race-lightadr.md#ladr-006-受入の確認の方法) |
+| [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) | ほかの案件との順序 | 解決済み | なし | [LADR-007](261217-testfw-mock-teardown-race-lightadr.md#ladr-007-ほかの案件との順序) |
 
 ## 対象成果物と合意版
 
 最終仕様の設計書: `261217-testfw-mock-teardown-race-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 未確定
+検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-17。Q-001 から Q-007 がすべて解決済み)
 
 最終仕様の合意版 (第 2 ゲート): 未承認
 
-更新予定の成果物: 未確定
+更新予定の成果物: `framework/testfw/include/mock_instance.h` ほかの共通の仕組みと単体テスト、testfw、cplat、porter、calc、cjson、lua、sqlite、zlib の mock の呼び出し口、`app/cplat/test/` の `ipcClientTest.cc`、mock を作る 4 つのスキル
 
-受入条件: 未確定
+受入条件: 再現の条件 (16 並列で 4000 回ずつ) で `ipcClientTest` の異常終了が 0 件。共通の仕組みの単体テスト (待ち、上限、失敗の報告) が成功。すべての mock が新しい形で、局所テストが Linux と Windows で成功 (詳細は最終仕様で確定)
 
 ## 経緯
 
 | 日時 (JST) | 出来事 | 内容・参照先 |
 | --- | --- | --- |
 | 2026-12-17 21:12 | 案件の開始 | 全体管理文書と検討用 Markdown (版 1、Q-001 から Q-007) を作成。対策元の BL-001 の下流文書にこの案件を記録 |
+| 2026-12-17 21:27 | 版 1 の回答の反映と第 1 ゲートの通過 | Q-001 から Q-007 の回答を反映し (版 2)、簡易 ADR (LADR-001 から LADR-007) を作成しました。6 観点を確認済みとし、第 1 ゲートを自動通過しました |
 
 ## 反映と検証の記録
 
