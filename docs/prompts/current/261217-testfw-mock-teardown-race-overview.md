@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 21:47:15 JST
+最終更新日時: 2026-12-17 21:50:46 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -15,27 +15,27 @@
 
 検討 ID: 261217-testfw-mock-teardown-race
 
-検討用 Markdown の版: 3
+検討用 Markdown の版: 4
 
-状態: 検討中 (最終仕様の前の調査で Q-008 から Q-011 を追加)
+状態: 最終仕様の作成中
 
 ## 作業 WBS と進捗管理
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-001 の原因の調査結果、mock の呼び出し口の件数、`mock_instance.h` の登録と解除)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式) から [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序)) の作成
     - ✅ 1.3. ユーザー回答の受付と記録 (版 1 の Q-001 から Q-007)
     - ✅ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映 (LADR-001 から LADR-007)、WBS 見直し (版 2)
-    - 🔁️ 1.5. ユーザー回答の受付と記録 (版 3。呼び出し口の調査で分かった事実による [Q-008](261217-testfw-mock-teardown-race-discussion.md#q-008-既存のテストで待ちが起きた場合の進め方) から [Q-011](261217-testfw-mock-teardown-race-discussion.md#q-011-テストの中の独自の呼び出し口)) ← **CURRENT**
-    - ⏸️ 1.6. 回答検証、簡易 ADR 反映、WBS 見直し
-- 🔁️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
+    - ✅ 1.5. ユーザー回答の受付と記録 (版 3。呼び出し口の調査で分かった事実による [Q-008](261217-testfw-mock-teardown-race-discussion.md#q-008-既存のテストで待ちが起きた場合の進め方) から [Q-011](261217-testfw-mock-teardown-race-discussion.md#q-011-テストの中の独自の呼び出し口))
+    - ✅ 1.6. 回答検証、簡易 ADR 反映、WBS 見直し (版 4)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
-    - ⏸️ 2.3. Q-008 から Q-011 の解決後の残懸念の再確認と合意版の記録
+    - ✅ 2.3. Q-008 から Q-011 の解決後の残懸念の再確認と合意版の記録
 - 🔁️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
-    - 🔁️ 3.1. 最終仕様 (`261217-testfw-mock-teardown-race-design.md`) の作成 (呼び出し口の変種の調査は kiro-cli で完了。手書き 1,269 か所、マクロの展開を含め 2,073 か所。Q-008 から Q-011 の回答を待って作成)
+    - 🔁️ 3.1. 最終仕様 (`261217-testfw-mock-teardown-race-design.md`) の作成 (呼び出し口の変種の調査は kiro-cli で完了。手書き 1,269 か所、マクロの展開を含め 2,073 か所。Q-008 から Q-011 の回答を反映して作成) ← **CURRENT**
     - ⏸️ 3.2. 受入条件と整合性の確認
     - ⏸️ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (回答に応じて具体化します)
@@ -70,10 +70,10 @@
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | CI の不定期な異常終了をなくし、テストを書く人が競合を意識せずに済むこと (対策元の BL-001) |
-| 範囲・境界 | 未解決 | 未使用の生成マクロとテストの中の独自の呼び出し口の扱いは [Q-010](261217-testfw-mock-teardown-race-discussion.md#q-010-未使用の-mock-の生成マクロ) と [Q-011](261217-testfw-mock-teardown-race-discussion.md#q-011-テストの中の独自の呼び出し口) で確認中。[Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式)、[Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock)、[Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) |
+| 範囲・境界 | 確認済み | [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式)、[Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock)、[Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) |
 | 入力・根拠 | 確認済み | 対策元の BL-001 の再現と gdb の記録 |
 | 整合性・依存関係 | 確認済み | [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) |
-| 実現性・例外 | 未解決 | 既存のテストの待ちと戻らない関数は [Q-008](261217-testfw-mock-teardown-race-discussion.md#q-008-既存のテストで待ちが起きた場合の進め方) と [Q-009](261217-testfw-mock-teardown-race-discussion.md#q-009-戻らない関数の呼び出し口) で確認中。[Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方)、[Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) |
+| 実現性・例外 | 確認済み | [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方)、[Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) |
 | 受入条件・検証 | 確認済み | [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) |
 
 ## 質問一覧
@@ -87,16 +87,16 @@
 | [Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) | ipcClientTest のテストの扱い | 解決済み | Q-001 | [LADR-005](261217-testfw-mock-teardown-race-lightadr.md#ladr-005-ipcclienttest-のテストの扱い) |
 | [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) | 受入の確認の方法 | 解決済み | Q-001 | [LADR-006](261217-testfw-mock-teardown-race-lightadr.md#ladr-006-受入の確認の方法) |
 | [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) | ほかの案件との順序 | 解決済み | なし | [LADR-007](261217-testfw-mock-teardown-race-lightadr.md#ladr-007-ほかの案件との順序) |
-| [Q-008](261217-testfw-mock-teardown-race-discussion.md#q-008-既存のテストで待ちが起きた場合の進め方) | 既存のテストで待ちが起きた場合の進め方 | 未回答 | Q-002、Q-005、Q-006 | 未反映 |
-| [Q-009](261217-testfw-mock-teardown-race-discussion.md#q-009-戻らない関数の呼び出し口) | 戻らない関数の呼び出し口 | 未回答 | Q-004 | 未反映 |
-| [Q-010](261217-testfw-mock-teardown-race-discussion.md#q-010-未使用の-mock-の生成マクロ) | 未使用の mock の生成マクロ | 未回答 | Q-003 | 未反映 |
-| [Q-011](261217-testfw-mock-teardown-race-discussion.md#q-011-テストの中の独自の呼び出し口) | テストの中の独自の呼び出し口 | 未回答 | Q-003 | 未反映 |
+| [Q-008](261217-testfw-mock-teardown-race-discussion.md#q-008-既存のテストで待ちが起きた場合の進め方) | 既存のテストで待ちが起きた場合の進め方 | 解決済み | Q-002、Q-005、Q-006 | [LADR-008](261217-testfw-mock-teardown-race-lightadr.md#ladr-008-既存のテストで待ちが起きた場合の進め方) |
+| [Q-009](261217-testfw-mock-teardown-race-discussion.md#q-009-戻らない関数の呼び出し口) | 戻らない関数の呼び出し口 | 解決済み | Q-004 | [LADR-009](261217-testfw-mock-teardown-race-lightadr.md#ladr-009-戻らない関数の呼び出し口) |
+| [Q-010](261217-testfw-mock-teardown-race-discussion.md#q-010-未使用の-mock-の生成マクロ) | 未使用の mock の生成マクロ | 解決済み | Q-003 | [LADR-010](261217-testfw-mock-teardown-race-lightadr.md#ladr-010-未使用の-mock-の生成マクロ) |
+| [Q-011](261217-testfw-mock-teardown-race-discussion.md#q-011-テストの中の独自の呼び出し口) | テストの中の独自の呼び出し口 | 解決済み | Q-003 | [LADR-011](261217-testfw-mock-teardown-race-lightadr.md#ladr-011-テストの中の独自の呼び出し口) |
 
 ## 対象成果物と合意版
 
 最終仕様の設計書: `261217-testfw-mock-teardown-race-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-17。Q-001 から Q-007 がすべて解決済み)
+検討用 Markdown の合意版 (第 1 ゲート): 版 4 (2026-12-17。Q-001 から Q-011 がすべて解決済み)
 
 最終仕様の合意版 (第 2 ゲート): 未承認
 
@@ -111,6 +111,7 @@
 | 2026-12-17 21:12 | 案件の開始 | 全体管理文書と検討用 Markdown (版 1、Q-001 から Q-007) を作成。対策元の BL-001 の下流文書にこの案件を記録 |
 | 2026-12-17 21:27 | 版 1 の回答の反映と第 1 ゲートの通過 | Q-001 から Q-007 の回答を反映し (版 2)、簡易 ADR (LADR-001 から LADR-007) を作成しました。6 観点を確認済みとし、第 1 ゲートを自動通過しました |
 | 2026-12-17 21:47 | 呼び出し口の調査の完了と Q-008 から Q-011 の追加 | kiro-cli の調査で、呼び出し口は手書き 1,269 か所、マクロの展開を含め 2,073 か所と分かりました。2 つの書き換えの規則 (if の初期化のガードと、三項演算子の置き換え) で 14 か所を除いて移せます。調査で出た論点を Q-008 から Q-011 として追加しました (版 3) |
+| 2026-12-17 21:50 | 版 3 の回答の反映と第 1 ゲートの再通過 | Q-008 から Q-011 の回答 (すべて A) を反映し (版 4)、簡易 ADR に LADR-008 から LADR-011 を追加しました。第 1 ゲートを再通過し、最終仕様の作成に着手しました |
 
 ## 反映と検証の記録
 
