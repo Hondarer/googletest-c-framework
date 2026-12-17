@@ -1,0 +1,108 @@
+<!--
+生成元: agree-before-implement スキル
+文書種別: 全体管理文書 (overview)
+最終更新日時: 2026-12-17 21:14:51 JST
+最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
+稼働 OS: Linux (WSL)
+上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
+下流文書: `261217-testfw-mock-teardown-race-discussion.md`、`261217-testfw-mock-teardown-race-lightadr.md`、`261217-testfw-mock-teardown-race-design.md`、`261217-testfw-mock-teardown-race-backlog.md` (未作成・削除あり)
+再開手順: 作業前に agree-before-implement スキル (`SKILL.md`) を読み込んでください (正規のスキル配置先に見つからない場合は、ワークスペースや環境内のパスから探索してください)。この文書と最新の検討用 Markdown、対象成果物の実態を照合し、作業 WBS の `← **CURRENT**` (並行待機時は `🔁️`) から再開します。
+-->
+
+# 261217 mock の破棄の競合 全体管理
+
+## 案件の識別
+
+検討 ID: 261217-testfw-mock-teardown-race
+
+検討用 Markdown の版: 1
+
+状態: 検討中
+
+## 作業 WBS と進捗管理
+
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
+
+- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+    - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-001 の原因の調査結果、mock の呼び出し口の件数、`mock_instance.h` の登録と解除)
+    - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式) から [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序)) の作成
+    - 🔁️ 1.3. ユーザー回答の受付と記録 ← **CURRENT**
+    - ⏸️ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映、WBS 見直し
+- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
+    - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
+    - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
+- ⏸️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
+    - ⏸️ 3.1. 最終仕様 (`261217-testfw-mock-teardown-race-design.md`) の作成
+    - ⏸️ 3.2. 受入条件と整合性の確認
+    - ⏸️ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
+- ⏸️ 4. 承認された最終仕様に従った作業の実施 (回答に応じて具体化します)
+    - ⏸️ 4.1. testfw の共通の仕組みの実装 (`framework/testfw/include/mock_instance.h` ほか)
+    - ⏸️ 4.2. mock の呼び出し口の移行 (testfw、cplat、porter、そのほかの app)
+    - ⏸️ 4.3. `ipcClientTest` のテストの見直し (`app/cplat/test/`)
+    - ⏸️ 4.4. mock を作るスキルと正本文書への反映
+    - ⏸️ 4.5. 局所テスト、再現の条件での確認、機械的検証
+    - ⏸️ 4.6. 受入条件への適合確認
+    - ⏸️ 4.7. 簡易 ADR (`lightadr.md`) の最終確認
+    - ⏸️ 4.8. 残課題一覧 (`backlog.md`) の再構築と整理、対策元 (cplat 行バッファーの BL-001) の最終状態の記録
+- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
+
+## 対象と参照資料
+
+対象成果物: 未確定 (候補は `framework/testfw/include/mock_instance.h`、各 mock の呼び出し口のソース、`app/cplat/test/` の `ipcClientTest.cc`、mock を作るスキル)
+
+今回の対象範囲: 対策元の BL-001 (mock の破棄と、別のスレッドからの mock の呼び出しの競合)。範囲は Q-001 と Q-003 の回答で確定します。
+
+書き込み可能な検討文書: この文書、検討用 Markdown (`discussion.md`)、簡易 ADR (`lightadr.md`)、残課題一覧 (`backlog.md`)、対策元の `app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md`
+
+参照資料と版:
+
+- 対策元: `app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` の BL-001 (2026-12-17 の原因の調査結果を含む)
+- `framework/testfw/include/mock_instance.h` (testfw の 2026-12-17 時点)
+- `app/cplat/test/libsrc/mock_cplat/mock_cplat.cc` (登録の側の競合の対策のコメント)
+
+## 観点別の確認
+
+| 観点 | 状態 | 根拠・関連 Q |
+| --- | --- | --- |
+| 目的・利用者 | 確認済み | CI の不定期な異常終了をなくし、テストを書く人が競合を意識せずに済むこと (対策元の BL-001) |
+| 範囲・境界 | 未解決 | [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式)、[Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock)、[Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) |
+| 入力・根拠 | 確認済み | 対策元の BL-001 の再現と gdb の記録 |
+| 整合性・依存関係 | 未解決 | [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) |
+| 実現性・例外 | 未解決 | [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方)、[Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) |
+| 受入条件・検証 | 未解決 | [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) |
+
+## 質問一覧
+
+| Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
+| --- | --- | --- | --- | --- |
+| [Q-001](261217-testfw-mock-teardown-race-discussion.md#q-001-対策の方式) | 対策の方式 | 未回答 | なし | 未反映 |
+| [Q-002](261217-testfw-mock-teardown-race-discussion.md#q-002-待ちの上限と失敗のさせ方) | 待ちの上限と失敗のさせ方 | 未回答 | Q-001 | 未反映 |
+| [Q-003](261217-testfw-mock-teardown-race-discussion.md#q-003-対象にする-mock) | 対象にする mock | 未回答 | Q-001 | 未反映 |
+| [Q-004](261217-testfw-mock-teardown-race-discussion.md#q-004-呼び出し口の移し方) | 呼び出し口の移し方 | 未回答 | Q-001、Q-003 | 未反映 |
+| [Q-005](261217-testfw-mock-teardown-race-discussion.md#q-005-ipcclienttest-のテストの扱い) | ipcClientTest のテストの扱い | 未回答 | Q-001 | 未反映 |
+| [Q-006](261217-testfw-mock-teardown-race-discussion.md#q-006-受入の確認の方法) | 受入の確認の方法 | 未回答 | Q-001 | 未反映 |
+| [Q-007](261217-testfw-mock-teardown-race-discussion.md#q-007-ほかの案件との順序) | ほかの案件との順序 | 未回答 | なし | 未反映 |
+
+## 対象成果物と合意版
+
+最終仕様の設計書: `261217-testfw-mock-teardown-race-design.md`
+
+検討用 Markdown の合意版 (第 1 ゲート): 未確定
+
+最終仕様の合意版 (第 2 ゲート): 未承認
+
+更新予定の成果物: 未確定
+
+受入条件: 未確定
+
+## 経緯
+
+| 日時 (JST) | 出来事 | 内容・参照先 |
+| --- | --- | --- |
+| 2026-12-17 21:12 | 案件の開始 | 全体管理文書と検討用 Markdown (版 1、Q-001 から Q-007) を作成。対策元の BL-001 の下流文書にこの案件を記録 |
+
+## 反映と検証の記録
+
+未着手。作業後の対応箇所、検証結果、未完了項目を記録します。
