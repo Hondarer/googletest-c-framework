@@ -23,7 +23,8 @@ namespace testing
 namespace
 {
 
-constexpr DWORD kReadBufferSize = 4096;
+constexpr DWORD kReadChunkSize = 4096;
+constexpr DWORD kReadChunkWcharCount = kReadChunkSize;
 
 struct StreamState
 {
@@ -104,15 +105,15 @@ void reset_stream_state(StreamState *state)
 
 void reader_thread_proc(StreamState *state)
 {
-    char buf[kReadBufferSize];
-    wchar_t wide_buf[kReadBufferSize];
+    char buf[kReadChunkSize];
+    wchar_t wide_buf[kReadChunkWcharCount];
     int pending_len = 0;
     const bool console_output = is_console_handle(state->orig_handle);
 
     for (;;)
     {
         DWORD nread = 0;
-        const BOOL ok = ReadFile(state->pipe_read, buf + pending_len, kReadBufferSize - static_cast<DWORD>(pending_len),
+        const BOOL ok = ReadFile(state->pipe_read, buf + pending_len, kReadChunkSize - static_cast<DWORD>(pending_len),
                                  &nread, nullptr);
         if (!ok || nread == 0)
         {
@@ -134,7 +135,7 @@ void reader_thread_proc(StreamState *state)
 
         if (complete > 0)
         {
-            const int wide_len = MultiByteToWideChar(CP_UTF8, 0, buf, complete, wide_buf, kReadBufferSize);
+            const int wide_len = MultiByteToWideChar(CP_UTF8, 0, buf, complete, wide_buf, kReadChunkWcharCount);
             if (wide_len > 0)
             {
                 DWORD nwritten = 0;

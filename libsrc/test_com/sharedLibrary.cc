@@ -110,11 +110,12 @@ static std::string format_windows_error(const DWORD error_code)
 {
     wchar_t *message = nullptr;
     std::string result;
-    DWORD length;
+    DWORD message_wchar_len;
 
-    length = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-                            nullptr, error_code, 0, (LPWSTR)&message, 0, nullptr);
-    if (length == 0 || message == nullptr)
+    message_wchar_len =
+        FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                       nullptr, error_code, 0, (LPWSTR)&message, 0, nullptr);
+    if (message_wchar_len == 0 || message == nullptr)
     {
         return "FormatMessageW failed";
     }
