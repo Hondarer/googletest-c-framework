@@ -28,8 +28,8 @@ int delegate_fake_vsnprintf(const char *file, const int line, const char *func, 
     return (int)strlen(str);
 }
 
-int mock_vsnprintf(const char *file, const int line, const char *func, char *s, const size_t n, const char *format,
-                   va_list ap)
+int mock_vsnprintf(const char *file, const int line, const char *func, char *s, const size_t n,
+                   TESTFW_PRINTF_FORMAT_STRING const char *format, va_list ap)
 {
     va_list args_copy;
     char *str;

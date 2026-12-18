@@ -1,6 +1,6 @@
 #include <test_com.h>
 
-char *testing::allocprintf(const char *fmt, ...)
+char *testing::allocprintf(TESTFW_PRINTF_FORMAT_STRING const char *fmt, ...)
 {
     va_list args;
     char *str;
@@ -12,7 +12,7 @@ char *testing::allocprintf(const char *fmt, ...)
     return str;
 }
 
-char *testing::allocvprintf(const char *fmt, va_list args)
+char *testing::allocvprintf(TESTFW_PRINTF_FORMAT_STRING const char *fmt, va_list args)
 {
     va_list args_copy;
     int len;

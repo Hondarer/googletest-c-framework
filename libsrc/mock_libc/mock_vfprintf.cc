@@ -26,7 +26,8 @@ int delegate_fake_vfprintf(const char *file, const int line, const char *func, F
     return (int)strlen(str);
 }
 
-int mock_vfprintf(const char *file, const int line, const char *func, FILE *stream, const char *fmt, va_list ap)
+int mock_vfprintf(const char *file, const int line, const char *func, FILE *stream,
+                  TESTFW_PRINTF_FORMAT_STRING const char *fmt, va_list ap)
 {
     va_list args_copy;
     char *str;

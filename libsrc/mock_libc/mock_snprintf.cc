@@ -17,7 +17,8 @@ int delegate_real_snprintf(const char *file, const int line, const char *func, c
     return snprintf(s, n, "%s", str);
 }
 
-int mock_snprintf(const char *file, const int line, const char *func, char *s, const size_t n, const char *format, ...)
+int mock_snprintf(const char *file, const int line, const char *func, char *s, const size_t n,
+                  TESTFW_PRINTF_FORMAT_STRING const char *format, ...)
 {
     va_list args;
     char *str;

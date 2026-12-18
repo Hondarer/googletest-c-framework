@@ -26,21 +26,21 @@ extern "C"
     extern FILE *mock__wfsopen(const char *, const int, const char *, const wchar_t *, const wchar_t *, int);
     extern int mock__wremove(const char *, const int, const char *, const wchar_t *);
 #endif
-    extern int mock_printf(TESTFW_PRINTF_FORMAT_STRING const char *, const int, const char *, const char *, ...)
+    extern int mock_printf(const char *, const int, const char *, TESTFW_PRINTF_FORMAT_STRING const char *, ...)
         TESTFW_PRINTF_FORMAT(4, 5);
-    extern int mock_fprintf(TESTFW_PRINTF_FORMAT_STRING const char *, const int, const char *, FILE *, const char *,
+    extern int mock_fprintf(const char *, const int, const char *, FILE *, TESTFW_PRINTF_FORMAT_STRING const char *,
                             ...) TESTFW_PRINTF_FORMAT(5, 6);
-    extern int mock_vfprintf(TESTFW_PRINTF_FORMAT_STRING const char *, const int, const char *, FILE *, const char *,
+    extern int mock_vfprintf(const char *, const int, const char *, FILE *, TESTFW_PRINTF_FORMAT_STRING const char *,
                              va_list) TESTFW_PRINTF_FORMAT(5, 0);
-    extern int mock_snprintf(const char *, const int, const char *, char *, size_t, const char *, ...)
-        TESTFW_PRINTF_FORMAT(6, 7);
+    extern int mock_snprintf(const char *, const int, const char *, char *, size_t,
+                             TESTFW_PRINTF_FORMAT_STRING const char *, ...) TESTFW_PRINTF_FORMAT(6, 7);
     extern int mock_vsnprintf(const char *, const int, const char *, char *, size_t,
                               TESTFW_PRINTF_FORMAT_STRING const char *, va_list) TESTFW_PRINTF_FORMAT(6, 0);
-    extern int mock_scanf(TESTFW_SCANF_FORMAT_STRING const char *, const int, const char *, const char *, ...)
+    extern int mock_scanf(const char *, const int, const char *, TESTFW_SCANF_FORMAT_STRING const char *, ...)
         TESTFW_SCANF_FORMAT(4, 5);
-    extern int mock_vscanf(TESTFW_SCANF_FORMAT_STRING const char *, const int, const char *, const char *, va_list)
+    extern int mock_vscanf(const char *, const int, const char *, TESTFW_SCANF_FORMAT_STRING const char *, va_list)
         TESTFW_SCANF_FORMAT(4, 0);
-    extern int mock_vfscanf(TESTFW_SCANF_FORMAT_STRING const char *, const int, const char *, FILE *, const char *,
+    extern int mock_vfscanf(const char *, const int, const char *, FILE *, TESTFW_SCANF_FORMAT_STRING const char *,
                             va_list) TESTFW_SCANF_FORMAT(5, 0);
     extern char *mock_fgets(const char *, const int, const char *, char *, int, FILE *);
     extern size_t mock_fread(const char *, const int, const char *, void *, size_t, size_t, FILE *);

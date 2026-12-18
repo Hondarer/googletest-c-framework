@@ -14,7 +14,8 @@ int delegate_real_vscanf(const char *file, const int line, const char *func, con
     return vscanf(format, arg_ptr);
 }
 
-int mock_vscanf(const char *file, const int line, const char *func, const char *format, va_list arg_ptr)
+int mock_vscanf(const char *file, const int line, const char *func, TESTFW_SCANF_FORMAT_STRING const char *format,
+                va_list arg_ptr)
 {
     int mock_ret;
 

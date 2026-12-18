@@ -15,7 +15,7 @@ int delegate_real_printf(const char *file, const int line, const char *func, con
     return printf("%s", str);
 }
 
-int mock_printf(const char *file, const int line, const char *func, const char *fmt, ...)
+int mock_printf(const char *file, const int line, const char *func, TESTFW_PRINTF_FORMAT_STRING const char *fmt, ...)
 {
     va_list args;
     char *str;

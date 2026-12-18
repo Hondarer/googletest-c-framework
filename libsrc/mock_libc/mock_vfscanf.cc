@@ -15,7 +15,8 @@ int delegate_real_vfscanf(const char *file, const int line, const char *func, FI
     return vfscanf(stream, format, arg_ptr);
 }
 
-int mock_vfscanf(const char *file, const int line, const char *func, FILE *stream, const char *format, va_list arg_ptr)
+int mock_vfscanf(const char *file, const int line, const char *func, FILE *stream,
+                 TESTFW_SCANF_FORMAT_STRING const char *format, va_list arg_ptr)
 {
     int mock_ret;
 

@@ -26,7 +26,8 @@ int delegate_fake_fprintf(const char *file, const int line, const char *func, FI
     return (int)strlen(str);
 }
 
-int mock_fprintf(const char *file, const int line, const char *func, FILE *stream, const char *fmt, ...)
+int mock_fprintf(const char *file, const int line, const char *func, FILE *stream,
+                 TESTFW_PRINTF_FORMAT_STRING const char *fmt, ...)
 {
     va_list args;
     char *str;
