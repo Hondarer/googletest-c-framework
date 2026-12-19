@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-19 14:48:50 JST
+最終更新日時: 2026-12-19 14:58:05 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -39,7 +39,7 @@
     - ✅ 3.2. 受入条件と整合性の確認 (A-1 から A-7。簡易 ADR の LADR-001 から LADR-011 と一致)
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
-    - ⚠️ 4.1. 共通の仕組みの実装と単体テスト (移行の間だけの切り替えを含む。framework/testfw) (kiro-cli に委譲。`--trust-all-tools` で起動)。WSL の `mockInstanceTest` は 10 件成功。未確認: Windows の `mockInstanceTest` (Windows 側のセッションに依頼)
+    - ✅ 4.1. 共通の仕組みの実装と単体テスト (移行の間だけの切り替えを含む。framework/testfw) (kiro-cli に委譲。`--trust-all-tools` で起動)。`mockInstanceTest` は WSL と Windows で 10 件成功
     - 🔁️ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 ← **CURRENT**
     - ⏸️ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む)
     - ⏸️ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む)
@@ -117,6 +117,7 @@
 | 2026-12-17 21:55 | 第 2 ゲートの通過 | ユーザーが対話で最終仕様を承認しました。実装は、testfw と cplat を変えるほかの案件 (char 配列の容量の全体の検証、cplat 便利マクロ) と並行させず、その完了後に着手します |
 | 2026-12-19 14:42 | 4.1 の着手 | cplat 便利マクロの案件の 4.8 (同じ testfw の mock を変更) の完了を受け、共通の仕組みの実装と単体テスト (4.1) を kiro-cli に委譲しました (`--trust-all-tools` で起動) |
 | 2026-12-19 14:48 | 4.1 の実装の受領と 4.2 の着手 | kiro-cli が `mock_instance.h` に共通の仕組み (`MockSlotState`、`mockThreadDepth`、`loadSlot`、`storeSlot`、`MockCall`、`drainMockCalls`、`TESTFW_MOCK_ACQUIRE`、`TESTFW_MOCK_DISPATCH`、移行の間だけの切り替え) を実装し、`mockInstanceTest` に 8 件のテストを足しました (計 10 件、WSL で成功、`.warn` なし)。仕様にない細目として、テストで待ちの上限を短くする `mockDrainLimitMs()`、スロットが自分を指す場合だけ nullptr を書いて待つこと (既存の多重生成の拒否と整合)、`TESTFW_MOCK_DISPATCH` の戻り値の型を `decltype(fallback_call)` にすることを確かめ、仕様と矛盾しないと判断しました。Windows の確認を Windows 側のセッションに依頼し、4.2 に着手しました |
+| 2026-12-19 14:58 | 4.1 の Windows の確認 | Windows 側のセッションが、ルート 66a613e5 で framework/testfw の `make` (397 秒) と `mockInstanceTest` の `make` と `make test` を実行しました (cl 19.50 x64)。10 件すべて成功し、コンパイルの警告と内容のある `.warn` はありませんでした。受入条件 A-2 を満たしたため、4.1 を完了にしました |
 
 ## 反映と検証の記録
 
