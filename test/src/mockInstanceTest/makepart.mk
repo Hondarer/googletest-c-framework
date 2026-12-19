@@ -1,3 +1,5 @@
+# mock インスタンスの管理処理は mock_instance.h だけで実装されているため、TEST_SRCS は指定しない。
+
 # framework 配下のテストには app/makepart.mk が適用されないため、Google Test のリンクを明示する。
 LINK_TEST = 1
 

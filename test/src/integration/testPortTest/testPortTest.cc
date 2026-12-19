@@ -226,7 +226,7 @@ TEST_F(testPortTest, skips_ports_in_use)
 
     // Act
     write_registry(make_registry(REGISTRY_VERSION, 0U)); // [手順] - 記録を空にする。
-    // [手順] - TCP のソケットを 127.0.0.1 の番号へ bind する。
+    // [手順] - TCP のソケットを 127.0.0.1 の指定ポートに割り当てるために bind_loopback() を呼び出す。
     // [状態確認] - TCP の bind_loopback() の戻り値が true であること。
     ASSERT_TRUE(bind_loopback(SOCK_STREAM, port, sock));
     // [手順] - TCP のソケットで待ち受けを始める。

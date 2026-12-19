@@ -182,12 +182,14 @@ MSVC のモック実装は、ヘッダーが指定する `/INCLUDE` と `/ALTERN
 
 例外は、ライブラリ全体を対象とする検査 (公開シンボル表の照合、公開 API 全件の契約の検査) と、`.c` を持たずヘッダーだけで実装された対象の検査に限ります。  
 この場合は、`TEST_SRCS` を空にしている理由を `makepart.mk` にコメントとして残してください。  
-ヘッダーだけの検査のディレクトリ名は、ヘッダーのファイル名から導きます (例: `atomic.h` -> `atomicTest`)。
+ヘッダーだけの検査のディレクトリ名は、ヘッダーのファイル名から導きます (例: `atomic.h` -> `atomicTest`)。  
+たとえば、testfw の `mockInstanceTest` は、`mock_instance.h` だけで実装した mock インスタンスの管理処理を検査するため、`TEST_SRCS` を指定しません。
 
 ビルド済みのライブラリを呼び出して動作を確かめる試験は、統合テストとして `test/src/integration/` に置きます。
 
 override ヘッダーによる置換を効かせるために、製品ソースのカバレッジ以外の目的で `TEST_SRCS` を使う場合 (mock ライブラリの試験の補助ソース、統合テストでの OS の mock の注入) は、理由を `makepart.mk` に書いたうえで認めます。  
-mock ライブラリの試験のディレクトリ名は「mock ライブラリ名 + `Test`」とします (例: `mockCjsonTest`)。
+mock ライブラリの試験のディレクトリ名は「mock ライブラリ名 + `Test`」とします (例: `mockCjsonTest`)。  
+たとえば、testfw の `mockSystemdTest` は、systemd の呼び出しが mock に置き換わることを確かめるため、補助ソース `mock_systemd_target.c` を `TEST_SRCS` に指定します。
 
 ### ファイル内に閉じた関数は inject で到達させる
 
