@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-20 04:22:00 JST
+最終更新日時: 2026-12-20 08:20:00 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-testfw-mock-teardown-race-overview.md`、`261217-testfw-mock-teardown-race-design.md`、`261217-testfw-mock-teardown-race-discussion.md`、`261217-testfw-mock-teardown-race-lightadr.md` (削除あり)
-下流文書: (この残課題一覧を対策する継続作業の生成物パスを追記。未作成・削除あり)
+下流文書: `../../../../../app/cplat/docs/prompts/current/261220-cplat-timing-test-flakes-overview.md` ほか同じ案件の文書 (未作成・削除あり)
 再開手順: 作業前に agree-before-implement スキル (`SKILL.md`) を読み込んでください (正規のスキル配置先に見つからない場合は、ワークスペースや環境内のパスから探索してください)。「整理状態」が「随時追記中」なら第 3 ゲート前に整理します。残課題を対策する場合は新規案件として開始し、このファイルは削除せず継続作業の進行に合わせて随時更新します。
 -->
 
@@ -21,7 +21,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | cplat の時間の判定のテストが、全体テストの負荷の下で失敗する | 作業中摘出 | 中 | 未着手 |
+| BL-001 | cplat の時間の判定のテストが、全体テストの負荷の下で失敗する | 作業中摘出 | 中 | 検討中 (継続案件 261220-cplat-timing-test-flakes) |
 
 ## BL-001 cplat の時間の判定のテストが、全体テストの負荷の下で失敗する
 
@@ -36,7 +36,7 @@
 
 - **摘出契機**: mock の破棄の待ちの洗い出しのための Windows の全体テスト (WBS 4.5) で発覚しました。
 - **今回の見送り理由**: mock の破棄の変更とは関係がなく、試験対象と時間の上限の妥当性を別途調べる必要があるためです。
-- **継続作業での経緯と対処**: なし。
+- **継続作業での経緯と対処**: 2026-12-20 に、継続案件 `261220-cplat-timing-test-flakes` (`app/cplat/docs/prompts/current/`) で検討を始めました。状態は検討中です。
 
 ### 影響範囲とリスク
 
