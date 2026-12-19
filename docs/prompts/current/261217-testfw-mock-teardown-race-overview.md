@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-19 16:49:19 JST
+最終更新日時: 2026-12-19 17:17:02 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -42,7 +42,7 @@
     - ✅ 4.1. 共通の仕組みの実装と単体テスト (移行の間だけの切り替えを含む。framework/testfw) (kiro-cli に委譲。`--trust-all-tools` で起動)。`mockInstanceTest` は WSL と Windows で 10 件成功
     - ✅ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。testfw の `make` と `make test` は WSL と Windows で成功
     - 🔁️ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。移行はコミット済み。Windows でのビルドとテストは成功。実施中: 受入条件 A-1 の再現の条件での確認 (WSL)
-    - 🔁️ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動) ← **CURRENT**
+    - ⚠️ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の局所テストは成功。未確認: Windows でのビルドとテスト (Windows 側のセッションに依頼)
     - ⏸️ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows)
     - ⏸️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行
     - ⏸️ 4.7. 文書とスキルの更新
@@ -124,6 +124,7 @@
 | 2026-12-19 16:19 | 4.3 の移行の受領 | GPT-6.3-Astra が cplat の mock の呼び出し口を移行しました (600 ファイル、ソース上で 621 か所、マクロの展開後で 720 か所)。`mock_cplat_vsnprintf.cc` と `cplat_abort_at` を目で確かめ、スロットの比較 (`!= nullptr`) の残りが 0 件であることを確かめました。`endpointTest` の独自の mock を登録と解除のマクロの形に改めました。`ipcClientTest` は、最終仕様では 6 つのテストとしていましたが、サーバーの稼働中に mock を作るテストは 7 つありました。最終仕様の意図 (サーバーの稼働中に mock を作るテストを、mock を作る前にサーバーを止める形に改める) に従い、7 つすべてを直しました。WSL の `endpointTest` (16 件)、`ipcClientTest` (26 件)、sync (154 件) が成功し、`.warn` はありません。cplat 2 件のコミット (ルート 640e67f9) の後、受入条件 A-1 の確認 (16 並列、`--gtest_repeat=4000`) を WSL で始め、Windows でのビルドとテストを Windows 側のセッションに依頼しました |
 | 2026-12-19 16:43 | 4.3 の Windows の確認 | Windows 側のセッションが、ルート 44248d38 で framework/testfw (105 秒)、app/cplat/test/libsrc (920 秒)、`endpointTest`、`ipcClientTest` の `make` と `make test` を直列に実行しました (cl 19.50 x64)。Windows でだけコンパイルされる 41 ファイルを含めてビルドが成功し、`endpointTest` 18 件と `ipcClientTest` 23 件がすべて成功しました。コンパイルの警告と内容のある `.warn` はありませんでした。WSL の A-1 の確認は継続中です (16:43 の時点で、各プロセスが約 1,500 回まで失敗なしで進行) |
 | 2026-12-19 16:49 | 4.4 の着手 | porter サービス再編成の案件の U-01 (porter のライブラリを使う確認) が終わったため、porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (4.4) を GPT-6.3-Astra に委譲しました (`--dangerously-bypass-approvals-and-sandbox` で起動)。4.3 の A-1 の確認は継続中です |
+| 2026-12-19 17:17 | 4.4 の移行の受領 | GPT-6.3-Astra が 7 つの app の 212 ファイル 225 か所 (マクロの展開後で Linux 911 か所、Windows 915 か所) を移行し、lua の `lua_error` と `luaL_error` を戻らない関数の形にしました。スロットの比較の残りは 0 件です。lua の関数一覧のヘッダーで、置換ヘッダーの生成器 (`framework/testfw/bin_internal/generate_shared_lib_mock_overrides.py`) が `_RET` と `_VOID` しか読まないため、`MOCK_LUA_NORETURN_RET` を経由する回避策が入っていました。回避策をやめ、生成器が `_NORETURN` の行を戻り値のある行として読むように直し、`bin_test` にテストを足しました (8 件成功)。関数一覧のヘッダーは `MOCK_LUA_NORETURN` を直接使い、インクルード元が定義しない場合は `MOCK_LUA_RET` と同じに扱います。再生成した置換ヘッダーは変わらず、lua のテストが成功しました。WSL の局所テストは計 156 件成功し、`.warn` はありません |
 
 ## 反映と検証の記録
 

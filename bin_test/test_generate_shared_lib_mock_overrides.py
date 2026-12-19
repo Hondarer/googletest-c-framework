@@ -37,6 +37,18 @@ MOCK_X_RET(int, call, x_call, (void (*callback)(int value), int value), (callbac
         self.assertEqual("x_win", entries[0][3])
         self.assertIn("#ifdef _WIN32\nextern int mock_x_win", MODULE.generate(entries, "MOCK_X"))
 
+    def test_treats_noreturn_entry_as_returning_entry(self):
+        source = """\
+MOCK_X_RET(int, version, x_version, (), (), (const char *f, int l, const char *fn), (f, l, fn), (_, _, _))
+MOCK_X_NORETURN(int, fail, x_fail, (int code), (code), (const char *f, int l, const char *fn, int code), (f, l, fn, code), (_, _, _, _))
+"""
+        entries = MODULE.parse_api_table(source)
+
+        self.assertEqual(["RET", "RET"], [entry[0] for entry in entries])
+        generated = MODULE.generate(entries, "MOCK_X")
+        self.assertIn("extern int mock_x_fail(const char *f, int l, const char *fn, int code);", generated)
+        self.assertIn("mock_x_fail(__FILE__, __LINE__, __func__, mock_arg0)", generated)
+
     def test_generates_separate_variadic_wrapper(self):
         ordinary = MODULE.parse_api_table(
             "MOCK_X_RET(int, fixed, x_fixed, (), (), (const char *f, int l, const char *fn), (f, l, fn), (_, _, _))"

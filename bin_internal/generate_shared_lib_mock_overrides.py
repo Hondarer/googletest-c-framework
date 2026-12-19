@@ -81,11 +81,14 @@ def preserve_conditions(content, entries):
 
 
 def parse_api_table(source):
-    """RET/VOID 表の8列を読み取り、元名と公開名を検証する。"""
+    """RET/VOID/NORETURN 表の8列を読み取り、元名と公開名を検証する。
+
+    NORETURN (実体が戻らない関数) は、宣言と置換の生成では RET と同じに扱う。
+    """
     entries = ApiEntries()
     index = 0
     while True:
-        match = re.search(r"\bMOCK_[A-Z0-9_]+_(RET|VOID)\s*\(", source[index:])
+        match = re.search(r"\bMOCK_[A-Z0-9_]+_(RET|VOID|NORETURN)\s*\(", source[index:])
         if match is None:
             break
         macro_start = index + match.start()
@@ -107,7 +110,8 @@ def parse_api_table(source):
         if not IDENTIFIER.fullmatch(original) or not IDENTIFIER.fullmatch(api):
             raise ValueError(f"invalid API identifier: {original!r}, {api!r}")
         entries.conditions[api] = conditions_at(source, macro_start)
-        entries.append((match.group(1), return_type, original, api, parameters, arguments,
+        kind = "RET" if match.group(1) == "NORETURN" else match.group(1)
+        entries.append((kind, return_type, original, api, parameters, arguments,
                         mock_parameters, mock_arguments, matchers))
         index = cursor
     if not entries:
