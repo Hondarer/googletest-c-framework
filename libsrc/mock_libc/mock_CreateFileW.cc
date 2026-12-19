@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -24,10 +25,10 @@ HANDLE mock_CreateFileW(const char *file, const int line, const char *func, LPCW
 {
     HANDLE mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret =
-            _mock_windows->CreateFileW(file, line, func, file_name, desired_access, share_mode, security_attributes,
+            mock_call->CreateFileW(file, line, func, file_name, desired_access, share_mode, security_attributes,
                                        creation_disposition, flags_and_attributes, template_file);
     }
     else

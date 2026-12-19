@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -22,9 +23,9 @@ BOOL mock_InitializeProcThreadAttributeList(const char *file, const int line, co
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->InitializeProcThreadAttributeList(file, line, func, attribute_list, attribute_count,
+        mock_ret = mock_call->InitializeProcThreadAttributeList(file, line, func, attribute_list, attribute_count,
                                                                     flags, size);
     }
     else

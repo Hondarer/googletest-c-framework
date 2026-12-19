@@ -1,6 +1,7 @@
 #ifndef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <sys/mock_wait.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ pid_t mock_waitpid(const char *file, const int line, const char *func, pid_t pid
 {
     pid_t mock_ret;
 
-    if (_mock_sys_wait != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_wait); mock_call)
     {
-        mock_ret = _mock_sys_wait->waitpid(file, line, func, pid, stat_loc, options);
+        mock_ret = mock_call->waitpid(file, line, func, pid, stat_loc, options);
     }
     else
     {

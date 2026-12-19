@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 #include <stdarg.h>
@@ -43,9 +44,9 @@ int mock_fprintf(const char *file, const int line, const char *func, FILE *strea
     {
         mock_ret = -1;
     }
-    else if (_mock_stdio != nullptr)
+    else if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->fprintf(file, line, func, stream, str);
+        mock_ret = mock_call->fprintf(file, line, func, stream, str);
     }
     else
     {

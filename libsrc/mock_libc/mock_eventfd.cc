@@ -34,9 +34,9 @@ int mock_eventfd(const char *file, const int line, const char *func, unsigned in
 {
     int mock_ret;
 
-    if (_mock_eventfd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_eventfd); mock_call)
     {
-        mock_ret = _mock_eventfd->eventfd(file, line, func, initial_value, flags);
+        mock_ret = mock_call->eventfd(file, line, func, initial_value, flags);
     }
     else
     {

@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_pthread.h>
 
 #ifndef _WIN32
@@ -15,8 +16,8 @@ int delegate_real_pthread_mutex_destroy(const char *file, const int line, const 
 
 int mock_pthread_mutex_destroy(const char *file, const int line, const char *func, pthread_mutex_t *mutex)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_mutex_destroy(file, line, func, mutex)
-                                      : delegate_real_pthread_mutex_destroy(file, line, func, mutex);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_mutex_destroy(file, line, func, mutex),
+                                delegate_real_pthread_mutex_destroy(file, line, func, mutex));
 }
 
     #define DEFINE_PTHREAD_MUTEX_OP(name) \
@@ -29,8 +30,8 @@ int mock_pthread_mutex_destroy(const char *file, const int line, const char *fun
         } \
         int mock_##name(const char *file, const int line, const char *func, pthread_mutex_t *mutex) \
         { \
-            return (_mock_pthread != nullptr) ? _mock_pthread->name(file, line, func, mutex) \
-                                              : delegate_real_##name(file, line, func, mutex); \
+            return TESTFW_MOCK_DISPATCH(_mock_pthread, name(file, line, func, mutex), \
+                                        delegate_real_##name(file, line, func, mutex)); \
         }
 
 DEFINE_PTHREAD_MUTEX_OP(pthread_mutex_lock)
@@ -47,8 +48,8 @@ int delegate_real_pthread_condattr_init(const char *file, const int line, const 
 
 int mock_pthread_condattr_init(const char *file, const int line, const char *func, pthread_condattr_t *attr)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_condattr_init(file, line, func, attr)
-                                      : delegate_real_pthread_condattr_init(file, line, func, attr);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_condattr_init(file, line, func, attr),
+                                delegate_real_pthread_condattr_init(file, line, func, attr));
 }
 
 int delegate_real_pthread_condattr_setclock(const char *file, const int line, const char *func,
@@ -63,8 +64,8 @@ int delegate_real_pthread_condattr_setclock(const char *file, const int line, co
 int mock_pthread_condattr_setclock(const char *file, const int line, const char *func, pthread_condattr_t *attr,
                                    clockid_t clock_id)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_condattr_setclock(file, line, func, attr, clock_id)
-                                      : delegate_real_pthread_condattr_setclock(file, line, func, attr, clock_id);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_condattr_setclock(file, line, func, attr, clock_id),
+                                delegate_real_pthread_condattr_setclock(file, line, func, attr, clock_id));
 }
 
 int delegate_real_pthread_condattr_destroy(const char *file, const int line, const char *func, pthread_condattr_t *attr)
@@ -77,8 +78,8 @@ int delegate_real_pthread_condattr_destroy(const char *file, const int line, con
 
 int mock_pthread_condattr_destroy(const char *file, const int line, const char *func, pthread_condattr_t *attr)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_condattr_destroy(file, line, func, attr)
-                                      : delegate_real_pthread_condattr_destroy(file, line, func, attr);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_condattr_destroy(file, line, func, attr),
+                                delegate_real_pthread_condattr_destroy(file, line, func, attr));
 }
 
     #define DEFINE_PTHREAD_COND_OP(name, call) \
@@ -91,8 +92,8 @@ int mock_pthread_condattr_destroy(const char *file, const int line, const char *
         } \
         int mock_##name(const char *file, const int line, const char *func, pthread_cond_t *cond) \
         { \
-            return (_mock_pthread != nullptr) ? _mock_pthread->name(file, line, func, cond) \
-                                              : delegate_real_##name(file, line, func, cond); \
+            return TESTFW_MOCK_DISPATCH(_mock_pthread, name(file, line, func, cond), \
+                                        delegate_real_##name(file, line, func, cond)); \
         }
 
 DEFINE_PTHREAD_COND_OP(pthread_cond_destroy, pthread_cond_destroy(cond))
@@ -111,8 +112,8 @@ int delegate_real_pthread_cond_init(const char *file, const int line, const char
 int mock_pthread_cond_init(const char *file, const int line, const char *func, pthread_cond_t *cond,
                            const pthread_condattr_t *attr)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_cond_init(file, line, func, cond, attr)
-                                      : delegate_real_pthread_cond_init(file, line, func, cond, attr);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_cond_init(file, line, func, cond, attr),
+                                delegate_real_pthread_cond_init(file, line, func, cond, attr));
 }
 
 int delegate_real_pthread_cond_wait(const char *file, const int line, const char *func, pthread_cond_t *cond,
@@ -127,8 +128,8 @@ int delegate_real_pthread_cond_wait(const char *file, const int line, const char
 int mock_pthread_cond_wait(const char *file, const int line, const char *func, pthread_cond_t *cond,
                            pthread_mutex_t *mutex)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_cond_wait(file, line, func, cond, mutex)
-                                      : delegate_real_pthread_cond_wait(file, line, func, cond, mutex);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_cond_wait(file, line, func, cond, mutex),
+                                delegate_real_pthread_cond_wait(file, line, func, cond, mutex));
 }
 
 int delegate_real_pthread_cond_timedwait(const char *file, const int line, const char *func, pthread_cond_t *cond,
@@ -143,8 +144,8 @@ int delegate_real_pthread_cond_timedwait(const char *file, const int line, const
 int mock_pthread_cond_timedwait(const char *file, const int line, const char *func, pthread_cond_t *cond,
                                 pthread_mutex_t *mutex, const struct timespec *abstime)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_cond_timedwait(file, line, func, cond, mutex, abstime)
-                                      : delegate_real_pthread_cond_timedwait(file, line, func, cond, mutex, abstime);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_cond_timedwait(file, line, func, cond, mutex, abstime),
+                                delegate_real_pthread_cond_timedwait(file, line, func, cond, mutex, abstime));
 }
 
     #define DEFINE_PTHREAD_THREAD_OP(name, call) \
@@ -157,8 +158,8 @@ int mock_pthread_cond_timedwait(const char *file, const int line, const char *fu
         } \
         int mock_##name(const char *file, const int line, const char *func, pthread_t thread, void **value) \
         { \
-            return (_mock_pthread != nullptr) ? _mock_pthread->name(file, line, func, thread, value) \
-                                              : delegate_real_##name(file, line, func, thread, value); \
+            return TESTFW_MOCK_DISPATCH(_mock_pthread, name(file, line, func, thread, value), \
+                                        delegate_real_##name(file, line, func, thread, value)); \
         }
 
 DEFINE_PTHREAD_THREAD_OP(pthread_join, pthread_join(thread, value))
@@ -174,8 +175,8 @@ int delegate_real_pthread_detach(const char *file, const int line, const char *f
 
 int mock_pthread_detach(const char *file, const int line, const char *func, pthread_t thread)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_detach(file, line, func, thread)
-                                      : delegate_real_pthread_detach(file, line, func, thread);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_detach(file, line, func, thread),
+                                delegate_real_pthread_detach(file, line, func, thread));
 }
 
 int delegate_real_pthread_getattr_np(const char *file, const int line, const char *func, pthread_t thread,
@@ -189,8 +190,8 @@ int delegate_real_pthread_getattr_np(const char *file, const int line, const cha
 
 int mock_pthread_getattr_np(const char *file, const int line, const char *func, pthread_t thread, pthread_attr_t *attr)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_getattr_np(file, line, func, thread, attr)
-                                      : delegate_real_pthread_getattr_np(file, line, func, thread, attr);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_getattr_np(file, line, func, thread, attr),
+                                delegate_real_pthread_getattr_np(file, line, func, thread, attr));
 }
 
 int delegate_real_pthread_attr_getstack(const char *file, const int line, const char *func, const pthread_attr_t *attr,
@@ -205,9 +206,8 @@ int delegate_real_pthread_attr_getstack(const char *file, const int line, const 
 int mock_pthread_attr_getstack(const char *file, const int line, const char *func, const pthread_attr_t *attr,
                                void **stackaddr, size_t *stacksize)
 {
-    return (_mock_pthread != nullptr)
-               ? _mock_pthread->pthread_attr_getstack(file, line, func, attr, stackaddr, stacksize)
-               : delegate_real_pthread_attr_getstack(file, line, func, attr, stackaddr, stacksize);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_attr_getstack(file, line, func, attr, stackaddr, stacksize),
+                                delegate_real_pthread_attr_getstack(file, line, func, attr, stackaddr, stacksize));
 }
 
 int delegate_real_pthread_attr_destroy(const char *file, const int line, const char *func, pthread_attr_t *attr)
@@ -220,8 +220,8 @@ int delegate_real_pthread_attr_destroy(const char *file, const int line, const c
 
 int mock_pthread_attr_destroy(const char *file, const int line, const char *func, pthread_attr_t *attr)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_attr_destroy(file, line, func, attr)
-                                      : delegate_real_pthread_attr_destroy(file, line, func, attr);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_attr_destroy(file, line, func, attr),
+                                delegate_real_pthread_attr_destroy(file, line, func, attr));
 }
 
 pthread_t delegate_real_pthread_self(const char *file, const int line, const char *func)
@@ -234,8 +234,8 @@ pthread_t delegate_real_pthread_self(const char *file, const int line, const cha
 
 pthread_t mock_pthread_self(const char *file, const int line, const char *func)
 {
-    return (_mock_pthread != nullptr) ? _mock_pthread->pthread_self(file, line, func)
-                                      : delegate_real_pthread_self(file, line, func);
+    return TESTFW_MOCK_DISPATCH(_mock_pthread, pthread_self(file, line, func),
+                                delegate_real_pthread_self(file, line, func));
 }
 
     #undef DEFINE_PTHREAD_MUTEX_OP

@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdlib.h>
 
 #ifndef _WIN32
@@ -19,9 +20,9 @@ int mock_unsetenv(const char *file, const int line, const char *func, const char
 {
     int mock_ret;
 
-    if (_mock_stdlib != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdlib); mock_call)
     {
-        mock_ret = _mock_stdlib->unsetenv(file, line, func, name);
+        mock_ret = mock_call->unsetenv(file, line, func, name);
     }
     else
     {

@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 #include <stdarg.h>
@@ -19,9 +20,9 @@ int mock_vscanf(const char *file, const int line, const char *func, TESTFW_SCANF
 {
     int mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->vscanf(file, line, func, format, arg_ptr);
+        mock_ret = mock_call->vscanf(file, line, func, format, arg_ptr);
     }
     else
     {

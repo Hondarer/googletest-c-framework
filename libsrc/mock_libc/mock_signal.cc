@@ -36,8 +36,8 @@ int delegate_real_sigaction(const char *file, const int line, const char *func, 
 int mock_sigaction(const char *file, const int line, const char *func, int signum, const struct sigaction *act,
                    struct sigaction *oldact)
 {
-    int mock_ret = (_mock_signal != nullptr) ? _mock_signal->sigaction(file, line, func, signum, act, oldact)
-                                             : delegate_real_sigaction(file, line, func, signum, act, oldact);
+    int mock_ret = TESTFW_MOCK_DISPATCH(_mock_signal, sigaction(file, line, func, signum, act, oldact),
+                                        delegate_real_sigaction(file, line, func, signum, act, oldact));
     return mock_ret;
 }
 
@@ -51,8 +51,8 @@ int delegate_real_sigemptyset(const char *file, const int line, const char *func
 
 int mock_sigemptyset(const char *file, const int line, const char *func, sigset_t *set)
 {
-    return (_mock_signal != nullptr) ? _mock_signal->sigemptyset(file, line, func, set)
-                                     : delegate_real_sigemptyset(file, line, func, set);
+    return TESTFW_MOCK_DISPATCH(_mock_signal, sigemptyset(file, line, func, set),
+                                delegate_real_sigemptyset(file, line, func, set));
 }
 
 int delegate_real_sigaddset(const char *file, const int line, const char *func, sigset_t *set, int signum)
@@ -65,8 +65,8 @@ int delegate_real_sigaddset(const char *file, const int line, const char *func, 
 
 int mock_sigaddset(const char *file, const int line, const char *func, sigset_t *set, int signum)
 {
-    return (_mock_signal != nullptr) ? _mock_signal->sigaddset(file, line, func, set, signum)
-                                     : delegate_real_sigaddset(file, line, func, set, signum);
+    return TESTFW_MOCK_DISPATCH(_mock_signal, sigaddset(file, line, func, set, signum),
+                                delegate_real_sigaddset(file, line, func, set, signum));
 }
 
 int delegate_real_pthread_sigmask(const char *file, const int line, const char *func, int how, const sigset_t *set,
@@ -81,8 +81,8 @@ int delegate_real_pthread_sigmask(const char *file, const int line, const char *
 int mock_pthread_sigmask(const char *file, const int line, const char *func, int how, const sigset_t *set,
                          sigset_t *oldset)
 {
-    return (_mock_signal != nullptr) ? _mock_signal->pthread_sigmask(file, line, func, how, set, oldset)
-                                     : delegate_real_pthread_sigmask(file, line, func, how, set, oldset);
+    return TESTFW_MOCK_DISPATCH(_mock_signal, pthread_sigmask(file, line, func, how, set, oldset),
+                                delegate_real_pthread_sigmask(file, line, func, how, set, oldset));
 }
 
 void (*delegate_real_signal(const char *file, const int line, const char *func, int signum, void (*handler)(int)))(int)
@@ -95,8 +95,8 @@ void (*delegate_real_signal(const char *file, const int line, const char *func, 
 
 void (*mock_signal(const char *file, const int line, const char *func, int signum, void (*handler)(int)))(int)
 {
-    return (_mock_signal != nullptr) ? _mock_signal->signal(file, line, func, signum, handler)
-                                     : delegate_real_signal(file, line, func, signum, handler);
+    return TESTFW_MOCK_DISPATCH(_mock_signal, signal(file, line, func, signum, handler),
+                                delegate_real_signal(file, line, func, signum, handler));
 }
 
 int delegate_real_raise(const char *file, const int line, const char *func, int signum)
@@ -109,8 +109,8 @@ int delegate_real_raise(const char *file, const int line, const char *func, int 
 
 int mock_raise(const char *file, const int line, const char *func, int signum)
 {
-    return (_mock_signal != nullptr) ? _mock_signal->raise(file, line, func, signum)
-                                     : delegate_real_raise(file, line, func, signum);
+    return TESTFW_MOCK_DISPATCH(_mock_signal, raise(file, line, func, signum),
+                                delegate_real_raise(file, line, func, signum));
 }
 
 #endif // _WIN32

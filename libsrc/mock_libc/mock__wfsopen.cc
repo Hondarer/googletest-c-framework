@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_stdio.h>
 
 using namespace testing;
@@ -35,9 +36,9 @@ FILE *mock__wfsopen(const char *file, const int line, const char *func, const wc
 {
     FILE *mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->_wfsopen(file, line, func, filename, modes, shflag);
+        mock_ret = mock_call->_wfsopen(file, line, func, filename, modes, shflag);
     }
     else
     {

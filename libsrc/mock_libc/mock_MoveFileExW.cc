@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -21,9 +22,9 @@ BOOL mock_MoveFileExW(const char *file, const int line, const char *func, LPCWST
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->MoveFileExW(file, line, func, existing_file_name, new_file_name, flags);
+        mock_ret = mock_call->MoveFileExW(file, line, func, existing_file_name, new_file_name, flags);
     }
     else
     {

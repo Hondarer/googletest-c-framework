@@ -1,4 +1,5 @@
 #include <mock_systemd.h>
+#include <mock_instance.h>
 
 #ifndef _WIN32
 
@@ -18,9 +19,9 @@ int mock_sd_bus_message_new_method_call(const char *file, const int line, const 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_new_method_call(file, line, func, bus, m, destination, path, interface,
+        mock_ret = mock_call->sd_bus_message_new_method_call(file, line, func, bus, m, destination, path, interface,
                                                                  member);
     }
     else
@@ -46,9 +47,9 @@ int mock_sd_bus_message_append_basic(const char *file, const int line, const cha
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_append_basic(file, line, func, m, type, p);
+        mock_ret = mock_call->sd_bus_message_append_basic(file, line, func, m, type, p);
     }
     else
     {
@@ -72,9 +73,9 @@ int mock_sd_bus_message_read_basic(const char *file, const int line, const char 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_read_basic(file, line, func, m, type, p);
+        mock_ret = mock_call->sd_bus_message_read_basic(file, line, func, m, type, p);
     }
     else
     {
@@ -97,9 +98,9 @@ sd_bus_message *mock_sd_bus_message_unref(const char *file, const int line, cons
 {
     sd_bus_message *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_unref(file, line, func, m);
+        mock_ret = mock_call->sd_bus_message_unref(file, line, func, m);
     }
     else
     {
@@ -123,9 +124,9 @@ int mock_sd_bus_call(const char *file, const int line, const char *func, sd_bus 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_call(file, line, func, bus, m, usec, ret_error, reply);
+        mock_ret = mock_call->sd_bus_call(file, line, func, bus, m, usec, ret_error, reply);
     }
     else
     {
@@ -149,9 +150,9 @@ int mock_sd_bus_call_async(const char *file, const int line, const char *func, s
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_call_async(file, line, func, bus, slot, m, callback, userdata, usec);
+        mock_ret = mock_call->sd_bus_call_async(file, line, func, bus, slot, m, callback, userdata, usec);
     }
     else
     {
@@ -173,9 +174,9 @@ sd_bus_slot *mock_sd_bus_slot_unref(const char *file, const int line, const char
 {
     sd_bus_slot *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_slot_unref(file, line, func, slot);
+        mock_ret = mock_call->sd_bus_slot_unref(file, line, func, slot);
     }
     else
     {
@@ -195,9 +196,9 @@ void delegate_real_sd_bus_error_free(const char *file, const int line, const cha
 
 void mock_sd_bus_error_free(const char *file, const int line, const char *func, sd_bus_error *e)
 {
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        _mock_systemd->sd_bus_error_free(file, line, func, e);
+        mock_call->sd_bus_error_free(file, line, func, e);
     }
     else
     {
@@ -219,9 +220,9 @@ int mock_sd_bus_message_is_method_error(const char *file, const int line, const 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_is_method_error(file, line, func, m, name);
+        mock_ret = mock_call->sd_bus_message_is_method_error(file, line, func, m, name);
     }
     else
     {
@@ -244,9 +245,9 @@ const sd_bus_error *mock_sd_bus_message_get_error(const char *file, const int li
 {
     const sd_bus_error *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_get_error(file, line, func, m);
+        mock_ret = mock_call->sd_bus_message_get_error(file, line, func, m);
     }
     else
     {
@@ -268,9 +269,9 @@ int mock_sd_bus_open_system(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_open_system(file, line, func, ret);
+        mock_ret = mock_call->sd_bus_open_system(file, line, func, ret);
     }
     else
     {
@@ -296,9 +297,9 @@ int mock_sd_bus_match_signal(const char *file, const int line, const char *func,
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_match_signal(file, line, func, bus, ret, sender, path, interface, member,
+        mock_ret = mock_call->sd_bus_match_signal(file, line, func, bus, ret, sender, path, interface, member,
                                                       callback, userdata);
     }
     else
@@ -323,9 +324,9 @@ int mock_sd_bus_attach_event(const char *file, const int line, const char *func,
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_attach_event(file, line, func, bus, e, priority);
+        mock_ret = mock_call->sd_bus_attach_event(file, line, func, bus, e, priority);
     }
     else
     {
@@ -347,9 +348,9 @@ sd_bus *mock_sd_bus_flush_close_unref(const char *file, const int line, const ch
 {
     sd_bus *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_flush_close_unref(file, line, func, bus);
+        mock_ret = mock_call->sd_bus_flush_close_unref(file, line, func, bus);
     }
     else
     {
@@ -371,9 +372,9 @@ const char *mock_sd_bus_message_get_path(const char *file, const int line, const
 {
     const char *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_get_path(file, line, func, m);
+        mock_ret = mock_call->sd_bus_message_get_path(file, line, func, m);
     }
     else
     {
@@ -397,9 +398,9 @@ int mock_sd_bus_path_decode(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_path_decode(file, line, func, path, prefix, ret_external_id);
+        mock_ret = mock_call->sd_bus_path_decode(file, line, func, path, prefix, ret_external_id);
     }
     else
     {
@@ -423,9 +424,9 @@ int mock_sd_bus_message_enter_container(const char *file, const int line, const 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_enter_container(file, line, func, m, type, contents);
+        mock_ret = mock_call->sd_bus_message_enter_container(file, line, func, m, type, contents);
     }
     else
     {
@@ -447,9 +448,9 @@ int mock_sd_bus_message_exit_container(const char *file, const int line, const c
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_exit_container(file, line, func, m);
+        mock_ret = mock_call->sd_bus_message_exit_container(file, line, func, m);
     }
     else
     {
@@ -472,9 +473,9 @@ int mock_sd_bus_message_skip(const char *file, const int line, const char *func,
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_bus_message_skip(file, line, func, m, types);
+        mock_ret = mock_call->sd_bus_message_skip(file, line, func, m, types);
     }
     else
     {

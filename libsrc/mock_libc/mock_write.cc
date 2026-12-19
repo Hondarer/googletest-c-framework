@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ ssize_t mock_write(const char *file, const int line, const char *func, int fd, c
 {
     ssize_t mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->write(file, line, func, fd, buf, count);
+        mock_ret = mock_call->write(file, line, func, fd, buf, count);
     }
     else
     {
@@ -61,9 +62,9 @@ int mock__write(const char *file, const int line, const char *func, int fd, cons
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->_write(file, line, func, fd, buf, count);
+        mock_ret = mock_call->_write(file, line, func, fd, buf, count);
     }
     else
     {

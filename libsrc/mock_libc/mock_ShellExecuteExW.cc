@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_shellapi.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Shell32.lib")
@@ -21,9 +22,9 @@ BOOL mock_ShellExecuteExW(const char *file, const int line, const char *func, SH
 {
     BOOL mock_ret;
 
-    if (_mock_shellapi != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_shellapi); mock_call)
     {
-        mock_ret = _mock_shellapi->ShellExecuteExW(file, line, func, exec_info);
+        mock_ret = mock_call->ShellExecuteExW(file, line, func, exec_info);
     }
     else
     {

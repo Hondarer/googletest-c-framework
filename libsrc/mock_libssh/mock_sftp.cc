@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_libssh.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,9 +37,9 @@ sftp_session mock_sftp_new(const char *file, const int line, const char *func, s
 {
     sftp_session mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_new(file, line, func, session);
+        mock_ret = mock_call->sftp_new(file, line, func, session);
     }
     else
     {
@@ -92,9 +93,9 @@ void delegate_real_sftp_free(const char *file, const int line, const char *func,
 
 void mock_sftp_free(const char *file, const int line, const char *func, sftp_session sftp)
 {
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        _mock_libssh->sftp_free(file, line, func, sftp);
+        mock_call->sftp_free(file, line, func, sftp);
     }
     else
     {
@@ -146,9 +147,9 @@ int mock_sftp_init(const char *file, const int line, const char *func, sftp_sess
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_init(file, line, func, sftp);
+        mock_ret = mock_call->sftp_init(file, line, func, sftp);
     }
     else
     {
@@ -202,9 +203,9 @@ int mock_sftp_get_error(const char *file, const int line, const char *func, sftp
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_get_error(file, line, func, sftp);
+        mock_ret = mock_call->sftp_get_error(file, line, func, sftp);
     }
     else
     {
@@ -264,9 +265,9 @@ sftp_file mock_sftp_open(const char *file, const int line, const char *func, sft
 {
     sftp_file mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_open(file, line, func, sftp, filename, accesstype, mode);
+        mock_ret = mock_call->sftp_open(file, line, func, sftp, filename, accesstype, mode);
     }
     else
     {
@@ -324,9 +325,9 @@ int mock_sftp_close(const char *file, const int line, const char *func, sftp_fil
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_close(file, line, func, sftpfile);
+        mock_ret = mock_call->sftp_close(file, line, func, sftpfile);
     }
     else
     {
@@ -384,9 +385,9 @@ ssize_t mock_sftp_read(const char *file, const int line, const char *func, sftp_
 {
     ssize_t mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_read(file, line, func, sftpfile, buf, count);
+        mock_ret = mock_call->sftp_read(file, line, func, sftpfile, buf, count);
     }
     else
     {
@@ -444,9 +445,9 @@ ssize_t mock_sftp_write(const char *file, const int line, const char *func, sftp
 {
     ssize_t mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_write(file, line, func, sftpfile, buf, count);
+        mock_ret = mock_call->sftp_write(file, line, func, sftpfile, buf, count);
     }
     else
     {
@@ -501,9 +502,9 @@ int mock_sftp_seek(const char *file, const int line, const char *func, sftp_file
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_seek(file, line, func, sftpfile, new_offset);
+        mock_ret = mock_call->sftp_seek(file, line, func, sftpfile, new_offset);
     }
     else
     {
@@ -560,9 +561,9 @@ int mock_sftp_seek64(const char *file, const int line, const char *func, sftp_fi
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_seek64(file, line, func, sftpfile, new_offset);
+        mock_ret = mock_call->sftp_seek64(file, line, func, sftpfile, new_offset);
     }
     else
     {
@@ -616,9 +617,9 @@ unsigned long mock_sftp_tell(const char *file, const int line, const char *func,
 {
     unsigned long mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_tell(file, line, func, sftpfile);
+        mock_ret = mock_call->sftp_tell(file, line, func, sftpfile);
     }
     else
     {
@@ -672,9 +673,9 @@ uint64_t mock_sftp_tell64(const char *file, const int line, const char *func, sf
 {
     uint64_t mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_tell64(file, line, func, sftpfile);
+        mock_ret = mock_call->sftp_tell64(file, line, func, sftpfile);
     }
     else
     {
@@ -724,9 +725,9 @@ void delegate_real_sftp_rewind(const char *file, const int line, const char *fun
 
 void mock_sftp_rewind(const char *file, const int line, const char *func, sftp_file sftpfile)
 {
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        _mock_libssh->sftp_rewind(file, line, func, sftpfile);
+        mock_call->sftp_rewind(file, line, func, sftpfile);
     }
     else
     {
@@ -779,9 +780,9 @@ sftp_attributes mock_sftp_fstat(const char *file, const int line, const char *fu
 {
     sftp_attributes mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_fstat(file, line, func, sftpfile);
+        mock_ret = mock_call->sftp_fstat(file, line, func, sftpfile);
     }
     else
     {
@@ -838,9 +839,9 @@ sftp_dir mock_sftp_opendir(const char *file, const int line, const char *func, s
 {
     sftp_dir mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_opendir(file, line, func, sftp, path);
+        mock_ret = mock_call->sftp_opendir(file, line, func, sftp, path);
     }
     else
     {
@@ -897,9 +898,9 @@ sftp_attributes mock_sftp_readdir(const char *file, const int line, const char *
 {
     sftp_attributes mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_readdir(file, line, func, sftp, dir);
+        mock_ret = mock_call->sftp_readdir(file, line, func, sftp, dir);
     }
     else
     {
@@ -957,9 +958,9 @@ int mock_sftp_closedir(const char *file, const int line, const char *func, sftp_
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_closedir(file, line, func, dir);
+        mock_ret = mock_call->sftp_closedir(file, line, func, dir);
     }
     else
     {
@@ -1018,9 +1019,9 @@ int mock_sftp_mkdir(const char *file, const int line, const char *func, sftp_ses
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_mkdir(file, line, func, sftp, directory, mode);
+        mock_ret = mock_call->sftp_mkdir(file, line, func, sftp, directory, mode);
     }
     else
     {
@@ -1077,9 +1078,9 @@ int mock_sftp_rmdir(const char *file, const int line, const char *func, sftp_ses
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_rmdir(file, line, func, sftp, directory);
+        mock_ret = mock_call->sftp_rmdir(file, line, func, sftp, directory);
     }
     else
     {
@@ -1136,9 +1137,9 @@ int mock_sftp_unlink(const char *file, const int line, const char *func, sftp_se
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_unlink(file, line, func, sftp, filename);
+        mock_ret = mock_call->sftp_unlink(file, line, func, sftp, filename);
     }
     else
     {
@@ -1197,9 +1198,9 @@ int mock_sftp_rename(const char *file, const int line, const char *func, sftp_se
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_rename(file, line, func, sftp, original, newname);
+        mock_ret = mock_call->sftp_rename(file, line, func, sftp, original, newname);
     }
     else
     {
@@ -1257,9 +1258,9 @@ sftp_attributes mock_sftp_stat(const char *file, const int line, const char *fun
 {
     sftp_attributes mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_stat(file, line, func, sftp, path);
+        mock_ret = mock_call->sftp_stat(file, line, func, sftp, path);
     }
     else
     {
@@ -1317,9 +1318,9 @@ sftp_attributes mock_sftp_lstat(const char *file, const int line, const char *fu
 {
     sftp_attributes mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->sftp_lstat(file, line, func, sftp, path);
+        mock_ret = mock_call->sftp_lstat(file, line, func, sftp, path);
     }
     else
     {
@@ -1401,9 +1402,9 @@ void delegate_real_sftp_attributes_free(const char *file, const int line, const 
 
 void mock_sftp_attributes_free(const char *file, const int line, const char *func, sftp_attributes attr)
 {
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        _mock_libssh->sftp_attributes_free(file, line, func, attr);
+        mock_call->sftp_attributes_free(file, line, func, attr);
     }
     else
     {

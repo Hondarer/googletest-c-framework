@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_unistd.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ int mock__open_osfhandle(const char *file, const int line, const char *func, int
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->_open_osfhandle(file, line, func, os_handle, flags);
+        mock_ret = mock_call->_open_osfhandle(file, line, func, os_handle, flags);
     }
     else
     {

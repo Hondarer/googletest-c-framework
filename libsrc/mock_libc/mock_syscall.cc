@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 #ifndef _WIN32
@@ -24,9 +25,9 @@ long mock_syscall(const char *file, const int line, const char *func, long numbe
 {
     long mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->syscall(file, line, func, number, arg1, arg2, arg3, arg4, arg5);
+        mock_ret = mock_call->syscall(file, line, func, number, arg1, arg2, arg3, arg4, arg5);
     }
     else
     {

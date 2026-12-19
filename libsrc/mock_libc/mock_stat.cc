@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <sys/mock_stat.h>
 
 using namespace testing;
@@ -17,9 +18,9 @@ int mock_stat(const char *file, const int line, const char *func, const char *pa
 {
     int mock_ret;
 
-    if (_mock_sys_stat != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_stat); mock_call)
     {
-        mock_ret = _mock_sys_stat->stat(file, line, func, path, buf);
+        mock_ret = mock_call->stat(file, line, func, path, buf);
     }
     else
     {
@@ -57,9 +58,9 @@ int mock_stat64(const char *file, const int line, const char *func, const char *
 {
     int mock_ret;
 
-    if (_mock_sys_stat != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_stat); mock_call)
     {
-        mock_ret = _mock_sys_stat->stat64(file, line, func, path, buf);
+        mock_ret = mock_call->stat64(file, line, func, path, buf);
     }
     else
     {

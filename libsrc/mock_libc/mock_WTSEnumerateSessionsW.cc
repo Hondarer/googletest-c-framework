@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_wtsapi32.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Wtsapi32.lib")
@@ -23,10 +24,10 @@ BOOL mock_WTSEnumerateSessionsW(const char *file, const int line, const char *fu
 {
     BOOL mock_ret;
 
-    if (_mock_wtsapi32 != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_wtsapi32); mock_call)
     {
         mock_ret =
-            _mock_wtsapi32->WTSEnumerateSessionsW(file, line, func, server, reserved, version, session_info, count);
+            mock_call->WTSEnumerateSessionsW(file, line, func, server, reserved, version, session_info, count);
     }
     else
     {

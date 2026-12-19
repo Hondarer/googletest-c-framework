@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_string.h>
 
 using namespace testing;
@@ -17,9 +18,9 @@ void *mock_memset(const char *file, const int line, const char *func, void *s, i
 {
     void *mock_ret = nullptr;
 
-    if (_mock_string != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_string); mock_call)
     {
-        mock_ret = _mock_string->memset(file, line, func, s, c, n);
+        mock_ret = mock_call->memset(file, line, func, s, c, n);
     }
     else
     {

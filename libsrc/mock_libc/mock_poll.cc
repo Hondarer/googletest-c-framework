@@ -34,9 +34,9 @@ int mock_poll(const char *file, const int line, const char *func, struct pollfd 
 {
     int mock_ret;
 
-    if (_mock_poll != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_poll); mock_call)
     {
-        mock_ret = _mock_poll->poll(file, line, func, fds, nfds, timeout);
+        mock_ret = mock_call->poll(file, line, func, fds, nfds, timeout);
     }
     else
     {

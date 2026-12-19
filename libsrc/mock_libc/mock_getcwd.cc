@@ -1,6 +1,7 @@
 #ifndef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_unistd.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ char *mock_getcwd(const char *file, const int line, const char *func, char *buf,
 {
     char *mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->getcwd(file, line, func, buf, size);
+        mock_ret = mock_call->getcwd(file, line, func, buf, size);
     }
     else
     {

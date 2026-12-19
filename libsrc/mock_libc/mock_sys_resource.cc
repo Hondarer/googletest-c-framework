@@ -37,9 +37,9 @@ int mock_setpriority(const char *file, const int line, const char *func, int whi
 {
     int mock_ret;
 
-    if (_mock_sys_resource != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_resource); mock_call)
     {
-        mock_ret = _mock_sys_resource->setpriority(file, line, func, which, who, prio);
+        mock_ret = mock_call->setpriority(file, line, func, which, who, prio);
     }
     else
     {
@@ -76,9 +76,9 @@ int mock_getpriority(const char *file, const int line, const char *func, int whi
 {
     int mock_ret;
 
-    if (_mock_sys_resource != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_resource); mock_call)
     {
-        mock_ret = _mock_sys_resource->getpriority(file, line, func, which, who);
+        mock_ret = mock_call->getpriority(file, line, func, which, who);
     }
     else
     {
@@ -115,9 +115,9 @@ int mock_setrlimit(const char *file, const int line, const char *func, int resou
 {
     int mock_ret;
 
-    if (_mock_sys_resource != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_resource); mock_call)
     {
-        mock_ret = _mock_sys_resource->setrlimit(file, line, func, resource, rlim);
+        mock_ret = mock_call->setrlimit(file, line, func, resource, rlim);
     }
     else
     {
@@ -154,9 +154,9 @@ int mock_getrlimit(const char *file, const int line, const char *func, int resou
 {
     int mock_ret;
 
-    if (_mock_sys_resource != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_resource); mock_call)
     {
-        mock_ret = _mock_sys_resource->getrlimit(file, line, func, resource, rlim);
+        mock_ret = mock_call->getrlimit(file, line, func, resource, rlim);
     }
     else
     {

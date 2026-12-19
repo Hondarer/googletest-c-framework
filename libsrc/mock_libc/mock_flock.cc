@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <sys/mock_file.h>
 
 #ifndef _WIN32
@@ -19,9 +20,9 @@ int mock_flock(const char *file, const int line, const char *func, int fd, int o
 {
     int mock_ret;
 
-    if (_mock_sys_file != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_file); mock_call)
     {
-        mock_ret = _mock_sys_file->flock(file, line, func, fd, operation);
+        mock_ret = mock_call->flock(file, line, func, fd, operation);
     }
     else
     {

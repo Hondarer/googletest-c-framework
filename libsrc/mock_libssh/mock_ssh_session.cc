@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_libssh.h>
 
 #include <stdlib.h>
@@ -38,9 +39,9 @@ ssh_session mock_ssh_new(const char *file, const int line, const char *func)
 {
     ssh_session session;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        session = _mock_libssh->ssh_new(file, line, func);
+        session = mock_call->ssh_new(file, line, func);
     }
     else
     {
@@ -101,9 +102,9 @@ void delegate_real_ssh_free(const char *file, const int line, const char *func, 
 
 void mock_ssh_free(const char *file, const int line, const char *func, ssh_session session)
 {
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        _mock_libssh->ssh_free(file, line, func, session);
+        mock_call->ssh_free(file, line, func, session);
     }
     else
     {
@@ -156,9 +157,9 @@ int mock_ssh_connect(const char *file, const int line, const char *func, ssh_ses
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_connect(file, line, func, session);
+        mock_ret = mock_call->ssh_connect(file, line, func, session);
     }
     else
     {
@@ -210,9 +211,9 @@ void delegate_real_ssh_disconnect(const char *file, const int line, const char *
 
 void mock_ssh_disconnect(const char *file, const int line, const char *func, ssh_session session)
 {
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        _mock_libssh->ssh_disconnect(file, line, func, session);
+        mock_call->ssh_disconnect(file, line, func, session);
     }
     else
     {
@@ -270,9 +271,9 @@ int mock_ssh_options_set(const char *file, const int line, const char *func, ssh
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_options_set(file, line, func, session, type, value);
+        mock_ret = mock_call->ssh_options_set(file, line, func, session, type, value);
     }
     else
     {

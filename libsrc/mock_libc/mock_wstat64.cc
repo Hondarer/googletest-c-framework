@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <sys/mock_stat.h>
+    #include <mock_instance.h>
     #include <test_com.h>
     #include <../ucrt/sys/stat.h>
 
@@ -20,9 +21,9 @@ int mock_wstat64(const char *file, const int line, const char *func, const wchar
 {
     int mock_ret;
 
-    if (_mock_sys_stat != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_stat); mock_call)
     {
-        mock_ret = _mock_sys_stat->wstat64(file, line, func, path, buf);
+        mock_ret = mock_call->wstat64(file, line, func, path, buf);
     }
     else
     {

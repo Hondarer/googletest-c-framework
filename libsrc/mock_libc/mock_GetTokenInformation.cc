@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Advapi32.lib")
@@ -26,9 +27,9 @@ BOOL mock_GetTokenInformation(const char *file, const int line, const char *func
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->GetTokenInformation(file, line, func, token_handle, token_information_class,
+        mock_ret = mock_call->GetTokenInformation(file, line, func, token_handle, token_information_class,
                                                       token_information, token_information_length, return_length);
     }
     else

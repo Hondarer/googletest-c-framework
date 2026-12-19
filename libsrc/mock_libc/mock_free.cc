@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdlib.h>
 
 using namespace testing;
@@ -15,9 +16,9 @@ void delegate_real_free(const char *file, const int line, const char *func, void
 
 void mock_free(const char *file, const int line, const char *func, void *__ptr)
 {
-    if (_mock_stdlib != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdlib); mock_call)
     {
-        _mock_stdlib->free(file, line, func, __ptr);
+        mock_call->free(file, line, func, __ptr);
     }
     else
     {

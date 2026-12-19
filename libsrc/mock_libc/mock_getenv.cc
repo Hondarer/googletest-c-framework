@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdlib.h>
 
 #include <string>
@@ -34,9 +35,9 @@ char *mock_getenv(const char *file, const int line, const char *func, const char
 {
     char *mock_ret;
 
-    if (_mock_stdlib != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdlib); mock_call)
     {
-        mock_ret = _mock_stdlib->getenv(file, line, func, name);
+        mock_ret = mock_call->getenv(file, line, func, name);
     }
     else
     {

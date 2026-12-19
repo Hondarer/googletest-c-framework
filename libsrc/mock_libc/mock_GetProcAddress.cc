@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ FARPROC mock_GetProcAddress(const char *file, const int line, const char *func, 
 {
     FARPROC mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->GetProcAddress(file, line, func, module, proc_name);
+        mock_ret = mock_call->GetProcAddress(file, line, func, module, proc_name);
     }
     else
     {

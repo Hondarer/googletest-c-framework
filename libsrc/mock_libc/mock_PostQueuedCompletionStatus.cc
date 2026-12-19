@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -22,9 +23,9 @@ BOOL mock_PostQueuedCompletionStatus(const char *file, const int line, const cha
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->PostQueuedCompletionStatus(file, line, func, completion_port, bytes_transferred,
+        mock_ret = mock_call->PostQueuedCompletionStatus(file, line, func, completion_port, bytes_transferred,
                                                              completion_key, overlapped);
     }
     else

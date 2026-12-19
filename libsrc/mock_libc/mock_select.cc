@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <sys/mock_select.h>
 
 #ifndef _WIN32
@@ -21,9 +22,9 @@ int mock_select(const char *file, const int line, const char *func, int nfds, fd
 {
     int mock_ret;
 
-    if (_mock_sys_select != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_select); mock_call)
     {
-        mock_ret = _mock_sys_select->select(file, line, func, nfds, readfds, writefds, exceptfds, timeout);
+        mock_ret = mock_call->select(file, line, func, nfds, readfds, writefds, exceptfds, timeout);
     }
     else
     {

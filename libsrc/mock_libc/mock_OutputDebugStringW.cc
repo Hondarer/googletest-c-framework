@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -17,9 +18,9 @@ void delegate_real_OutputDebugStringW(const char *file, const int line, const ch
 
 void mock_OutputDebugStringW(const char *file, const int line, const char *func, LPCWSTR output_string)
 {
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        _mock_windows->OutputDebugStringW(file, line, func, output_string);
+        mock_call->OutputDebugStringW(file, line, func, output_string);
     }
     else
     {

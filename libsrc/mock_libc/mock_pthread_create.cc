@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_pthread.h>
 
 #ifndef _WIN32
@@ -21,9 +22,9 @@ int mock_pthread_create(const char *file, const int line, const char *func, pthr
 {
     int mock_ret;
 
-    if (_mock_pthread != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_pthread); mock_call)
     {
-        mock_ret = _mock_pthread->pthread_create(file, line, func, thread, attr, start_routine, arg);
+        mock_ret = mock_call->pthread_create(file, line, func, thread, attr, start_routine, arg);
     }
     else
     {

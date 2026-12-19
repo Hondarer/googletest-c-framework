@@ -1,6 +1,7 @@
 #ifndef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_unistd.h>
 
 using namespace testing;
@@ -18,9 +19,9 @@ int mock_unlink(const char *file, const int line, const char *func, const char *
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->unlink(file, line, func, path);
+        mock_ret = mock_call->unlink(file, line, func, path);
     }
     else
     {

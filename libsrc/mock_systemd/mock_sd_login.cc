@@ -1,4 +1,5 @@
 #include <mock_systemd.h>
+#include <mock_instance.h>
 
 #ifndef _WIN32
 
@@ -14,9 +15,9 @@ int mock_sd_get_sessions(const char *file, const int line, const char *func, cha
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_get_sessions(file, line, func, sessions);
+        mock_ret = mock_call->sd_get_sessions(file, line, func, sessions);
     }
     else
     {
@@ -39,9 +40,9 @@ int mock_sd_session_get_uid(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_session_get_uid(file, line, func, session, uid);
+        mock_ret = mock_call->sd_session_get_uid(file, line, func, session, uid);
     }
     else
     {
@@ -64,9 +65,9 @@ int mock_sd_session_get_state(const char *file, const int line, const char *func
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_session_get_state(file, line, func, session, state);
+        mock_ret = mock_call->sd_session_get_state(file, line, func, session, state);
     }
     else
     {
@@ -89,9 +90,9 @@ int mock_sd_session_get_class(const char *file, const int line, const char *func
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_session_get_class(file, line, func, session, clazz);
+        mock_ret = mock_call->sd_session_get_class(file, line, func, session, clazz);
     }
     else
     {
@@ -113,9 +114,9 @@ int mock_sd_session_is_remote(const char *file, const int line, const char *func
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_session_is_remote(file, line, func, session);
+        mock_ret = mock_call->sd_session_is_remote(file, line, func, session);
     }
     else
     {
@@ -138,9 +139,9 @@ int mock_sd_session_get_display(const char *file, const int line, const char *fu
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_session_get_display(file, line, func, session, display);
+        mock_ret = mock_call->sd_session_get_display(file, line, func, session, display);
     }
     else
     {
@@ -164,9 +165,9 @@ int mock_sd_seat_get_active(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_seat_get_active(file, line, func, seat, session, uid);
+        mock_ret = mock_call->sd_seat_get_active(file, line, func, seat, session, uid);
     }
     else
     {

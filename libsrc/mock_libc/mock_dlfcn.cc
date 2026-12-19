@@ -37,9 +37,9 @@ void *mock_dlopen(const char *file, const int line, const char *func, const char
 {
     void *mock_ret;
 
-    if (_mock_dlfcn != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_dlfcn); mock_call)
     {
-        mock_ret = _mock_dlfcn->dlopen(file, line, func, filename, flags);
+        mock_ret = mock_call->dlopen(file, line, func, filename, flags);
     }
     else
     {
@@ -75,9 +75,9 @@ void *mock_dlsym(const char *file, const int line, const char *func, void *handl
 {
     void *mock_ret;
 
-    if (_mock_dlfcn != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_dlfcn); mock_call)
     {
-        mock_ret = _mock_dlfcn->dlsym(file, line, func, handle, symbol);
+        mock_ret = mock_call->dlsym(file, line, func, handle, symbol);
     }
     else
     {
@@ -113,9 +113,9 @@ int mock_dlclose(const char *file, const int line, const char *func, void *handl
 {
     int mock_ret;
 
-    if (_mock_dlfcn != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_dlfcn); mock_call)
     {
-        mock_ret = _mock_dlfcn->dlclose(file, line, func, handle);
+        mock_ret = mock_call->dlclose(file, line, func, handle);
     }
     else
     {
@@ -151,9 +151,9 @@ int mock_dladdr(const char *file, const int line, const char *func, const void *
 {
     int mock_ret;
 
-    if (_mock_dlfcn != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_dlfcn); mock_call)
     {
-        mock_ret = _mock_dlfcn->dladdr(file, line, func, address, info);
+        mock_ret = mock_call->dladdr(file, line, func, address, info);
     }
     else
     {

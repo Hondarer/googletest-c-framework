@@ -1,4 +1,5 @@
 #include <mock_systemd.h>
+#include <mock_instance.h>
 
 #ifndef _WIN32
 
@@ -14,9 +15,9 @@ int mock_sd_event_new(const char *file, const int line, const char *func, sd_eve
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_new(file, line, func, e);
+        mock_ret = mock_call->sd_event_new(file, line, func, e);
     }
     else
     {
@@ -38,9 +39,9 @@ sd_event *mock_sd_event_unref(const char *file, const int line, const char *func
 {
     sd_event *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_unref(file, line, func, e);
+        mock_ret = mock_call->sd_event_unref(file, line, func, e);
     }
     else
     {
@@ -64,9 +65,9 @@ int mock_sd_event_add_io(const char *file, const int line, const char *func, sd_
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_add_io(file, line, func, e, s, fd, events, callback, userdata);
+        mock_ret = mock_call->sd_event_add_io(file, line, func, e, s, fd, events, callback, userdata);
     }
     else
     {
@@ -92,9 +93,9 @@ int mock_sd_event_add_time(const char *file, const int line, const char *func, s
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_add_time(file, line, func, e, s, clock, usec, accuracy, callback, userdata);
+        mock_ret = mock_call->sd_event_add_time(file, line, func, e, s, clock, usec, accuracy, callback, userdata);
     }
     else
     {
@@ -117,9 +118,9 @@ int mock_sd_event_now(const char *file, const int line, const char *func, sd_eve
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_now(file, line, func, e, clock, usec);
+        mock_ret = mock_call->sd_event_now(file, line, func, e, clock, usec);
     }
     else
     {
@@ -141,9 +142,9 @@ int mock_sd_event_loop(const char *file, const int line, const char *func, sd_ev
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_loop(file, line, func, e);
+        mock_ret = mock_call->sd_event_loop(file, line, func, e);
     }
     else
     {
@@ -165,9 +166,9 @@ int mock_sd_event_exit(const char *file, const int line, const char *func, sd_ev
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_exit(file, line, func, e, code);
+        mock_ret = mock_call->sd_event_exit(file, line, func, e, code);
     }
     else
     {
@@ -190,9 +191,9 @@ sd_event *mock_sd_event_source_get_event(const char *file, const int line, const
 {
     sd_event *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_source_get_event(file, line, func, s);
+        mock_ret = mock_call->sd_event_source_get_event(file, line, func, s);
     }
     else
     {
@@ -215,9 +216,9 @@ int mock_sd_event_source_set_time(const char *file, const int line, const char *
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_source_set_time(file, line, func, s, usec);
+        mock_ret = mock_call->sd_event_source_set_time(file, line, func, s, usec);
     }
     else
     {
@@ -241,9 +242,9 @@ int mock_sd_event_source_set_enabled(const char *file, const int line, const cha
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_source_set_enabled(file, line, func, s, enabled);
+        mock_ret = mock_call->sd_event_source_set_enabled(file, line, func, s, enabled);
     }
     else
     {
@@ -267,9 +268,9 @@ int mock_sd_event_source_set_priority(const char *file, const int line, const ch
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_source_set_priority(file, line, func, s, priority);
+        mock_ret = mock_call->sd_event_source_set_priority(file, line, func, s, priority);
     }
     else
     {
@@ -292,9 +293,9 @@ sd_event_source *mock_sd_event_source_unref(const char *file, const int line, co
 {
     sd_event_source *mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_source_unref(file, line, func, s);
+        mock_ret = mock_call->sd_event_source_unref(file, line, func, s);
     }
     else
     {
@@ -318,9 +319,9 @@ int mock_sd_event_add_signal(const char *file, const int line, const char *func,
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_event_add_signal(file, line, func, e, s, sig, callback, userdata);
+        mock_ret = mock_call->sd_event_add_signal(file, line, func, e, s, sig, callback, userdata);
     }
     else
     {

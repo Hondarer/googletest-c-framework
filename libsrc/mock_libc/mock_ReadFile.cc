@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -21,10 +22,10 @@ BOOL mock_ReadFile(const char *file, const int line, const char *func, HANDLE fi
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret =
-            _mock_windows->ReadFile(file, line, func, file_handle, buffer, bytes_to_read, bytes_read, overlapped);
+            mock_call->ReadFile(file, line, func, file_handle, buffer, bytes_to_read, bytes_read, overlapped);
     }
     else
     {

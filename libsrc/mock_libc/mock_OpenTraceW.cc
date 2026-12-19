@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Advapi32.lib")
@@ -22,9 +23,9 @@ PROCESSTRACE_HANDLE mock_OpenTraceW(const char *file, const int line, const char
 {
     PROCESSTRACE_HANDLE mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->OpenTraceW(file, line, func, logfile);
+        mock_ret = mock_call->OpenTraceW(file, line, func, logfile);
     }
     else
     {

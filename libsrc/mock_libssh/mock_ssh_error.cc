@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_libssh.h>
 
 using namespace testing;
@@ -37,9 +38,9 @@ const char *mock_ssh_get_error(const char *file, const int line, const char *fun
 {
     const char *mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_get_error(file, line, func, error);
+        mock_ret = mock_call->ssh_get_error(file, line, func, error);
     }
     else
     {
@@ -93,9 +94,9 @@ int mock_ssh_get_error_code(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_get_error_code(file, line, func, error);
+        mock_ret = mock_call->ssh_get_error_code(file, line, func, error);
     }
     else
     {

@@ -1,4 +1,5 @@
 #include <mock_systemd.h>
+#include <mock_instance.h>
 
 #ifndef _WIN32
 
@@ -15,9 +16,9 @@ int mock_sd_notify(const char *file, const int line, const char *func, int unset
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_notify(file, line, func, unset_environment, state);
+        mock_ret = mock_call->sd_notify(file, line, func, unset_environment, state);
     }
     else
     {
@@ -40,9 +41,9 @@ int mock_sd_watchdog_enabled(const char *file, const int line, const char *func,
 {
     int mock_ret;
 
-    if (_mock_systemd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = _mock_systemd->sd_watchdog_enabled(file, line, func, unset_environment, usec);
+        mock_ret = mock_call->sd_watchdog_enabled(file, line, func, unset_environment, usec);
     }
     else
     {

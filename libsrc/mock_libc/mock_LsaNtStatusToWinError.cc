@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_ntsecapi.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Advapi32.lib")
@@ -21,9 +22,9 @@ ULONG mock_LsaNtStatusToWinError(const char *file, const int line, const char *f
 {
     ULONG mock_ret;
 
-    if (_mock_ntsecapi != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
-        mock_ret = _mock_ntsecapi->LsaNtStatusToWinError(file, line, func, status);
+        mock_ret = mock_call->LsaNtStatusToWinError(file, line, func, status);
     }
     else
     {

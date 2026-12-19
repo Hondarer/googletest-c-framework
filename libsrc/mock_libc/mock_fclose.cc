@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 using namespace testing;
@@ -30,9 +31,9 @@ int mock_fclose(const char *file, const int line, const char *func, FILE *fp)
     int mock_ret;
     void *_fp = fp; // fclose 内にて初期化されるため、退避
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->fclose(file, line, func, fp);
+        mock_ret = mock_call->fclose(file, line, func, fp);
     }
     else
     {

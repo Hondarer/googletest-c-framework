@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 #ifndef _WIN32
@@ -13,8 +14,8 @@ int delegate_real_usleep(const char *file, const int line, const char *func, use
 
 int mock_usleep(const char *file, const int line, const char *func, useconds_t usec)
 {
-    return (_mock_unistd != nullptr) ? _mock_unistd->usleep(file, line, func, usec)
-                                     : delegate_real_usleep(file, line, func, usec);
+    return TESTFW_MOCK_DISPATCH(_mock_unistd, usleep(file, line, func, usec),
+                                delegate_real_usleep(file, line, func, usec));
 }
 
 #endif // _WIN32

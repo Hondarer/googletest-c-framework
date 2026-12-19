@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_string.h>
 
 #ifndef _WIN32
@@ -60,9 +61,9 @@ int mock_strerror_r(const char *file, const int line, const char *func, int errn
 {
     int mock_ret;
 
-    if (_mock_string != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_string); mock_call)
     {
-        mock_ret = _mock_string->strerror_r(file, line, func, errnum, buf, buflen);
+        mock_ret = mock_call->strerror_r(file, line, func, errnum, buf, buflen);
     }
     else
     {

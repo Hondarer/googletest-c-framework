@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -23,9 +24,9 @@ BOOL mock_DuplicateHandle(const char *file, const int line, const char *func, HA
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->DuplicateHandle(file, line, func, source_process, source_handle, target_process,
+        mock_ret = mock_call->DuplicateHandle(file, line, func, source_process, source_handle, target_process,
                                                   target_handle, desired_access, inherit_handle, options);
     }
     else

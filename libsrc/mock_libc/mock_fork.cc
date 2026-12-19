@@ -1,6 +1,7 @@
 #ifndef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_unistd.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ pid_t mock_fork(const char *file, const int line, const char *func)
 {
     pid_t mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->fork(file, line, func);
+        mock_ret = mock_call->fork(file, line, func);
     }
     else
     {

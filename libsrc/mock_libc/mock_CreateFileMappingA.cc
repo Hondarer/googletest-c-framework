@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -22,9 +23,9 @@ HANDLE mock_CreateFileMappingA(const char *file, const int line, const char *fun
 {
     HANDLE mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->CreateFileMappingA(file, line, func, mapping_file, attributes, protect, size_high,
+        mock_ret = mock_call->CreateFileMappingA(file, line, func, mapping_file, attributes, protect, size_high,
                                                      size_low, name);
     }
     else

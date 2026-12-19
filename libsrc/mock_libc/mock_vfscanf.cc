@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 #include <stdarg.h>
@@ -20,9 +21,9 @@ int mock_vfscanf(const char *file, const int line, const char *func, FILE *strea
 {
     int mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->vfscanf(file, line, func, stream, format, arg_ptr);
+        mock_ret = mock_call->vfscanf(file, line, func, stream, format, arg_ptr);
     }
     else
     {

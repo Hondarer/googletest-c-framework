@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 using namespace testing;
@@ -34,9 +35,9 @@ size_t mock_fwrite(const char *file, const int line, const char *func, const voi
 {
     size_t mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->fwrite(file, line, func, ptr, size, count, stream);
+        mock_ret = mock_call->fwrite(file, line, func, ptr, size, count, stream);
     }
     else
     {

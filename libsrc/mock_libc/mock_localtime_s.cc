@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_time.h>
 
     #include <string.h>
@@ -38,9 +39,9 @@ errno_t mock_localtime_s(const char *file, const int line, const char *func, str
 {
     errno_t mock_ret;
 
-    if (_mock_time != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_time); mock_call)
     {
-        mock_ret = _mock_time->localtime_s(file, line, func, local_tm, timep);
+        mock_ret = mock_call->localtime_s(file, line, func, local_tm, timep);
     }
     else
     {

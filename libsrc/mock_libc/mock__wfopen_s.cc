@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_stdio.h>
 
     #include <errno.h>
@@ -47,9 +48,9 @@ errno_t mock__wfopen_s(const char *file, const int line, const char *func, FILE 
 {
     errno_t mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->_wfopen_s(file, line, func, pFile, filename, modes);
+        mock_ret = mock_call->_wfopen_s(file, line, func, pFile, filename, modes);
     }
     else
     {

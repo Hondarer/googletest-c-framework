@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Advapi32.lib")
@@ -32,9 +33,9 @@ BOOL mock_CreateProcessAsUserW(const char *file, const int line, const char *fun
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->CreateProcessAsUserW(
+        mock_ret = mock_call->CreateProcessAsUserW(
             file, line, func, token, application_name, command_line, process_attributes, thread_attributes,
             inherit_handles, creation_flags, environment, current_directory, startup_info, process_information);
     }

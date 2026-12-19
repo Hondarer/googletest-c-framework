@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_bcrypt.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "bcrypt.lib")
@@ -21,9 +22,9 @@ NTSTATUS mock_BCryptDestroyHash(const char *file, const int line, const char *fu
 {
     NTSTATUS mock_ret;
 
-    if (_mock_bcrypt != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_bcrypt); mock_call)
     {
-        mock_ret = _mock_bcrypt->BCryptDestroyHash(file, line, func, hash);
+        mock_ret = mock_call->BCryptDestroyHash(file, line, func, hash);
     }
     else
     {

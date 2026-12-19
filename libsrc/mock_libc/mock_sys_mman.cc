@@ -42,9 +42,9 @@ void *mock_mmap(const char *file, const int line, const char *func, void *addr, 
 {
     void *mock_ret;
 
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        mock_ret = _mock_sys_mman->mmap(file, line, func, addr, length, prot, flags, fd, offset);
+        mock_ret = mock_call->mmap(file, line, func, addr, length, prot, flags, fd, offset);
     }
     else
     {
@@ -80,9 +80,9 @@ int mock_munmap(const char *file, const int line, const char *func, void *addr, 
 {
     int mock_ret;
 
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        mock_ret = _mock_sys_mman->munmap(file, line, func, addr, length);
+        mock_ret = mock_call->munmap(file, line, func, addr, length);
     }
     else
     {
@@ -118,9 +118,9 @@ int mock_msync(const char *file, const int line, const char *func, void *addr, s
 {
     int mock_ret;
 
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        mock_ret = _mock_sys_mman->msync(file, line, func, addr, length, flags);
+        mock_ret = mock_call->msync(file, line, func, addr, length, flags);
     }
     else
     {
@@ -153,9 +153,9 @@ int delegate_real_mlock(const char *file, const int line, const char *func, cons
 
 int mock_mlock(const char *file, const int line, const char *func, const void *addr, size_t length)
 {
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        return _mock_sys_mman->mlock(file, line, func, addr, length);
+        return mock_call->mlock(file, line, func, addr, length);
     }
     return delegate_real_mlock(file, line, func, addr, length);
 }
@@ -170,9 +170,9 @@ int delegate_real_munlock(const char *file, const int line, const char *func, co
 
 int mock_munlock(const char *file, const int line, const char *func, const void *addr, size_t length)
 {
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        return _mock_sys_mman->munlock(file, line, func, addr, length);
+        return mock_call->munlock(file, line, func, addr, length);
     }
     return delegate_real_munlock(file, line, func, addr, length);
 }
@@ -187,9 +187,9 @@ int delegate_real_mlockall(const char *file, const int line, const char *func, i
 
 int mock_mlockall(const char *file, const int line, const char *func, int flags)
 {
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        return _mock_sys_mman->mlockall(file, line, func, flags);
+        return mock_call->mlockall(file, line, func, flags);
     }
     return delegate_real_mlockall(file, line, func, flags);
 }
@@ -204,9 +204,9 @@ int delegate_real_munlockall(const char *file, const int line, const char *func)
 
 int mock_munlockall(const char *file, const int line, const char *func)
 {
-    if (_mock_sys_mman != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_mman); mock_call)
     {
-        return _mock_sys_mman->munlockall(file, line, func);
+        return mock_call->munlockall(file, line, func);
     }
     return delegate_real_munlockall(file, line, func);
 }

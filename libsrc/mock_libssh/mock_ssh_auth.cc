@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_libssh.h>
 
 using namespace testing;
@@ -40,9 +41,9 @@ int mock_ssh_userauth_password(const char *file, const int line, const char *fun
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_userauth_password(file, line, func, session, username, password);
+        mock_ret = mock_call->ssh_userauth_password(file, line, func, session, username, password);
     }
     else
     {
@@ -102,9 +103,9 @@ int mock_ssh_userauth_publickey_auto(const char *file, const int line, const cha
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_userauth_publickey_auto(file, line, func, session, username, passphrase);
+        mock_ret = mock_call->ssh_userauth_publickey_auto(file, line, func, session, username, passphrase);
     }
     else
     {

@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #include <string.h>
@@ -32,9 +33,9 @@ void delegate_real_GetSystemTimeAsFileTime(const char *file, const int line, con
 
 void mock_GetSystemTimeAsFileTime(const char *file, const int line, const char *func, LPFILETIME file_time)
 {
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        _mock_windows->GetSystemTimeAsFileTime(file, line, func, file_time);
+        mock_call->GetSystemTimeAsFileTime(file, line, func, file_time);
     }
     else
     {

@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 #ifndef _WIN32
@@ -17,9 +18,9 @@ int mock_gethostname(const char *file, const int line, const char *func, char *n
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->gethostname(file, line, func, name, len);
+        mock_ret = mock_call->gethostname(file, line, func, name, len);
     }
     else
     {

@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_string.h>
 
 #include <limits.h>
@@ -19,9 +20,9 @@ int mock_strncmp(const char *file, const int line, const char *func, const char 
 {
     int mock_ret;
 
-    if (_mock_string != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_string); mock_call)
     {
-        mock_ret = _mock_string->strncmp(file, line, func, s1, s2, n);
+        mock_ret = mock_call->strncmp(file, line, func, s1, s2, n);
     }
     else
     {

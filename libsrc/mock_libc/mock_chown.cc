@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 #ifndef _WIN32
@@ -19,9 +20,9 @@ int mock_chown(const char *file, const int line, const char *func, const char *p
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->chown(file, line, func, path, owner, group);
+        mock_ret = mock_call->chown(file, line, func, path, owner, group);
     }
     else
     {

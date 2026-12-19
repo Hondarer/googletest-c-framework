@@ -1,6 +1,7 @@
 #ifndef _WIN32
 
     #include <test_com.h>
+    #include <mock_instance.h>
     #include <mock_time.h>
 
     #include <string.h>
@@ -41,9 +42,9 @@ struct tm *mock_gmtime_r(const char *file, const int line, const char *func, con
 {
     struct tm *mock_ret;
 
-    if (_mock_time != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_time); mock_call)
     {
-        mock_ret = _mock_time->gmtime_r(file, line, func, timep, result);
+        mock_ret = mock_call->gmtime_r(file, line, func, timep, result);
     }
     else
     {

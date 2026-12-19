@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ UINT mock_GetSystemDirectoryW(const char *file, const int line, const char *func
 {
     UINT mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->GetSystemDirectoryW(file, line, func, buffer, size);
+        mock_ret = mock_call->GetSystemDirectoryW(file, line, func, buffer, size);
     }
     else
     {

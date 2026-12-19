@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_bcrypt.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "bcrypt.lib")
@@ -23,9 +24,9 @@ NTSTATUS mock_BCryptCloseAlgorithmProvider(const char *file, const int line, con
 {
     NTSTATUS mock_ret;
 
-    if (_mock_bcrypt != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_bcrypt); mock_call)
     {
-        mock_ret = _mock_bcrypt->BCryptCloseAlgorithmProvider(file, line, func, algorithm, flags);
+        mock_ret = mock_call->BCryptCloseAlgorithmProvider(file, line, func, algorithm, flags);
     }
     else
     {

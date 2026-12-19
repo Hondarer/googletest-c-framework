@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_string.h>
 
 #ifndef _WIN32
@@ -19,9 +20,9 @@ char *mock_strdup(const char *file, const int line, const char *func, const char
 {
     char *mock_ret = nullptr;
 
-    if (_mock_string != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_string); mock_call)
     {
-        mock_ret = _mock_string->strdup(file, line, func, s);
+        mock_ret = mock_call->strdup(file, line, func, s);
     }
     else
     {

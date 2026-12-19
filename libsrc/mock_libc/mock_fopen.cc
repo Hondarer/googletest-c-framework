@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 #include <string.h>
@@ -45,9 +46,9 @@ FILE *mock_fopen(const char *file, const int line, const char *func, const char 
 {
     FILE *mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->fopen(file, line, func, filename, modes);
+        mock_ret = mock_call->fopen(file, line, func, filename, modes);
     }
     else
     {

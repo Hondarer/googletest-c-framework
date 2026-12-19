@@ -38,9 +38,9 @@ int mock_getaddrinfo(const char *file, const int line, const char *func, const c
 {
     int mock_ret;
 
-    if (_mock_netdb != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_netdb); mock_call)
     {
-        mock_ret = _mock_netdb->getaddrinfo(file, line, func, node, service, hints, res);
+        mock_ret = mock_call->getaddrinfo(file, line, func, node, service, hints, res);
     }
     else
     {
@@ -75,9 +75,9 @@ void delegate_real_freeaddrinfo(const char *file, const int line, const char *fu
 
 void mock_freeaddrinfo(const char *file, const int line, const char *func, struct addrinfo *res)
 {
-    if (_mock_netdb != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_netdb); mock_call)
     {
-        _mock_netdb->freeaddrinfo(file, line, func, res);
+        mock_call->freeaddrinfo(file, line, func, res);
     }
     else
     {
@@ -112,9 +112,9 @@ const char *mock_gai_strerror(const char *file, const int line, const char *func
 {
     const char *mock_ret;
 
-    if (_mock_netdb != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_netdb); mock_call)
     {
-        mock_ret = _mock_netdb->gai_strerror(file, line, func, errcode);
+        mock_ret = mock_call->gai_strerror(file, line, func, errcode);
     }
     else
     {

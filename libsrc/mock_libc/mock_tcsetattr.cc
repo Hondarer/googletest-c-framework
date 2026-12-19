@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_termios.h>
 
 #ifndef _WIN32
@@ -21,9 +22,9 @@ int mock_tcsetattr(const char *file, const int line, const char *func, int fd, i
 {
     int mock_ret;
 
-    if (_mock_termios != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_termios); mock_call)
     {
-        mock_ret = _mock_termios->tcsetattr(file, line, func, fd, optional_actions, termios_p);
+        mock_ret = mock_call->tcsetattr(file, line, func, fd, optional_actions, termios_p);
     }
     else
     {

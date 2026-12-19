@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_ntsecapi.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Secur32.lib")
@@ -21,9 +22,9 @@ NTSTATUS mock_LsaDeregisterLogonProcess(const char *file, const int line, const 
 {
     NTSTATUS mock_ret;
 
-    if (_mock_ntsecapi != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
-        mock_ret = _mock_ntsecapi->LsaDeregisterLogonProcess(file, line, func, lsa_handle);
+        mock_ret = mock_call->LsaDeregisterLogonProcess(file, line, func, lsa_handle);
     }
     else
     {

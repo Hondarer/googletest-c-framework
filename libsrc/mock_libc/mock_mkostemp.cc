@@ -5,6 +5,7 @@
     #endif
 
     #include <stdlib.h>
+    #include <mock_instance.h>
     #include <test_com.h>
     #include <mock_unistd.h>
 
@@ -23,9 +24,9 @@ int mock_mkostemp(const char *file, const int line, const char *func, char *tmpl
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->mkostemp(file, line, func, tmpl, flags);
+        mock_ret = mock_call->mkostemp(file, line, func, tmpl, flags);
     }
     else
     {

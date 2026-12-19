@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ int mock_dup(const char *file, const int line, const char *func, int fd)
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->dup(file, line, func, fd);
+        mock_ret = mock_call->dup(file, line, func, fd);
     }
     else
     {
@@ -60,9 +61,9 @@ int mock__dup(const char *file, const int line, const char *func, int fd)
 {
     int mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->_dup(file, line, func, fd);
+        mock_ret = mock_call->_dup(file, line, func, fd);
     }
     else
     {

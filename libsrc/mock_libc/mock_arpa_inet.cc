@@ -35,9 +35,9 @@ int mock_inet_pton(const char *file, const int line, const char *func, int af, c
 {
     int mock_ret;
 
-    if (_mock_arpa_inet != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_arpa_inet); mock_call)
     {
-        mock_ret = _mock_arpa_inet->inet_pton(file, line, func, af, src, dst);
+        mock_ret = mock_call->inet_pton(file, line, func, af, src, dst);
     }
     else
     {
@@ -76,9 +76,9 @@ const char *mock_inet_ntop(const char *file, const int line, const char *func, i
 {
     const char *mock_ret;
 
-    if (_mock_arpa_inet != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_arpa_inet); mock_call)
     {
-        mock_ret = _mock_arpa_inet->inet_ntop(file, line, func, af, src, dst, size);
+        mock_ret = mock_call->inet_ntop(file, line, func, af, src, dst, size);
     }
     else
     {

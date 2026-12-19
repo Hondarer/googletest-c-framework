@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_userenv.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Userenv.lib")
@@ -23,9 +24,9 @@ BOOL mock_LoadUserProfileW(const char *file, const int line, const char *func, H
 {
     BOOL mock_ret;
 
-    if (_mock_userenv != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_userenv); mock_call)
     {
-        mock_ret = _mock_userenv->LoadUserProfileW(file, line, func, token, profile_info);
+        mock_ret = mock_call->LoadUserProfileW(file, line, func, token, profile_info);
     }
     else
     {

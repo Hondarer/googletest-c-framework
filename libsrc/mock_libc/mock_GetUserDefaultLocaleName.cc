@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -20,9 +21,9 @@ int mock_GetUserDefaultLocaleName(const char *file, const int line, const char *
 {
     int mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->GetUserDefaultLocaleName(file, line, func, locale_name, locale_name_count);
+        mock_ret = mock_call->GetUserDefaultLocaleName(file, line, func, locale_name, locale_name_count);
     }
     else
     {

@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_libssh.h>
 
 #include <stdlib.h>
@@ -39,9 +40,9 @@ ssh_channel mock_ssh_channel_new(const char *file, const int line, const char *f
 {
     ssh_channel channel;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        channel = _mock_libssh->ssh_channel_new(file, line, func, session);
+        channel = mock_call->ssh_channel_new(file, line, func, session);
     }
     else
     {
@@ -102,9 +103,9 @@ void delegate_real_ssh_channel_free(const char *file, const int line, const char
 
 void mock_ssh_channel_free(const char *file, const int line, const char *func, ssh_channel channel)
 {
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        _mock_libssh->ssh_channel_free(file, line, func, channel);
+        mock_call->ssh_channel_free(file, line, func, channel);
     }
     else
     {
@@ -156,9 +157,9 @@ int mock_ssh_channel_open_session(const char *file, const int line, const char *
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_open_session(file, line, func, channel);
+        mock_ret = mock_call->ssh_channel_open_session(file, line, func, channel);
     }
     else
     {
@@ -212,9 +213,9 @@ int mock_ssh_channel_close(const char *file, const int line, const char *func, s
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_close(file, line, func, channel);
+        mock_ret = mock_call->ssh_channel_close(file, line, func, channel);
     }
     else
     {
@@ -272,9 +273,9 @@ int mock_ssh_channel_request_exec(const char *file, const int line, const char *
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_request_exec(file, line, func, channel, cmd);
+        mock_ret = mock_call->ssh_channel_request_exec(file, line, func, channel, cmd);
     }
     else
     {
@@ -335,9 +336,9 @@ int mock_ssh_channel_read(const char *file, const int line, const char *func, ss
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_read(file, line, func, channel, dest, count, is_stderr);
+        mock_ret = mock_call->ssh_channel_read(file, line, func, channel, dest, count, is_stderr);
     }
     else
     {
@@ -396,9 +397,9 @@ int mock_ssh_channel_write(const char *file, const int line, const char *func, s
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_write(file, line, func, channel, data, len);
+        mock_ret = mock_call->ssh_channel_write(file, line, func, channel, data, len);
     }
     else
     {
@@ -452,9 +453,9 @@ int mock_ssh_channel_send_eof(const char *file, const int line, const char *func
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_send_eof(file, line, func, channel);
+        mock_ret = mock_call->ssh_channel_send_eof(file, line, func, channel);
     }
     else
     {
@@ -509,9 +510,9 @@ int mock_ssh_channel_is_eof(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_libssh != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_libssh); mock_call)
     {
-        mock_ret = _mock_libssh->ssh_channel_is_eof(file, line, func, channel);
+        mock_ret = mock_call->ssh_channel_is_eof(file, line, func, channel);
     }
     else
     {

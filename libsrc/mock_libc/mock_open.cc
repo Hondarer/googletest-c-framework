@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_fcntl.h>
 
 #ifndef _WIN32
@@ -18,9 +19,9 @@ int mock_open(const char *file, const int line, const char *func, const char *pa
 {
     int mock_ret;
 
-    if (_mock_fcntl != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_fcntl); mock_call)
     {
-        mock_ret = _mock_fcntl->open(file, line, func, path, flags, mode);
+        mock_ret = mock_call->open(file, line, func, path, flags, mode);
     }
     else
     {

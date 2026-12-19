@@ -29,8 +29,8 @@ int delegate_real_ioctl(const char *file, const int line, const char *func, int 
 
 int mock_ioctl(const char *file, const int line, const char *func, int fd, unsigned long request, void *arg)
 {
-    return (_mock_ioctl != nullptr) ? _mock_ioctl->ioctl(file, line, func, fd, request, arg)
-                                    : delegate_real_ioctl(file, line, func, fd, request, arg);
+    return TESTFW_MOCK_DISPATCH(_mock_ioctl, ioctl(file, line, func, fd, request, arg),
+                                delegate_real_ioctl(file, line, func, fd, request, arg));
 }
 
 #endif // _WIN32

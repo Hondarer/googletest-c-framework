@@ -65,9 +65,9 @@ int mock_socket(const char *file, const int line, const char *func, int domain, 
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->socket(file, line, func, domain, type, protocol);
+        mock_ret = mock_call->socket(file, line, func, domain, type, protocol);
     }
     else
     {
@@ -95,9 +95,9 @@ int mock_bind(const char *file, const int line, const char *func, int sockfd, co
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->bind(file, line, func, sockfd, addr, addrlen);
+        mock_ret = mock_call->bind(file, line, func, sockfd, addr, addrlen);
     }
     else
     {
@@ -123,9 +123,9 @@ int mock_listen(const char *file, const int line, const char *func, int sockfd, 
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->listen(file, line, func, sockfd, backlog);
+        mock_ret = mock_call->listen(file, line, func, sockfd, backlog);
     }
     else
     {
@@ -153,9 +153,9 @@ int mock_accept(const char *file, const int line, const char *func, int sockfd, 
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->accept(file, line, func, sockfd, addr, addrlen);
+        mock_ret = mock_call->accept(file, line, func, sockfd, addr, addrlen);
     }
     else
     {
@@ -183,9 +183,9 @@ int mock_accept4(const char *file, const int line, const char *func, int sockfd,
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->accept4(file, line, func, sockfd, addr, addrlen, flags);
+        mock_ret = mock_call->accept4(file, line, func, sockfd, addr, addrlen, flags);
     }
     else
     {
@@ -213,9 +213,9 @@ int mock_connect(const char *file, const int line, const char *func, int sockfd,
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->connect(file, line, func, sockfd, addr, addrlen);
+        mock_ret = mock_call->connect(file, line, func, sockfd, addr, addrlen);
     }
     else
     {
@@ -241,9 +241,9 @@ int mock_shutdown(const char *file, const int line, const char *func, int sockfd
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->shutdown(file, line, func, sockfd, how);
+        mock_ret = mock_call->shutdown(file, line, func, sockfd, how);
     }
     else
     {
@@ -271,9 +271,9 @@ int mock_setsockopt(const char *file, const int line, const char *func, int sock
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->setsockopt(file, line, func, sockfd, level, optname, optval, optlen);
+        mock_ret = mock_call->setsockopt(file, line, func, sockfd, level, optname, optval, optlen);
     }
     else
     {
@@ -301,9 +301,9 @@ int mock_getsockopt(const char *file, const int line, const char *func, int sock
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->getsockopt(file, line, func, sockfd, level, optname, optval, optlen);
+        mock_ret = mock_call->getsockopt(file, line, func, sockfd, level, optname, optval, optlen);
     }
     else
     {
@@ -331,9 +331,9 @@ ssize_t mock_send(const char *file, const int line, const char *func, int sockfd
 {
     ssize_t mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->send(file, line, func, sockfd, buf, len, flags);
+        mock_ret = mock_call->send(file, line, func, sockfd, buf, len, flags);
     }
     else
     {
@@ -360,9 +360,9 @@ ssize_t mock_recv(const char *file, const int line, const char *func, int sockfd
 {
     ssize_t mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->recv(file, line, func, sockfd, buf, len, flags);
+        mock_ret = mock_call->recv(file, line, func, sockfd, buf, len, flags);
     }
     else
     {
@@ -390,9 +390,9 @@ ssize_t mock_sendto(const char *file, const int line, const char *func, int sock
 {
     ssize_t mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->sendto(file, line, func, sockfd, buf, len, flags, dest_addr, addrlen);
+        mock_ret = mock_call->sendto(file, line, func, sockfd, buf, len, flags, dest_addr, addrlen);
     }
     else
     {
@@ -420,9 +420,9 @@ ssize_t mock_recvfrom(const char *file, const int line, const char *func, int so
 {
     ssize_t mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->recvfrom(file, line, func, sockfd, buf, len, flags, src_addr, addrlen);
+        mock_ret = mock_call->recvfrom(file, line, func, sockfd, buf, len, flags, src_addr, addrlen);
     }
     else
     {
@@ -450,9 +450,9 @@ int mock_sendmmsg(const char *file, const int line, const char *func, int sockfd
 {
     int mock_ret;
 
-    if (_mock_sys_socket != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sys_socket); mock_call)
     {
-        mock_ret = _mock_sys_socket->sendmmsg(file, line, func, sockfd, msgvec, vlen, flags);
+        mock_ret = mock_call->sendmmsg(file, line, func, sockfd, msgvec, vlen, flags);
     }
     else
     {

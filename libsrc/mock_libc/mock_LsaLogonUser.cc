@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_ntsecapi.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Secur32.lib")
@@ -31,9 +32,9 @@ NTSTATUS mock_LsaLogonUser(const char *file, const int line, const char *func, H
 {
     NTSTATUS mock_ret;
 
-    if (_mock_ntsecapi != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
-        mock_ret = _mock_ntsecapi->LsaLogonUser(
+        mock_ret = mock_call->LsaLogonUser(
             MockCallSite{file, line, func}, lsa_handle, origin_name, logon_type, authentication_package,
             authentication_information, authentication_information_length, local_groups, source_context, profile_buffer,
             profile_buffer_length, logon_id, token, quotas, sub_status);

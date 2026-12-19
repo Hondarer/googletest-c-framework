@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_direct.h>
+    #include <mock_instance.h>
     #include <test_com.h>
     #include <../ucrt/direct.h>
 
@@ -20,9 +21,9 @@ int mock_wmkdir(const char *file, const int line, const char *func, const wchar_
 {
     int mock_ret;
 
-    if (_mock_direct != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_direct); mock_call)
     {
-        mock_ret = _mock_direct->wmkdir(file, line, func, path);
+        mock_ret = mock_call->wmkdir(file, line, func, path);
     }
     else
     {

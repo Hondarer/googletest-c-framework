@@ -86,9 +86,9 @@ int mock_WSAStartup(const char *file, const int line, const char *func, WORD ver
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAStartup(file, line, func, version_required, wsa_data);
+        mock_ret = mock_call->WSAStartup(file, line, func, version_required, wsa_data);
     }
     else
     {
@@ -114,9 +114,9 @@ int mock_WSACleanup(const char *file, const int line, const char *func)
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSACleanup(file, line, func);
+        mock_ret = mock_call->WSACleanup(file, line, func);
     }
     else
     {
@@ -142,9 +142,9 @@ int mock_WSAGetLastError(const char *file, const int line, const char *func)
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAGetLastError(file, line, func);
+        mock_ret = mock_call->WSAGetLastError(file, line, func);
     }
     else
     {
@@ -175,9 +175,9 @@ int mock_WSAPoll(const char *file, const int line, const char *func, LPWSAPOLLFD
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAPoll(file, line, func, fd_array, fds, timeout);
+        mock_ret = mock_call->WSAPoll(file, line, func, fd_array, fds, timeout);
     }
     else
     {
@@ -208,9 +208,9 @@ int mock_WSAIoctl(const char *file, const int line, const char *func, SOCKET s, 
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAIoctl(file, line, func, s, io_control_code, in_buffer, in_size, out_buffer,
+        mock_ret = mock_call->WSAIoctl(file, line, func, s, io_control_code, in_buffer, in_size, out_buffer,
                                            out_size, bytes_returned, overlapped, completion_routine);
     }
     else
@@ -238,9 +238,9 @@ SOCKET mock_socket(const char *file, const int line, const char *func, int af, i
 {
     SOCKET mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->socket(file, line, func, af, type, protocol);
+        mock_ret = mock_call->socket(file, line, func, af, type, protocol);
     }
     else
     {
@@ -267,9 +267,9 @@ int mock_bind(const char *file, const int line, const char *func, SOCKET s, cons
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->bind(file, line, func, s, name, namelen);
+        mock_ret = mock_call->bind(file, line, func, s, name, namelen);
     }
     else
     {
@@ -295,9 +295,9 @@ int mock_listen(const char *file, const int line, const char *func, SOCKET s, in
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->listen(file, line, func, s, backlog);
+        mock_ret = mock_call->listen(file, line, func, s, backlog);
     }
     else
     {
@@ -324,9 +324,9 @@ SOCKET mock_accept(const char *file, const int line, const char *func, SOCKET s,
 {
     SOCKET mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->accept(file, line, func, s, addr, addrlen);
+        mock_ret = mock_call->accept(file, line, func, s, addr, addrlen);
     }
     else
     {
@@ -353,9 +353,9 @@ int mock_connect(const char *file, const int line, const char *func, SOCKET s, c
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->connect(file, line, func, s, name, namelen);
+        mock_ret = mock_call->connect(file, line, func, s, name, namelen);
     }
     else
     {
@@ -381,9 +381,9 @@ int mock_shutdown(const char *file, const int line, const char *func, SOCKET s, 
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->shutdown(file, line, func, s, how);
+        mock_ret = mock_call->shutdown(file, line, func, s, how);
     }
     else
     {
@@ -409,9 +409,9 @@ int mock_closesocket(const char *file, const int line, const char *func, SOCKET 
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->closesocket(file, line, func, s);
+        mock_ret = mock_call->closesocket(file, line, func, s);
     }
     else
     {
@@ -437,9 +437,9 @@ int mock_ioctlsocket(const char *file, const int line, const char *func, SOCKET 
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->ioctlsocket(file, line, func, s, cmd, argp);
+        mock_ret = mock_call->ioctlsocket(file, line, func, s, cmd, argp);
     }
     else
     {
@@ -467,9 +467,9 @@ int mock_setsockopt(const char *file, const int line, const char *func, SOCKET s
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->setsockopt(file, line, func, s, level, optname, optval, optlen);
+        mock_ret = mock_call->setsockopt(file, line, func, s, level, optname, optval, optlen);
     }
     else
     {
@@ -497,9 +497,9 @@ int mock_getsockopt(const char *file, const int line, const char *func, SOCKET s
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->getsockopt(file, line, func, s, level, optname, optval, optlen);
+        mock_ret = mock_call->getsockopt(file, line, func, s, level, optname, optval, optlen);
     }
     else
     {
@@ -526,9 +526,9 @@ int mock_send(const char *file, const int line, const char *func, SOCKET s, cons
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->send(file, line, func, s, buf, len, flags);
+        mock_ret = mock_call->send(file, line, func, s, buf, len, flags);
     }
     else
     {
@@ -554,9 +554,9 @@ int mock_recv(const char *file, const int line, const char *func, SOCKET s, char
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->recv(file, line, func, s, buf, len, flags);
+        mock_ret = mock_call->recv(file, line, func, s, buf, len, flags);
     }
     else
     {
@@ -584,9 +584,9 @@ int mock_sendto(const char *file, const int line, const char *func, SOCKET s, co
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->sendto(file, line, func, s, buf, len, flags, to, tolen);
+        mock_ret = mock_call->sendto(file, line, func, s, buf, len, flags, to, tolen);
     }
     else
     {
@@ -614,9 +614,9 @@ int mock_recvfrom(const char *file, const int line, const char *func, SOCKET s, 
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->recvfrom(file, line, func, s, buf, len, flags, from, fromlen);
+        mock_ret = mock_call->recvfrom(file, line, func, s, buf, len, flags, from, fromlen);
     }
     else
     {
@@ -643,9 +643,9 @@ INT mock_inet_pton(const char *file, const int line, const char *func, INT famil
 {
     INT mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->inet_pton(file, line, func, family, addr_string, addr_buf);
+        mock_ret = mock_call->inet_pton(file, line, func, family, addr_string, addr_buf);
     }
     else
     {
@@ -673,9 +673,9 @@ PCSTR mock_inet_ntop(const char *file, const int line, const char *func, INT fam
 {
     PCSTR mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->inet_ntop(file, line, func, family, addr, string_buf, string_buf_size);
+        mock_ret = mock_call->inet_ntop(file, line, func, family, addr, string_buf, string_buf_size);
     }
     else
     {
@@ -703,9 +703,9 @@ INT mock_getaddrinfo(const char *file, const int line, const char *func, PCSTR n
 {
     INT mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->getaddrinfo(file, line, func, node_name, service_name, hints, result_out);
+        mock_ret = mock_call->getaddrinfo(file, line, func, node_name, service_name, hints, result_out);
     }
     else
     {
@@ -729,9 +729,9 @@ void delegate_real_freeaddrinfo(const char *file, const int line, const char *fu
 
 void mock_freeaddrinfo(const char *file, const int line, const char *func, PADDRINFOA addr_info)
 {
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        _mock_winsock->freeaddrinfo(file, line, func, addr_info);
+        mock_call->freeaddrinfo(file, line, func, addr_info);
     }
     else
     {
@@ -757,9 +757,9 @@ int mock_select(const char *file, const int line, const char *func, int nfds, fd
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->select(file, line, func, nfds, readfds, writefds, exceptfds, timeout);
+        mock_ret = mock_call->select(file, line, func, nfds, readfds, writefds, exceptfds, timeout);
     }
     else
     {
@@ -785,9 +785,9 @@ WSAEVENT mock_WSACreateEvent(const char *file, const int line, const char *func)
 {
     WSAEVENT mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSACreateEvent(file, line, func);
+        mock_ret = mock_call->WSACreateEvent(file, line, func);
     }
     else
     {
@@ -813,9 +813,9 @@ BOOL mock_WSACloseEvent(const char *file, const int line, const char *func, WSAE
 {
     BOOL mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSACloseEvent(file, line, func, event);
+        mock_ret = mock_call->WSACloseEvent(file, line, func, event);
     }
     else
     {
@@ -841,9 +841,9 @@ BOOL mock_WSASetEvent(const char *file, const int line, const char *func, WSAEVE
 {
     BOOL mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSASetEvent(file, line, func, event);
+        mock_ret = mock_call->WSASetEvent(file, line, func, event);
     }
     else
     {
@@ -869,9 +869,9 @@ BOOL mock_WSAResetEvent(const char *file, const int line, const char *func, WSAE
 {
     BOOL mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAResetEvent(file, line, func, event);
+        mock_ret = mock_call->WSAResetEvent(file, line, func, event);
     }
     else
     {
@@ -899,9 +899,9 @@ int mock_WSAEventSelect(const char *file, const int line, const char *func, SOCK
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAEventSelect(file, line, func, sock, event, network_events);
+        mock_ret = mock_call->WSAEventSelect(file, line, func, sock, event, network_events);
     }
     else
     {
@@ -929,9 +929,9 @@ int mock_WSAEnumNetworkEvents(const char *file, const int line, const char *func
 {
     int mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
-        mock_ret = _mock_winsock->WSAEnumNetworkEvents(file, line, func, sock, event, network_events);
+        mock_ret = mock_call->WSAEnumNetworkEvents(file, line, func, sock, event, network_events);
     }
     else
     {
@@ -959,10 +959,10 @@ DWORD mock_WSAWaitForMultipleEvents(const char *file, const int line, const char
 {
     DWORD mock_ret;
 
-    if (_mock_winsock != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_winsock); mock_call)
     {
         mock_ret =
-            _mock_winsock->WSAWaitForMultipleEvents(file, line, func, count, events, wait_all, timeout, alertable);
+            mock_call->WSAWaitForMultipleEvents(file, line, func, count, events, wait_all, timeout, alertable);
     }
     else
     {

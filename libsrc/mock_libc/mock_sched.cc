@@ -38,9 +38,9 @@ int mock_sched_setscheduler(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_sched != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sched); mock_call)
     {
-        mock_ret = _mock_sched->sched_setscheduler(file, line, func, pid, policy, param);
+        mock_ret = mock_call->sched_setscheduler(file, line, func, pid, policy, param);
     }
     else
     {
@@ -77,9 +77,9 @@ int mock_sched_getscheduler(const char *file, const int line, const char *func, 
 {
     int mock_ret;
 
-    if (_mock_sched != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sched); mock_call)
     {
-        mock_ret = _mock_sched->sched_getscheduler(file, line, func, pid);
+        mock_ret = mock_call->sched_getscheduler(file, line, func, pid);
     }
     else
     {
@@ -117,9 +117,9 @@ int mock_sched_getparam(const char *file, const int line, const char *func, pid_
 {
     int mock_ret;
 
-    if (_mock_sched != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sched); mock_call)
     {
-        mock_ret = _mock_sched->sched_getparam(file, line, func, pid, param);
+        mock_ret = mock_call->sched_getparam(file, line, func, pid, param);
     }
     else
     {

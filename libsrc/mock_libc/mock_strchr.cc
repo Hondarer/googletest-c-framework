@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_string.h>
 
 using namespace testing;
@@ -17,9 +18,9 @@ char *mock_strchr(const char *file, const int line, const char *func, const char
 {
     char *mock_ret;
 
-    if (_mock_string != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_string); mock_call)
     {
-        mock_ret = _mock_string->strchr(file, line, func, s, c);
+        mock_ret = mock_call->strchr(file, line, func, s, c);
     }
     else
     {

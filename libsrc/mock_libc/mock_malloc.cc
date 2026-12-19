@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdlib.h>
 
 using namespace testing;
@@ -17,9 +18,9 @@ void *mock_malloc(const char *file, const int line, const char *func, size_t __s
 {
     void *mock_ret = nullptr;
 
-    if (_mock_stdlib != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdlib); mock_call)
     {
-        mock_ret = _mock_stdlib->malloc(file, line, func, __size);
+        mock_ret = mock_call->malloc(file, line, func, __size);
     }
     else
     {

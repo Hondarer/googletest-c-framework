@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 #include <stdarg.h>
@@ -23,9 +24,9 @@ int mock_scanf(const char *file, const int line, const char *func, TESTFW_SCANF_
     // 可変引数リストを初期化
     va_start(args, fmt);
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->scanf(file, line, func, fmt, args);
+        mock_ret = mock_call->scanf(file, line, func, fmt, args);
     }
     else
     {

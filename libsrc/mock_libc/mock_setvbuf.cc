@@ -1,4 +1,5 @@
 #include <mock_stdio.h>
+#include <mock_instance.h>
 #include <test_com.h>
 
 using namespace testing;
@@ -18,9 +19,9 @@ int mock_setvbuf(const char *file, const int line, const char *func, FILE *strea
 {
     int mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->setvbuf(file, line, func, stream, buffer, mode, size);
+        mock_ret = mock_call->setvbuf(file, line, func, stream, buffer, mode, size);
     }
     else
     {

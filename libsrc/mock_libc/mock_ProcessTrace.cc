@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Advapi32.lib")
@@ -23,9 +24,9 @@ ULONG mock_ProcessTrace(const char *file, const int line, const char *func, PROC
 {
     ULONG mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->ProcessTrace(file, line, func, handle_array, handle_count, start_time, end_time);
+        mock_ret = mock_call->ProcessTrace(file, line, func, handle_array, handle_count, start_time, end_time);
     }
     else
     {

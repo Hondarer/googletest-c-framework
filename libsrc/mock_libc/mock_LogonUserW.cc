@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Advapi32.lib")
@@ -23,10 +24,10 @@ BOOL mock_LogonUserW(const char *file, const int line, const char *func, LPCWSTR
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret =
-            _mock_windows->LogonUserW(file, line, func, username, domain, password, logon_type, logon_provider, token);
+            mock_call->LogonUserW(file, line, func, username, domain, password, logon_type, logon_provider, token);
     }
     else
     {

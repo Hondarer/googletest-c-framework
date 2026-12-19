@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_ntsecapi.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Secur32.lib")
@@ -24,9 +25,9 @@ NTSTATUS mock_LsaLookupAuthenticationPackage(const char *file, const int line, c
 {
     NTSTATUS mock_ret;
 
-    if (_mock_ntsecapi != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
-        mock_ret = _mock_ntsecapi->LsaLookupAuthenticationPackage(file, line, func, lsa_handle, package_name,
+        mock_ret = mock_call->LsaLookupAuthenticationPackage(file, line, func, lsa_handle, package_name,
                                                                   authentication_package);
     }
     else

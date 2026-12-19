@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_wtsapi32.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
     #pragma comment(lib, "Wtsapi32.lib")
@@ -19,9 +20,9 @@ void delegate_real_WTSFreeMemory(const char *file, const int line, const char *f
 
 void mock_WTSFreeMemory(const char *file, const int line, const char *func, PVOID memory)
 {
-    if (_mock_wtsapi32 != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_wtsapi32); mock_call)
     {
-        _mock_wtsapi32->WTSFreeMemory(file, line, func, memory);
+        mock_call->WTSFreeMemory(file, line, func, memory);
     }
     else
     {

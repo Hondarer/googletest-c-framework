@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_windows.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -21,9 +22,9 @@ BOOL mock_SetConsoleCtrlHandler(const char *file, const int line, const char *fu
 {
     BOOL mock_ret;
 
-    if (_mock_windows != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = _mock_windows->SetConsoleCtrlHandler(file, line, func, handler_routine, add);
+        mock_ret = mock_call->SetConsoleCtrlHandler(file, line, func, handler_routine, add);
     }
     else
     {

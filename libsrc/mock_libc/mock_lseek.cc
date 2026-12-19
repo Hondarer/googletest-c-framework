@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_unistd.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ off_t mock_lseek(const char *file, const int line, const char *func, int fd, off
 {
     off_t mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->lseek(file, line, func, fd, offset, whence);
+        mock_ret = mock_call->lseek(file, line, func, fd, offset, whence);
     }
     else
     {
@@ -60,9 +61,9 @@ __int64 mock__lseeki64(const char *file, const int line, const char *func, int f
 {
     __int64 mock_ret;
 
-    if (_mock_unistd != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_unistd); mock_call)
     {
-        mock_ret = _mock_unistd->_lseeki64(file, line, func, fd, offset, whence);
+        mock_ret = mock_call->_lseeki64(file, line, func, fd, offset, whence);
     }
     else
     {

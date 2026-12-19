@@ -1,6 +1,7 @@
 #ifdef _WIN32
 
     #include <mock_stdio.h>
+    #include <mock_instance.h>
     #include <test_com.h>
 
 using namespace testing;
@@ -19,9 +20,9 @@ int mock__fileno(const char *file, const int line, const char *func, FILE *strea
 {
     int mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->_fileno(file, line, func, stream);
+        mock_ret = mock_call->_fileno(file, line, func, stream);
     }
     else
     {

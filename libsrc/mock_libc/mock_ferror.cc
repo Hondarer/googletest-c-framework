@@ -1,4 +1,5 @@
 #include <test_com.h>
+#include <mock_instance.h>
 #include <mock_stdio.h>
 
 using namespace testing;
@@ -26,9 +27,9 @@ int mock_ferror(const char *file, const int line, const char *func, FILE *stream
 {
     int mock_ret;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        mock_ret = _mock_stdio->ferror(file, line, func, stream);
+        mock_ret = mock_call->ferror(file, line, func, stream);
     }
     else
     {
