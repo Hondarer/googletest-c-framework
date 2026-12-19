@@ -169,10 +169,10 @@ FILE *mock_fopen(const char *file, const int line, const char *func,
 {
     FILE *fp;
 
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
         // モックが有効な場合: Google Mock の期待値に基づいて動作
-        fp = _mock_stdio->fopen(file, line, func, filename, modes);
+        fp = mock_call->fopen(file, line, func, filename, modes);
     }
     else
     {
@@ -360,9 +360,9 @@ Mock_stdio::~Mock_stdio()
 FILE *mock_fopen(const char *file, const int line, const char *func,
                  const char *filename, const char *modes)
 {
-    if (_mock_stdio != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_stdio); mock_call)
     {
-        return _mock_stdio->fopen(file, line, func, filename, modes);
+        return mock_call->fopen(file, line, func, filename, modes);
     }
     else
     {

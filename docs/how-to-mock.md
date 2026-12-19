@@ -66,9 +66,9 @@ if / else の双方で委譲先を代入する場合は、初期化子を付け�
 ```cpp
 T mock_ret;
 
-if (_mock_sample != nullptr)
+if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sample); mock_call)
 {
-    mock_ret = _mock_sample->sample_func(...);
+    mock_ret = mock_call->sample_func(...);
 }
 else
 {
@@ -84,9 +84,9 @@ return mock_ret;
 ```cpp
 T mock_ret = 0;
 
-if (_mock_sample != nullptr)
+if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sample); mock_call)
 {
-    mock_ret = _mock_sample->sample_func(...);
+    mock_ret = mock_call->sample_func(...);
 }
 
 return mock_ret;
@@ -198,12 +198,91 @@ TEST_F(MyTest, example)
 
 この構造により、mock の注入と解放はオブジェクトの生存期間に従います。
 
+## 呼び出し口のガードと破棄の待ち
+
+mock 関数本体では、`_mock_<lib>` を直接比較して参照せず、`framework/testfw/include/mock_instance.h` が提供するガード (`TESTFW_MOCK_ACQUIRE` または `TESTFW_MOCK_DISPATCH`) を使用します。
+
+### ガードの役割と呼び出し口の形
+
+`TESTFW_MOCK_ACQUIRE(slot)` は、`testfw::internal::MockCall` ガードを生成します。  
+コンストラクターで実行中の呼び出し数を増やしてからスロットを 1 回だけ読み、デストラクターで数を戻します。  
+mock が登録されていなければ数えません。  
+コピーは禁止されています。
+
+通常の `if` 分岐では、ガードを初期化子に持つ `if` 文を使用し、then 部では `_mock_<lib>->` の代わりに `mock_call->` を経由して呼び出します。
+
+```cpp
+if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sample); mock_call)
+{
+    mock_ret = mock_call->sample_func(...);
+}
+else
+{
+    mock_ret = delegate_real_sample_func(...);
+}
+```
+
+ガードは `if` と `else` の終わりで解放されます。  
+後続のトレース出力はガードの外に配置し、実行中の数に含めません。
+
+三項演算子のような式の形の呼び出し口では、`TESTFW_MOCK_DISPATCH(slot, mock_call, fallback_call)` を使用します。
+
+```cpp
+return TESTFW_MOCK_DISPATCH(_mock_sample, sample_func(file, line, func, arg),
+                            delegate_real_sample_func(file, line, func, arg));
+```
+
+第 2 引数には mock のメンバー関数の呼び出し式 (`sample_func(...)`)、第 3 引数には mock が未登録のときの呼び出し式 (`delegate_real_sample_func(...)`) を渡します。  
+関数名は、マクロを記述した関数の `__func__` をラムダの外で評価して渡されます。
+
+### 破棄の待ちと上限
+
+`TESTFW_UNREGISTER_MOCK_INSTANCE` は、先にスロットへ `nullptr` を書き込み、その後に実行中の呼び出しが 0 になるまで待ちます。  
+実体ライブラリ内からの再入や mock のアクション内からの破棄に対応するため、自分のスレッドが呼び出し口の中にいる深さの分は待ちの対象から除外します。
+
+待ちの上限は 10 秒です。  
+上限を超えると、`ADD_FAILURE_AT` でテストを失敗にし、スロット名、実行中の数、実行中の関数名 (32 個まで、超えた分は数のみ) を出力してデストラクターを続行します。
+
+```text
+Mock _mock_sample still has 1 in-flight call(s) after 10 s: sample_func.
+Stop the threads that call the mock before destroying it. The process may crash after this failure.
+```
+
+順序一貫 (`seq_cst`) の順序規則と待機アルゴリズムの詳細は、`framework/testfw/include/mock_instance.h` のコメントを参照してください。
+
+### 上限を超えたときの直し方
+
+待ちの上限を超えるのは、別のスレッドが mock の既定の委譲経由で実体の長い待ち処理 (`poll`、`accept`、`pthread_cond_wait` など) に入ったまま mock を破棄する場合です。  
+mock を破棄する前に、その mock を呼び出すスレッドを止めてください。
+
+### 戻らない関数の形
+
+`longjmp` などで戻らない関数は、mock の呼び出しの間だけガードで数え、実体の呼び出しはガードを解放した後に行います。  
+mock の既定動作は、実体へ委譲せずに固定値 (`0` など) を返す設定にします。
+
+```cpp
+extern "C" int mock_sample_noreturn(const char *caller_file, int caller_line, const char *caller_function,
+                                    sample_ctx *ctx)
+{
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_sample); mock_call)
+    {
+        (void)mock_call->sample_noreturn(caller_file, caller_line, caller_function, ctx);
+    }
+
+    // 実体は longjmp で戻らないため、ガードを解放してから呼び出す。
+    return delegate_real_sample_noreturn(caller_file, caller_line, caller_function, ctx);
+}
+```
+
+この形では、C++ のフレームを `longjmp` で飛び越えることがなく、呼び出し元の振る舞いは実体と変わりません。
+
 ## 実装時の共通確認項目
 
 - 置換対象の関数と `MOCK_METHOD` のシグネチャが一致していること
 - `ON_CALL` の既定動作が追加されていること
 - ヘッダーで定義する Mock クラスのデストラクターが `virtual` で、`mock_<lib>.cc` だけで定義されていること
 - `_mock_<lib>` の設定と解除に `TESTFW_REGISTER_MOCK_INSTANCE` と `TESTFW_UNREGISTER_MOCK_INSTANCE` を使用していること
+- 呼び出し口で `TESTFW_MOCK_ACQUIRE` または `TESTFW_MOCK_DISPATCH` のガードを使用し、then 部で `mock_call->` を経由して呼び出していること
 - トレース出力の形式が同一ライブラリ内の既存実装と揃っていること
 - 新しい mock が既存のテスト ビルド経路で参照される配置に置かれていること
 - モックごとの `makepart.mk` で変数追跡や `/bigobj` を個別に指定していないこと

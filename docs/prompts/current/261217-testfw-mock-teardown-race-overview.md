@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-20 02:06:08 JST
+最終更新日時: 2026-12-20 02:09:08 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -45,8 +45,8 @@
     - ✅ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の局所テストは成功。Windows でのビルドとテストも成功
     - ✅ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows) (WSL と Windows の全体のテストで、待ちの報告は 0 件。Windows の 1 回目で負荷により失敗した cplat の時間の判定のテスト 2 件は [BL-001](261217-testfw-mock-teardown-race-backlog.md#bl-001-cplat-の時間の判定のテストが全体テストの負荷の下で失敗する)。再実行では、未実行だった 11 の app を含めて最後まで実行し、mock の変更と関係のない porter のテスト 1 件の不具合 (初期化されないスロットの読み出し) を別の案件で修正)
     - ⚠️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行 (`include/mock_instance.h` の切り替えの節と分岐、`mockInstanceTest` の環境変数の補助と report_only のテスト 1 件を削除。mockInstanceTest は 9 件成功、`.warn` なし。`git grep TESTFW_MOCK_DRAIN_REPORT_ONLY` は、作業の記録 (`docs/prompts/`) を除いて 0 件。環境変数がないときの経路は変わらないため、ほかのテストは CI で確かめる。未確認: CI)
-    - 🔁️ 4.7. 文書とスキルの更新 ← **CURRENT**
-    - ⏸️ 4.8. 再現の条件での確認と、受入条件との照合、簡易 ADR の最終確認
+    - ✅ 4.7. 文書とスキルの更新 (agy に委譲。`docs/how-to-mock.md` に「呼び出し口のガードと破棄の待ち」の節を新設し正本とした。`docs/mock-injection-technique.md`、`app/general/docs/testing-tutorial.md` の例を規則 A の形に改め、mock を作る 4 つのスキルの正本にガードの使用と正本の参照を追記。`include/mock_instance.h` のコメントは要件を満たしていたため変更なし。text_style_jp.py の指摘なし)
+    - 🔁️ 4.8. 再現の条件での確認と、受入条件との照合、簡易 ADR の最終確認 ← **CURRENT**
     - ⏸️ 4.9. 残課題一覧の整理と、対策元 (cplat の行バッファーの案件の BL-001) の最終状態の記録
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
