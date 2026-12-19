@@ -50,29 +50,6 @@ class ScopedDrainLimit
     long long saved_;
 };
 
-// TESTFW_MOCK_DRAIN_REPORT_ONLY を設定し、終了時に未設定へ戻す。
-class ScopedReportOnlyEnv
-{
-  public:
-    explicit ScopedReportOnlyEnv(const char *value)
-    {
-#if defined(_MSC_VER)
-        _putenv_s("TESTFW_MOCK_DRAIN_REPORT_ONLY", value);
-#else
-        setenv("TESTFW_MOCK_DRAIN_REPORT_ONLY", value, 1);
-#endif
-    }
-
-    ~ScopedReportOnlyEnv()
-    {
-#if defined(_MSC_VER)
-        _putenv_s("TESTFW_MOCK_DRAIN_REPORT_ONLY", "");
-#else
-        unsetenv("TESTFW_MOCK_DRAIN_REPORT_ONLY");
-#endif
-    }
-};
-
 // mock の呼び出し中の状態を作るスレッド。release() まで呼び出し口の中に留まる。
 class InFlightCaller
 {
@@ -198,7 +175,6 @@ TEST(mockInstanceTest, destruction_waits_for_in_flight_call)
 TEST(mockInstanceTest, reports_failure_with_function_name_when_drain_limit_exceeded)
 {
     // Arrange
-    ScopedReportOnlyEnv report_only(""); // [状態] - 移行の間だけの切り替えを無効にする。
     ScopedDrainLimit limit(100LL);       // [状態] - 待ちの上限を 100 ms にする。
     Mock_testfw *mock_testfw = new Mock_testfw();
     InFlightCaller caller; // [状態] - 別のスレッドが mock の呼び出し口の中に入った状態にする。
@@ -218,7 +194,6 @@ TEST(mockInstanceTest, reports_failure_with_function_name_when_drain_limit_excee
 TEST(mockInstanceTest, failure_message_contains_function_name_and_crash_warning)
 {
     // Arrange
-    ScopedReportOnlyEnv report_only("");
     ScopedDrainLimit limit(100LL);
     Mock_testfw *mock_testfw = new Mock_testfw();
     InFlightCaller caller; // [状態] - 別のスレッドが mock の呼び出し口の中に入った状態にする。
@@ -234,30 +209,6 @@ TEST(mockInstanceTest, failure_message_contains_function_name_and_crash_warning)
 
     // [確認_異常系] - 実行中の呼び出しの数が 0 であること。(失敗の後に呼び出しが終了したことの確認)
     EXPECT_EQ(0U, testfw::internal::mockSlotState<Mock_testfw>().in_flight.load());
-}
-
-// 移行の間だけの切り替えが有効なとき、上限を超えても失敗にせず標準エラー出力へ関数名が出ることの確認
-TEST(mockInstanceTest, report_only_mode_prints_function_name_without_failure)
-{
-    // Arrange
-    ScopedReportOnlyEnv report_only("1"); // [状態] - 移行の間だけの切り替えを有効にする。
-    ScopedDrainLimit limit(100LL);
-    Mock_testfw *mock_testfw = new Mock_testfw();
-    InFlightCaller caller; // [状態] - 別のスレッドが mock の呼び出し口の中に入った状態にする。
-
-    // Pre-Assert
-
-    // Act
-    testing::internal::CaptureStderr();
-    delete mock_testfw; // [手順] - mock を破棄する。
-    std::string captured = testing::internal::GetCapturedStderr();
-    caller.release();
-
-    // Assert
-    // [確認_正常系] - captured が "[TESTFW_MOCK_DRAIN_REPORT_ONLY] Mock s_mock_testfw waited 100 ms" を含むこと。
-    EXPECT_NE(std::string::npos, captured.find("[TESTFW_MOCK_DRAIN_REPORT_ONLY] Mock s_mock_testfw waited 100 ms"));
-    // [確認_正常系] - captured が関数名 "run" を含むこと。
-    EXPECT_NE(std::string::npos, captured.find(": run"));
 }
 
 // mock が登録されていない呼び出しは数えないことの確認
@@ -337,7 +288,6 @@ TEST(mockInstanceTest, dispatch_falls_back_without_mock)
 TEST(mockInstanceTest, destruction_does_not_wait_for_own_thread_call)
 {
     // Arrange
-    ScopedReportOnlyEnv report_only("");
     ScopedDrainLimit limit(5000LL); // [状態] - 待ちの上限を 5000 ms にする。
     Mock_testfw *mock_testfw = new Mock_testfw();
 

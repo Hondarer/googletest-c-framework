@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-20 00:11:52 JST
+最終更新日時: 2026-12-20 02:06:08 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -43,9 +43,9 @@
     - ✅ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。testfw の `make` と `make test` は WSL と Windows で成功
     - ✅ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。移行はコミット済み。Windows でのビルドとテストは成功。受入条件 A-1 (16 並列、各 4,000 回) は異常終了 0 件
     - ✅ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の局所テストは成功。Windows でのビルドとテストも成功
-    - 🔁️ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows) (WSL の全体のテストは待ちの報告 0 件。Windows の 1 回目は待ちの報告 0 件だったが、cplat の時間の判定のテスト 2 件が負荷で失敗し [BL-001]、依存する 11 の app が未実行。実施中: Windows のルートの make test の再実行) ← **CURRENT**
-    - ⏸️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行
-    - ⏸️ 4.7. 文書とスキルの更新
+    - ✅ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows) (WSL と Windows の全体のテストで、待ちの報告は 0 件。Windows の 1 回目で負荷により失敗した cplat の時間の判定のテスト 2 件は [BL-001](261217-testfw-mock-teardown-race-backlog.md#bl-001-cplat-の時間の判定のテストが全体テストの負荷の下で失敗する)。再実行では、未実行だった 11 の app を含めて最後まで実行し、mock の変更と関係のない porter のテスト 1 件の不具合 (初期化されないスロットの読み出し) を別の案件で修正)
+    - ⚠️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行 (`include/mock_instance.h` の切り替えの節と分岐、`mockInstanceTest` の環境変数の補助と report_only のテスト 1 件を削除。mockInstanceTest は 9 件成功、`.warn` なし。`git grep TESTFW_MOCK_DRAIN_REPORT_ONLY` は、作業の記録 (`docs/prompts/`) を除いて 0 件。環境変数がないときの経路は変わらないため、ほかのテストは CI で確かめる。未確認: CI)
+    - 🔁️ 4.7. 文書とスキルの更新 ← **CURRENT**
     - ⏸️ 4.8. 再現の条件での確認と、受入条件との照合、簡易 ADR の最終確認
     - ⏸️ 4.9. 残課題一覧の整理と、対策元 (cplat の行バッファーの案件の BL-001) の最終状態の記録
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
@@ -132,6 +132,7 @@
 | 2026-12-19 17:58 | 4.5 の着手 | WSL で `TESTFW_MOCK_DRAIN_REPORT_ONLY=1` を付けて、ルートの `make` と `make test` を始めました |
 | 2026-12-19 20:05 | 4.5 の WSL の結果と Windows への依頼 | WSL の全体のテスト (`TESTFW_MOCK_DRAIN_REPORT_ONLY=1`) が終わりました。ルートの `make` は 17:58 から 18:48、`make test` は 18:48 から 20:04 で、どちらも終了コード 0 です。257 件の集計でテストの失敗は 0 件で、内容のある `.warn` はありません。待ちが上限を超えた報告 (行頭が `[TESTFW_MOCK_DRAIN_REPORT_ONLY]` の行) は、ログとテストの結果のファイルのどちらにも 0 件でした。sync と drop_caches で WSL のページ キャッシュ (56 GB) を解放してから、Windows 側のセッションに全体のテストを依頼しました |
 | 2026-12-20 00:12 | Windows の全体のテストの結果の受領と再実行の依頼 | 待ちの報告は 0 件でした。cplat の時間の判定のテスト 2 件が負荷で失敗し (単独では成功)、依存する 11 の app が未実行のため、最新の main でルートの make test の再実行を依頼しました。2 件は [BL-001](261217-testfw-mock-teardown-race-backlog.md#bl-001-cplat-の時間の判定のテストが全体テストの負荷の下で失敗する) に記録しました |
+| 2026-12-20 02:05 | 4.5 の完了と 4.6 の着手 | Windows の再実行でも待ちの報告は 0 件で、依存する app も最後まで実行されたため 4.5 を完了とし、`include/mock_instance.h` と `mockInstanceTest` から移行の間だけの切り替えを取り除く作業に着手しました |
 
 ## 反映と検証の記録
 

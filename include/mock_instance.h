@@ -322,46 +322,6 @@ template <typename MockType> inline std::string describeInFlightCalls(std::size_
     return std::to_string(remaining) + " in-flight call(s)|" + names;
 }
 
-// ----- 移行の間だけの切り替え (WBS 4.6 で、この節と unregisterMockInstance の呼び出しを取り除く) -----
-
-/** @brief 上限を超えても失敗にせず、標準エラー出力へ報告する切り替えが有効かを返します。 */
-inline bool isDrainReportOnly()
-{
-    bool enabled = false;
-#if defined(_MSC_VER)
-    char *value = nullptr;
-    std::size_t length = 0U;
-
-    if (_dupenv_s(&value, &length, "TESTFW_MOCK_DRAIN_REPORT_ONLY") == 0 && value != nullptr)
-    {
-        enabled = std::string(value) == "1";
-        std::free(value);
-    }
-#else
-    const char *value = std::getenv("TESTFW_MOCK_DRAIN_REPORT_ONLY");
-
-    enabled = value != nullptr && std::string(value) == "1";
-#endif
-    return enabled;
-}
-
-/**
- *  @brief  上限を超えた待ちを、標準エラー出力へ報告します。
- *  @param[in] slot_name 説明文に出すスロット名。
- *  @param[in] limit_ms  待った時間 [ms]。
- *  @param[in] detail    describeInFlightCalls() の結果。
- */
-inline void reportDrainOverrun(const char *slot_name, long long limit_ms, const std::string &detail)
-{
-    const std::size_t sep = detail.find('|');
-
-    std::fprintf(stderr, "[TESTFW_MOCK_DRAIN_REPORT_ONLY] Mock %s waited %lld ms: %s: %s\n", slot_name, limit_ms,
-                 detail.substr(0, sep).c_str(), detail.substr(sep + 1U).c_str());
-    std::fflush(stderr);
-}
-
-// ----- 移行の間だけの切り替え ここまで -----
-
 template <typename MockType> inline std::size_t &mockInstanceCount()
 {
     static std::size_t count = 0U;
@@ -413,22 +373,14 @@ inline void unregisterMockInstance(MockType *&registered_mock, MockType *instanc
     if (!drainMockCalls<MockType>(limit_ms))
     {
         const std::string detail = describeInFlightCalls<MockType>(mockThreadDepth<MockType>());
+        const std::size_t sep = detail.find('|');
+        const std::string limit_text =
+            (limit_ms % 1000LL == 0LL) ? std::to_string(limit_ms / 1000LL) + " s" : std::to_string(limit_ms) + " ms";
 
-        if (isDrainReportOnly())
-        {
-            reportDrainOverrun(slot_name, limit_ms, detail);
-        }
-        else
-        {
-            const std::size_t sep = detail.find('|');
-            const std::string limit_text =
-                (limit_ms % 1000LL == 0LL) ? std::to_string(limit_ms / 1000LL) + " s" : std::to_string(limit_ms) + " ms";
-
-            ADD_FAILURE_AT(file, line) << "Mock " << slot_name << " still has " << detail.substr(0, sep) << " after "
-                                       << limit_text << ": " << detail.substr(sep + 1U)
-                                       << ".\nStop the threads that call the mock before destroying it. The process "
-                                          "may crash after this failure.";
-        }
+        ADD_FAILURE_AT(file, line) << "Mock " << slot_name << " still has " << detail.substr(0, sep) << " after "
+                                   << limit_text << ": " << detail.substr(sep + 1U)
+                                   << ".\nStop the threads that call the mock before destroying it. The process "
+                                      "may crash after this failure.";
     }
 }
 
