@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-19 15:05:33 JST
+最終更新日時: 2026-12-19 16:17:58 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -40,8 +40,8 @@
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
     - ✅ 4.1. 共通の仕組みの実装と単体テスト (移行の間だけの切り替えを含む。framework/testfw) (kiro-cli に委譲。`--trust-all-tools` で起動)。`mockInstanceTest` は WSL と Windows で 10 件成功
-    - ⚠️ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の testfw の `make` と `make test` は成功。未確認: Windows でだけコンパイルされる 148 ファイル (Windows 側のセッションに依頼)
-    - ⏸️ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む)
+    - ✅ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。testfw の `make` と `make test` は WSL と Windows で成功
+    - 🔁️ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動) ← **CURRENT**
     - ⏸️ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む)
     - ⏸️ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows)
     - ⏸️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行
@@ -119,6 +119,8 @@
 | 2026-12-19 14:48 | 4.1 の実装の受領と 4.2 の着手 | kiro-cli が `mock_instance.h` に共通の仕組み (`MockSlotState`、`mockThreadDepth`、`loadSlot`、`storeSlot`、`MockCall`、`drainMockCalls`、`TESTFW_MOCK_ACQUIRE`、`TESTFW_MOCK_DISPATCH`、移行の間だけの切り替え) を実装し、`mockInstanceTest` に 8 件のテストを足しました (計 10 件、WSL で成功、`.warn` なし)。仕様にない細目として、テストで待ちの上限を短くする `mockDrainLimitMs()`、スロットが自分を指す場合だけ nullptr を書いて待つこと (既存の多重生成の拒否と整合)、`TESTFW_MOCK_DISPATCH` の戻り値の型を `decltype(fallback_call)` にすることを確かめ、仕様と矛盾しないと判断しました。Windows の確認を Windows 側のセッションに依頼し、4.2 に着手しました |
 | 2026-12-19 14:58 | 4.1 の Windows の確認 | Windows 側のセッションが、ルート 66a613e5 で framework/testfw の `make` (397 秒) と `mockInstanceTest` の `make` と `make test` を実行しました (cl 19.50 x64)。10 件すべて成功し、コンパイルの警告と内容のある `.warn` はありませんでした。受入条件 A-2 を満たしたため、4.1 を完了にしました |
 | 2026-12-19 15:05 | 4.2 の移行の受領 | GPT-6.3-Astra が testfw の呼び出し口を移行しました (規則 A が 248 ファイル 395 か所、規則 B が 23 ファイル 42 か所)。`mock_pthread_extra.cc` のマクロの中の 3 か所の置換の漏れを手で直し、libc の `else if` の 5 か所を目で確かめました。`mock_factory_head.h` と `mock_factory_tail.h` を削除しました。スロットの比較 (`!= nullptr`) の残りは 0 件です。WSL で testfw の `make` と `make test` が成功し、`.warn` はありません。Windows でだけコンパイルされる 148 ファイルの確認を Windows 側のセッションに依頼しました |
+| 2026-12-19 15:06 | 4.3 の着手 | cplat の mock とテストの移行 (4.3) を GPT-6.3-Astra に委譲しました (`--dangerously-bypass-approvals-and-sandbox` で起動)。4.2 の Windows の確認と並行して進めます |
+| 2026-12-19 16:17 | 4.2 の Windows の確認 | Windows 側のセッションが、ルート 8c6ccc35 で framework/testfw の `make` (3,045 秒) と `make test` (1,174 秒) を実行しました (cl 19.50 x64)。Windows でだけコンパイルされる 148 ファイルを含めてビルドが成功し、テストは 14 件すべて成功しました (`mockInstanceTest` は依存の変更がないため省略され、4.1 の確認で 10 件成功済み)。コンパイルの警告と内容のある `.warn` はありませんでした。受入条件 A-3 (testfw の範囲) と A-6 を満たしたため、4.2 を完了にしました |
 
 ## 反映と検証の記録
 
