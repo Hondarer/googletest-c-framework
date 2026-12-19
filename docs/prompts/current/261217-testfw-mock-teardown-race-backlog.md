@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-20 00:11:52 JST
+最終更新日時: 2026-12-20 04:22:00 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-testfw-mock-teardown-race-overview.md`、`261217-testfw-mock-teardown-race-design.md`、`261217-testfw-mock-teardown-race-discussion.md`、`261217-testfw-mock-teardown-race-lightadr.md` (削除あり)
@@ -15,7 +15,7 @@
 
 案件名: mock の破棄の競合  
 作成日: 2026-12-20  
-整理状態: 随時追記中
+整理状態: 整理済み
 
 ## 残課題一覧
 
