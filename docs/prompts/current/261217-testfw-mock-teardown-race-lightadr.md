@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-17 21:50:46 JST
+最終更新日時: 2026-12-20 03:20:00 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-testfw-mock-teardown-race-overview.md`、`261217-testfw-mock-teardown-race-discussion.md` (削除あり)
@@ -137,6 +137,7 @@ testfw の共通の仕組みで対策します。mock の呼び出し口で実�
 
 - `ipcClientTest.cc` には、サーバーの稼働中に `NiceMock<Mock_cplat>` を作るテストが 6 つあります。
 - `ClientOpenLockCreateFailure` の先頭でサーバーを止めると、12 並列で 2000 回ずつの実行で全件が成功しました。
+- 移行の作業 (2026-12-19) で数え直すと、サーバーの稼働中に mock を作るテストは 7 つありました。決定の意図 (サーバーの稼働中に mock を作るテストを、mock を作る前にサーバーを止める形に改める) に従い、7 つすべてを改めました。改めた後、16 並列で 4000 回ずつの実行で異常終了は 0 件でした。
 
 ### 決定
 
