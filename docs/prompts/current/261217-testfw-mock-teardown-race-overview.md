@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-19 17:23:23 JST
+最終更新日時: 2026-12-19 17:58:24 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -42,8 +42,8 @@
     - ✅ 4.1. 共通の仕組みの実装と単体テスト (移行の間だけの切り替えを含む。framework/testfw) (kiro-cli に委譲。`--trust-all-tools` で起動)。`mockInstanceTest` は WSL と Windows で 10 件成功
     - ✅ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。testfw の `make` と `make test` は WSL と Windows で成功
     - ✅ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。移行はコミット済み。Windows でのビルドとテストは成功。受入条件 A-1 (16 並列、各 4,000 回) は異常終了 0 件
-    - ⚠️ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の局所テストは成功。未確認: Windows でのビルドとテスト (Windows 側のセッションに依頼)
-    - ⏸️ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows)
+    - ✅ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の局所テストは成功。Windows でのビルドとテストも成功
+    - 🔁️ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows) (実施中: WSL の全体のテスト) ← **CURRENT**
     - ⏸️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行
     - ⏸️ 4.7. 文書とスキルの更新
     - ⏸️ 4.8. 再現の条件での確認と、受入条件との照合、簡易 ADR の最終確認
@@ -126,6 +126,10 @@
 | 2026-12-19 16:49 | 4.4 の着手 | porter サービス再編成の案件の U-01 (porter のライブラリを使う確認) が終わったため、porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (4.4) を GPT-6.3-Astra に委譲しました (`--dangerously-bypass-approvals-and-sandbox` で起動)。4.3 の A-1 の確認は継続中です |
 | 2026-12-19 17:17 | 4.4 の移行の受領 | GPT-6.3-Astra が 7 つの app の 212 ファイル 225 か所 (マクロの展開後で Linux 911 か所、Windows 915 か所) を移行し、lua の `lua_error` と `luaL_error` を戻らない関数の形にしました。スロットの比較の残りは 0 件です。lua の関数一覧のヘッダーで、置換ヘッダーの生成器 (`framework/testfw/bin_internal/generate_shared_lib_mock_overrides.py`) が `_RET` と `_VOID` しか読まないため、`MOCK_LUA_NORETURN_RET` を経由する回避策が入っていました。回避策をやめ、生成器が `_NORETURN` の行を戻り値のある行として読むように直し、`bin_test` にテストを足しました (8 件成功)。関数一覧のヘッダーは `MOCK_LUA_NORETURN` を直接使い、インクルード元が定義しない場合は `MOCK_LUA_RET` と同じに扱います。再生成した置換ヘッダーは変わらず、lua のテストが成功しました。WSL の局所テストは計 156 件成功し、`.warn` はありません |
 | 2026-12-19 17:23 | 4.3 の完了 | 受入条件 A-1 の確認 (WSL で `ipcClientTest` を 16 並列、各 `--gtest_repeat=4000`、16:18 から 17:23) が終わりました。16 プロセスすべてが終了コード 0 で、計 64,000 回の実行で失敗と異常終了は 0 件でした。Windows の確認とあわせて、4.3 を完了にしました |
+| 2026-12-19 17:38 | 4.5 の許可の受領 | ユーザーから、4.5 の全体のテスト (`TESTFW_MOCK_DRAIN_REPORT_ONLY=1` を付けたルートの `make` と `make test`) を WSL と Windows で進める許可を受けました。Windows 側のセッションから、WSL の重いビルドを Windows のビルドと重ねないよう依頼を受けているため、WSL の全体のテストは Windows の 4.4 の確認の完了後に始めます |
+| 2026-12-19 17:38 | 4.5 の順番の決定 | Windows 側のセッションから、4.4 の確認は 18:05 から 18:15 に終わる見込みとの連絡を受けました。全体のテストの順番は、Windows 側の記録 (WSL の重いビルドと重なり、空きコミットが減って MSVC の C3859、C1076、LNK2001 で失敗した例) を根拠に、WSL の全体のテスト、WSL のページ キャッシュの解放 (sync と drop_caches)、Windows の全体のテスト (約 7.5 時間) の順に直列で行います。Windows の全体のテストの間は、WSL の重いビルドを控えます |
+| 2026-12-19 17:58 | 4.4 の完了 | Windows 側のセッションが MSVC (cl 19.50 x64) で、testfw と 7 つの app の mock のライブラリを作り直し、calc 50 件、cjson 36 件、lua 12 件、sqlite 13 件、zlib 22 件、openssl 3 件、porter の 3 つのディレクトリの 20 件のテストを実行しました。すべて成功し、MSVC の警告とエラー、内容のある `.warn` はありません (17:18 から 17:57)。Windows でだけ生成される呼び出し口 (sqlite の `sqlite3_win32_set_directory` 系、zlib の `gzopen_w`) もビルドできました。4.4 を完了にしました |
+| 2026-12-19 17:58 | 4.5 の着手 | WSL で `TESTFW_MOCK_DRAIN_REPORT_ONLY=1` を付けて、ルートの `make` と `make test` を始めました |
 
 ## 反映と検証の記録
 
