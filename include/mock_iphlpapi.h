@@ -2,6 +2,13 @@
 #define _MOCK_IPHLPAPI_H
 #ifdef _WIN32
     #ifndef _IN_OVERRIDE_HEADER_IPHLPAPI_H
+        /* mock_windows.h と同じく、winsock2.h より前に WIN32_LEAN_AND_MEAN を定義する。
+         * 定義しないと windows.h が rpcndr.h などを取り込み、testfw.h の using namespace std; の後では
+         * SDK の byte と std::byte があいまいになる (C2872)。
+         */
+        #ifndef WIN32_LEAN_AND_MEAN
+            #define WIN32_LEAN_AND_MEAN
+        #endif /* WIN32_LEAN_AND_MEAN */
         #include <winsock2.h>
         #include <iphlpapi.h>
     #endif
