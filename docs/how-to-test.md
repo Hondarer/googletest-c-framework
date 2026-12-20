@@ -285,6 +285,15 @@ ASSERT_TRUE(allocateTestPorts(2U, ports)); // 互いに異なる 2 個
 > `mock_libc` をリンクするテストでも既定の委譲で実関数へ届きますが、テストが `EXPECT_CALL` でソケットやファイルの関数を設定した後に呼び出すと、その期待に払い出しの呼び出しが混ざります。  
 > 払い出しは、`EXPECT_CALL` を設定する前 (`SetUp` の先頭など) に呼び出してください。
 
+## 死亡テストの実行方式
+
+testfw は、Linux と Windows のどちらでも死亡テストの子プロセスをテストの実行ファイルの再起動で動かすため、既定の `death_test_style` を `"threadsafe"` に設定しています (`testfw_gtest_main.cc` と `gtest_wrapmain.cc`)。  
+環境変数 `GTEST_DEATH_TEST_STYLE` またはコマンド ラインの `--gtest_death_test_style` が明示されている場合は、その指定を優先します。
+
+`"threadsafe"` では、死亡テストの子プロセスが `main()` からテスト本体を先頭から実行し直します。  
+このため、死亡の文 (`EXPECT_DEATH` や `EXPECT_EXIT` など) より前の準備 (Arrange) は親と子の両方で実行されます。  
+固定パスのファイルやポートなど、親と子の間で衝突する外部資源を死亡の文より前で確保しないでください。
+
 ## 個別のテストを行う方法
 
 主にデバッグ時に、個別のテストを行う方法について説明します。

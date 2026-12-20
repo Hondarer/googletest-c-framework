@@ -250,6 +250,13 @@ Stop the threads that call the mock before destroying it. The process may crash 
 
 順序一貫 (`seq_cst`) の順序規則と待機アルゴリズムの詳細は、`framework/testfw/include/mock_instance.h` のコメントを参照してください。
 
+### ガードが前提とするテストの書き方
+
+ガードと破棄の待ちは、次の 2 点を前提にしています。
+
+- mock の生成と破棄は、テストの本体のスレッドで行います。
+- 失敗の注入 (`WillOnce` などで返す値を変える設定) を別のスレッドが消費するテストでは、そのスレッドを止めてから注入を変えます。
+
 ### 上限を超えたときの直し方
 
 待ちの上限を超えるのは、別のスレッドが mock の既定の委譲経由で実体の長い待ち処理 (`poll`、`accept`、`pthread_cond_wait` など) に入ったまま mock を破棄する場合です。  
