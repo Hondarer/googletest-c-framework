@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-11 17:36:59 JST
+最終更新日時: 2026-12-20 17:01:59 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261211-testfw-signature-memory-overview.md` (全体管理文書)、`261211-testfw-signature-memory-discussion.md` (検討用 Markdown)、`261211-testfw-signature-memory-lightadr.md` (簡易 ADR)。削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。 継続案件 261220-lab-vm-verification (BL-002、BL-003): `../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-overview.md` (全体管理文書)、`../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-discussion.md` (検討用 Markdown)、`../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-lightadr.md` (簡易 ADR)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。
 -->
 
@@ -24,8 +24,8 @@
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
 | BL-001 | 署名の計算で大きなライブラリを毎回読む CPU の時間と I/O | 検討時見送り | 中 | 未着手 |
-| BL-002 | Windows で管理者が追加した除外範囲を検出できない | 作業中に判明 | 低 | 未着手 |
-| BL-003 | porter のテストの子プロセスが 0.0.0.0 で待ち受け、Firewall の確認画面を出す | 作業中に判明 | 中 | 未着手 |
+| BL-002 | Windows で管理者が追加した除外範囲を検出できない | 作業中に判明 | 低 | 検討中 (継続案件 261220-lab-vm-verification) |
+| BL-003 | porter のテストの子プロセスが 0.0.0.0 で待ち受け、Firewall の確認画面を出す | 作業中に判明 | 中 | 検討中 (継続案件 261220-lab-vm-verification) |
 
 ## BL-001 署名の計算で大きなライブラリを毎回読む CPU の時間と I/O
 
@@ -58,6 +58,8 @@ Windows のテスト用ポートの空きの確認は、`127.0.0.1` への bind 
 
 2026-12-11 の事前の実験 (c-mod-sub-win、Windows 11) で、50000 から 50059 (`*` 付き) の番号への `127.0.0.1` の bind が、TCP と UDP の両方で成功しました。払い出しの候補 (20000 から 32767) と重ならない範囲だったため、今回の対策の範囲外としました。
 
+- **継続作業での経緯と対処**: 2026-12-20 17:01: 継続案件 261220-lab-vm-verification (全体管理文書 `../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-overview.md`) で、4 台の検証機での確認として検討を開始しました (状態: 検討中)。
+
 ### 影響範囲とリスク
 
 管理者が候補の範囲 (20000 から 32767) に除外範囲を追加した環境では、その番号を払い出すおそれがあります。払い出した番号でテストのサーバーが待ち受けを始めると、bind の失敗でテストが失敗します。
@@ -75,6 +77,8 @@ porter の結合テスト (`app/porter/test/src/integration/porterSendRecvTest/p
 ### 経緯と見送り理由
 
 2026-12-11 の P01 の確認 (c-mod-sub-win、Windows 11) で観測しました。既存の `porter-test.exe` を起動するテストでは確認画面は出ませんでしたが (判定済みのため)、同じ実行ファイルを新しい名前 `porter-test_p01e.exe` にコピーし、`unicast_bidir_n1` のサービス (`dst_addr1` が `0.0.0.0`) の受信側として起動したところ、UDP で `0.0.0.0:24710` に bind した時点で確認画面が出ました (ユーザーの目視と画面の写真。TCP の待ち受けはありません)。testfw の払い出しの方式の変更 (P01) とは別の問題で、porter のテストの待ち受けのアドレスは最終仕様で範囲外としたため、見送りました。
+
+- **継続作業での経緯と対処**: 2026-12-20 17:01: 継続案件 261220-lab-vm-verification (全体管理文書 `../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-overview.md`) で、4 台の検証機での確認として検討を開始しました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
