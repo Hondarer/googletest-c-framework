@@ -287,6 +287,30 @@ extern "C" int mock_sample_noreturn(const char *caller_file, int caller_line, co
 - 新しい mock が既存のテスト ビルド経路で参照される配置に置かれていること
 - モックごとの `makepart.mk` で変数追跡や `/bigobj` を個別に指定していないこと
 
+## mock ライブラリの恒久テスト
+
+mock ライブラリごとに、生成した呼び出し経路を確かめる恒久テストを 1 つ置きます。  
+テスト ディレクトリ名は `mock<ライブラリ名>Test` (例: `mockZlibTest`、`mockLibcTest`) とします。  
+この中に、未登録時、既定の `ON_CALL`、`EXPECT_CALL` による差し替えの各経路を検証する少数のケースをまとめます。
+
+Table: 恒久テストと API 表の分担
+
+| 確認の対象 | 確認する場所 |
+| --- | --- |
+| 全関数の名前と型 | API 表と、同じ表を展開する `exportTest` |
+| 実関数への委譲と差し替えの代表的な経路 | `mock<ライブラリ名>Test` |
+| 製品の動作 (mock による失敗の注入を含む) | 製品の各テスト |
+
+特定の関数の mock だけを確かめる専用のテストは残しません。  
+mock を追加または変更したときに関数ごとの動作を確かめた場合は、確認後に削除します。
+
+API 表を持たない mock では、表からの生成はありません。  
+恒久テストでは、未登録時、既定の `ON_CALL`、`EXPECT_CALL` による差し替えの各経路を、その mock の現在の実装どおりに確かめます。  
+未登録時や既定の `ON_CALL` が実関数ではなく偽の実装や固定値を返す mock では、その値を期待値とします。
+
+`framework/testfw` 配下のテストには `app/makepart.mk` が適用されません。  
+テストの `makepart.mk` で `LINK_TEST = 1` と mock ライブラリの `LIBSDIR` を指定します。
+
 ## app mock の弱リンク
 
 app の関数と同名のラッパーを提供する場合は、`testfw.h` の `MOCK_WEAK_IMPL` を使用します。  

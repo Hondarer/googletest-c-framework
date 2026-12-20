@@ -11,8 +11,13 @@
 #include <syslog.h>
 #include <unistd.h>
 
-/* syslog() の差し替え実装 */
-void syslog(int priority, const char *fmt, ...)
+/* syslog() の差し替え実装
+ *
+ * makefw は共有ライブラリを -fvisibility=hidden でビルドするため、
+ * LD_PRELOAD で差し替える syslog() だけを既定の公開範囲に戻す。
+ * see: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-visibility-function-attribute
+ */
+__attribute__((visibility("default"))) void syslog(int priority, const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt);
