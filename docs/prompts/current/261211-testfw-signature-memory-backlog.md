@@ -25,7 +25,7 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | 署名の計算で大きなライブラリを毎回読む CPU の時間と I/O | 検討時見送り | 中 | 未着手 |
 | BL-002 | Windows で管理者が追加した除外範囲を検出できない | 作業中に判明 | 低 | 未着手 (継続案件 261220-lab-vm-verification の G1 で事象を確認済み。対策は未着手) |
-| BL-003 | porter のテストの子プロセスが 0.0.0.0 で待ち受け、Firewall の確認画面を出す | 作業中に判明 | 中 | 検討中 (継続案件 261220-lab-vm-verification) |
+| BL-003 | porter のテストの子プロセスが 0.0.0.0 で待ち受け、Firewall の確認画面を出す | 作業中に判明 | 中 | 未着手 (継続案件 261220-lab-vm-verification の G1 で事象を確認済み。対策は未着手) |
 
 ## BL-001 署名の計算で大きなライブラリを毎回読む CPU の時間と I/O
 
@@ -82,7 +82,7 @@ porter の結合テスト (`app/porter/test/src/integration/porterSendRecvTest/p
 
 2026-12-11 の P01 の確認 (c-mod-sub-win、Windows 11) で観測しました。既存の `porter-test.exe` を起動するテストでは確認画面は出ませんでしたが (判定済みのため)、同じ実行ファイルを新しい名前 `porter-test_p01e.exe` にコピーし、`unicast_bidir_n1` のサービス (`dst_addr1` が `0.0.0.0`) の受信側として起動したところ、UDP で `0.0.0.0:24710` に bind した時点で確認画面が出ました (ユーザーの目視と画面の写真。TCP の待ち受けはありません)。testfw の払い出しの方式の変更 (P01) とは別の問題で、porter のテストの待ち受けのアドレスは最終仕様で範囲外としたため、見送りました。
 
-- **継続作業での経緯と対処**: 2026-12-20 17:01: 継続案件 261220-lab-vm-verification (全体管理文書 `../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-overview.md`) で、4 台の検証機での確認として検討を開始しました (状態: 検討中)。
+- **継続作業での経緯と対処**: 2026-12-20 17:01: 継続案件 261220-lab-vm-verification (全体管理文書 `../../../../../app/general/docs/prompts/current/261220-lab-vm-verification-overview.md`) で、4 台の検証機での確認として検討を開始しました (状態: 検討中)。 2026-12-21 17:38: 継続案件の G1 で、cmk-lab3 と cmk-lab4 で事象を確かめました。`porterSendRecvTest` の N 対 1 のテスト 1 件 (受信側の `porter-test.exe` が `0.0.0.0` で待ち受ける) を、ログオンしている利用者の対話のセッションで最初に実行すると、両方で確認画面 (「Do you want to allow public and private networks to access this app?」、アプリは porter-test、発行元は不明、初期の選択は Public だけ) が出ました。表示の時点で、Windows が受信の Block の規則 2 件 (TCP と UDP の「Query User」、Public) を作り、既定のまま Allow を押すと Allow に変わりました。テストは応答を待たずに成功しました。対策 (待ち受けのアドレスの見直し、または文書への記載) は未着手です (状態: 未着手)。
 
 ### 影響範囲とリスク
 
