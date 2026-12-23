@@ -65,6 +65,10 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, CreateEventW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreateEventW));
     ON_CALL(*this, WaitForMultipleObjects(_, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_WaitForMultipleObjects));
+    ON_CALL(*this, CreateWaitableTimerExW(_, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_CreateWaitableTimerExW));
+    ON_CALL(*this, SetWaitableTimer(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetWaitableTimer));
+    ON_CALL(*this, Sleep(_, _, _, _)).WillByDefault(Invoke(delegate_real_Sleep));
     ON_CALL(*this, SystemParametersInfoW(_, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_SystemParametersInfoW));
     ON_CALL(*this, GetPriorityClass(_, _, _, _)).WillByDefault(Invoke(delegate_real_GetPriorityClass));
@@ -162,6 +166,10 @@ void Mock_windows::switch_to_real_time()
         .WillByDefault(Invoke(delegate_real_QueryPerformanceFrequency));
 
     ON_CALL(*this, GetSystemTimeAsFileTime(_, _, _, _)).WillByDefault(Invoke(delegate_real_GetSystemTimeAsFileTime));
+    ON_CALL(*this, GetSystemTimePreciseAsFileTime(_, _, _, _))
+        .WillByDefault(Invoke(delegate_real_GetSystemTimePreciseAsFileTime));
+    ON_CALL(*this, QueryUnbiasedInterruptTimePrecise(_, _, _, _))
+        .WillByDefault(Invoke(delegate_real_QueryUnbiasedInterruptTimePrecise));
 }
 
 void Mock_windows::switch_to_mock_time()
@@ -172,6 +180,10 @@ void Mock_windows::switch_to_mock_time()
         .WillByDefault(Invoke(delegate_fake_QueryPerformanceFrequency));
 
     ON_CALL(*this, GetSystemTimeAsFileTime(_, _, _, _)).WillByDefault(Invoke(delegate_fake_GetSystemTimeAsFileTime));
+    ON_CALL(*this, GetSystemTimePreciseAsFileTime(_, _, _, _))
+        .WillByDefault(Invoke(delegate_fake_GetSystemTimePreciseAsFileTime));
+    ON_CALL(*this, QueryUnbiasedInterruptTimePrecise(_, _, _, _))
+        .WillByDefault(Invoke(delegate_fake_QueryUnbiasedInterruptTimePrecise));
 }
 
 Mock_windows::~Mock_windows()

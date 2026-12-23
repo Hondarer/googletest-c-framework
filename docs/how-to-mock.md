@@ -398,6 +398,8 @@ Table: Windows の時計 mock と fake delegate の動作
 |---|---|---|
 | `GetTickCount64()` | `mock_GetTickCount64()` | 0 を返す |
 | `GetSystemTimeAsFileTime()` | `mock_GetSystemTimeAsFileTime()` | 出力をゼロにする |
+| `GetSystemTimePreciseAsFileTime()` | `mock_GetSystemTimePreciseAsFileTime()` | 出力をゼロにする |
+| `QueryUnbiasedInterruptTimePrecise()` | `mock_QueryUnbiasedInterruptTimePrecise()` | 出力をゼロにする |
 | `QueryPerformanceCounter()` | `mock_QueryPerformanceCounter()` | カウンターを 0 にして成功を返す |
 | `QueryPerformanceFrequency()` | `mock_QueryPerformanceFrequency()` | 周波数を 1,000,000,000 [Hz] にして成功を返す |
 

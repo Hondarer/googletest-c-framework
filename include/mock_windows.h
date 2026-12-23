@@ -25,6 +25,8 @@ extern "C"
     extern BOOL mock_QueryPerformanceFrequency(const char *, const int, const char *, LARGE_INTEGER *);
     extern BOOL mock_QueryPerformanceCounter(const char *, const int, const char *, LARGE_INTEGER *);
     extern void mock_GetSystemTimeAsFileTime(const char *, const int, const char *, LPFILETIME);
+    extern void mock_GetSystemTimePreciseAsFileTime(const char *, const int, const char *, LPFILETIME);
+    extern void mock_QueryUnbiasedInterruptTimePrecise(const char *, const int, const char *, PULONGLONG);
     extern HANDLE mock_GetStdHandle(const char *, const int, const char *, DWORD);
     extern BOOL mock_GetConsoleMode(const char *, const int, const char *, HANDLE, LPDWORD);
     extern BOOL mock_GetConsoleScreenBufferInfo(const char *, const int, const char *, HANDLE,
@@ -77,6 +79,11 @@ extern "C"
     extern UINT mock_GetSystemDirectoryW(const char *, const int, const char *, LPWSTR, UINT);
     extern HANDLE mock_CreateEventW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES, BOOL, BOOL, LPCWSTR);
     extern DWORD mock_WaitForMultipleObjects(const char *, const int, const char *, DWORD, const HANDLE *, BOOL, DWORD);
+    extern HANDLE mock_CreateWaitableTimerExW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES, LPCWSTR,
+                                              DWORD, DWORD);
+    extern BOOL mock_SetWaitableTimer(const char *, const int, const char *, HANDLE, const LARGE_INTEGER *, LONG,
+                                      PTIMERAPCROUTINE, LPVOID, BOOL);
+    extern void mock_Sleep(const char *, const int, const char *, DWORD);
     extern BOOL mock_SystemParametersInfoW(const char *, const int, const char *, UINT, UINT, PVOID, UINT);
     extern DWORD mock_GetPriorityClass(const char *, const int, const char *, HANDLE);
     extern BOOL mock_SetProcessInformation(const char *, const int, const char *, HANDLE, PROCESS_INFORMATION_CLASS,
@@ -179,6 +186,10 @@ extern "C"
             #define QueryPerformanceCounter(counter) mock_QueryPerformanceCounter(__FILE__, __LINE__, __func__, counter)
             #define GetSystemTimeAsFileTime(file_time) \
                 mock_GetSystemTimeAsFileTime(__FILE__, __LINE__, __func__, file_time)
+            #define GetSystemTimePreciseAsFileTime(file_time) \
+                mock_GetSystemTimePreciseAsFileTime(__FILE__, __LINE__, __func__, file_time)
+            #define QueryUnbiasedInterruptTimePrecise(interrupt_time) \
+                mock_QueryUnbiasedInterruptTimePrecise(__FILE__, __LINE__, __func__, interrupt_time)
             #define GetStdHandle(std_handle) mock_GetStdHandle(__FILE__, __LINE__, __func__, std_handle)
             #define GetConsoleMode(console_handle, mode) \
                 mock_GetConsoleMode(__FILE__, __LINE__, __func__, console_handle, mode)
@@ -268,6 +279,12 @@ extern "C"
                 mock_CreateEventW(__FILE__, __LINE__, __func__, attributes, manual_reset, initial_state, name)
             #define WaitForMultipleObjects(count, handles, wait_all, milliseconds) \
                 mock_WaitForMultipleObjects(__FILE__, __LINE__, __func__, count, handles, wait_all, milliseconds)
+            #define CreateWaitableTimerExW(attributes, name, flags, desired_access) \
+                mock_CreateWaitableTimerExW(__FILE__, __LINE__, __func__, attributes, name, flags, desired_access)
+            #define SetWaitableTimer(timer, due_time, period, routine, routine_arg, resume) \
+                mock_SetWaitableTimer(__FILE__, __LINE__, __func__, timer, due_time, period, routine, routine_arg, \
+                                      resume)
+            #define Sleep(milliseconds) mock_Sleep(__FILE__, __LINE__, __func__, milliseconds)
             #define SystemParametersInfoW(action, param, pv_param, win_ini) \
                 mock_SystemParametersInfoW(__FILE__, __LINE__, __func__, action, param, pv_param, win_ini)
             #define GetPriorityClass(process) mock_GetPriorityClass(__FILE__, __LINE__, __func__, process)
@@ -431,6 +448,10 @@ extern BOOL delegate_real_QueryPerformanceCounter(const char *, const int, const
 extern BOOL delegate_fake_QueryPerformanceCounter(const char *, const int, const char *, LARGE_INTEGER *);
 extern void delegate_real_GetSystemTimeAsFileTime(const char *, const int, const char *, LPFILETIME);
 extern void delegate_fake_GetSystemTimeAsFileTime(const char *, const int, const char *, LPFILETIME);
+extern void delegate_real_GetSystemTimePreciseAsFileTime(const char *, const int, const char *, LPFILETIME);
+extern void delegate_fake_GetSystemTimePreciseAsFileTime(const char *, const int, const char *, LPFILETIME);
+extern void delegate_real_QueryUnbiasedInterruptTimePrecise(const char *, const int, const char *, PULONGLONG);
+extern void delegate_fake_QueryUnbiasedInterruptTimePrecise(const char *, const int, const char *, PULONGLONG);
 extern HANDLE delegate_real_GetStdHandle(const char *, const int, const char *, DWORD);
 extern BOOL delegate_real_GetConsoleMode(const char *, const int, const char *, HANDLE, LPDWORD);
 extern BOOL delegate_real_GetConsoleScreenBufferInfo(const char *, const int, const char *, HANDLE,
@@ -492,6 +513,11 @@ extern HANDLE delegate_real_CreateEventW(const char *, const int, const char *, 
                                          LPCWSTR);
 extern DWORD delegate_real_WaitForMultipleObjects(const char *, const int, const char *, DWORD, const HANDLE *, BOOL,
                                                   DWORD);
+extern HANDLE delegate_real_CreateWaitableTimerExW(const char *, const int, const char *, LPSECURITY_ATTRIBUTES,
+                                                   LPCWSTR, DWORD, DWORD);
+extern BOOL delegate_real_SetWaitableTimer(const char *, const int, const char *, HANDLE, const LARGE_INTEGER *, LONG,
+                                           PTIMERAPCROUTINE, LPVOID, BOOL);
+extern void delegate_real_Sleep(const char *, const int, const char *, DWORD);
 extern BOOL delegate_real_SystemParametersInfoW(const char *, const int, const char *, UINT, UINT, PVOID, UINT);
 extern DWORD delegate_real_GetPriorityClass(const char *, const int, const char *, HANDLE);
 extern BOOL delegate_real_SetProcessInformation(const char *, const int, const char *, HANDLE,
@@ -593,6 +619,8 @@ class Mock_windows
     MOCK_METHOD(BOOL, QueryPerformanceFrequency, (const char *, const int, const char *, LARGE_INTEGER *));
     MOCK_METHOD(BOOL, QueryPerformanceCounter, (const char *, const int, const char *, LARGE_INTEGER *));
     MOCK_METHOD(void, GetSystemTimeAsFileTime, (const char *, const int, const char *, LPFILETIME));
+    MOCK_METHOD(void, GetSystemTimePreciseAsFileTime, (const char *, const int, const char *, LPFILETIME));
+    MOCK_METHOD(void, QueryUnbiasedInterruptTimePrecise, (const char *, const int, const char *, PULONGLONG));
     MOCK_METHOD(HANDLE, GetStdHandle, (const char *, const int, const char *, DWORD));
     MOCK_METHOD(BOOL, GetConsoleMode, (const char *, const int, const char *, HANDLE, LPDWORD));
     MOCK_METHOD(BOOL, GetConsoleScreenBufferInfo,
@@ -654,6 +682,12 @@ class Mock_windows
                 (const char *, const int, const char *, LPSECURITY_ATTRIBUTES, BOOL, BOOL, LPCWSTR));
     MOCK_METHOD(DWORD, WaitForMultipleObjects,
                 (const char *, const int, const char *, DWORD, const HANDLE *, BOOL, DWORD));
+    MOCK_METHOD(HANDLE, CreateWaitableTimerExW,
+                (const char *, const int, const char *, LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD, DWORD));
+    MOCK_METHOD(BOOL, SetWaitableTimer,
+                (const char *, const int, const char *, HANDLE, const LARGE_INTEGER *, LONG, PTIMERAPCROUTINE, LPVOID,
+                 BOOL));
+    MOCK_METHOD(void, Sleep, (const char *, const int, const char *, DWORD));
     MOCK_METHOD(BOOL, SystemParametersInfoW, (const char *, const int, const char *, UINT, UINT, PVOID, UINT));
     MOCK_METHOD(DWORD, GetPriorityClass, (const char *, const int, const char *, HANDLE));
     MOCK_METHOD(BOOL, SetProcessInformation,
