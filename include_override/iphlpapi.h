@@ -7,6 +7,10 @@
          * see: https://learn.microsoft.com/en-us/windows/win32/api/iptypes/ns-iptypes-ip_adapter_addresses_lh
          */
         #include <winsock2.h>
+        /* netioapi.h は、ws2ipdef.h を取り込んだ後でだけ MIB_IPINTERFACE_ROW などを宣言する。
+         * see: https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getipinterfaceentry
+         */
+        #include <ws2tcpip.h>
         #pragma push_macro("_WINSOCK2API_")
         #ifndef _WINSOCK2API_
             #define _WINSOCK2API_
