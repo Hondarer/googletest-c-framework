@@ -154,6 +154,29 @@ Mock_windows::Mock_windows()
         .WillByDefault(Invoke(delegate_real_StartServiceCtrlDispatcherW));
     ON_CALL(*this, WTSGetActiveConsoleSessionId(_, _, _))
         .WillByDefault(Invoke(delegate_real_WTSGetActiveConsoleSessionId));
+    ON_CALL(*this, CreateNamedPipeW(_, _, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_CreateNamedPipeW));
+    ON_CALL(*this, GetNamedPipeInfo(_, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetNamedPipeInfo));
+    ON_CALL(*this, ImpersonateNamedPipeClient(_, _, _, _))
+        .WillByDefault(Invoke(delegate_real_ImpersonateNamedPipeClient));
+    ON_CALL(*this, RevertToSelf(_, _, _)).WillByDefault(Invoke(delegate_real_RevertToSelf));
+    ON_CALL(*this, SetThreadToken(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetThreadToken));
+    ON_CALL(*this, CreateWellKnownSid(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreateWellKnownSid));
+    ON_CALL(*this, InitializeAcl(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_InitializeAcl));
+    ON_CALL(*this, AddAccessAllowedAce(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_AddAccessAllowedAce));
+    ON_CALL(*this, SetSecurityDescriptorDacl(_, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_SetSecurityDescriptorDacl));
+    ON_CALL(*this, SetSecurityDescriptorControl(_, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_SetSecurityDescriptorControl));
+    ON_CALL(*this, SetSecurityDescriptorOwner(_, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_SetSecurityDescriptorOwner));
+    ON_CALL(*this, GetSecurityDescriptorControl(_, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_GetSecurityDescriptorControl));
+    ON_CALL(*this, GetAce(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetAce));
+    ON_CALL(*this, LocalFree(_, _, _, _)).WillByDefault(Invoke(delegate_real_LocalFree));
+    ON_CALL(*this, RegisterEventSourceW(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_RegisterEventSourceW));
+    ON_CALL(*this, ReportEventW(_, _, _, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ReportEventW));
+    ON_CALL(*this, DeregisterEventSource(_, _, _, _)).WillByDefault(Invoke(delegate_real_DeregisterEventSource));
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_windows);
 }

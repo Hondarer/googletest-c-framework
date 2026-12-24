@@ -173,6 +173,31 @@ extern "C"
     extern BOOL mock_ChangeServiceConfig2W(const char *, const int, const char *, SC_HANDLE, DWORD, LPVOID);
     extern BOOL mock_StartServiceCtrlDispatcherW(const char *, const int, const char *, const SERVICE_TABLE_ENTRYW *);
     extern DWORD mock_WTSGetActiveConsoleSessionId(const char *, const int, const char *);
+    extern HANDLE mock_CreateNamedPipeW(const char *, const int, const char *, LPCWSTR, DWORD, DWORD, DWORD, DWORD,
+                                        DWORD, DWORD, LPSECURITY_ATTRIBUTES);
+    extern BOOL mock_GetNamedPipeInfo(const char *, const int, const char *, HANDLE, LPDWORD, LPDWORD, LPDWORD,
+                                      LPDWORD);
+    extern BOOL mock_ImpersonateNamedPipeClient(const char *, const int, const char *, HANDLE);
+    extern BOOL mock_RevertToSelf(const char *, const int, const char *);
+    extern BOOL mock_SetThreadToken(const char *, const int, const char *, PHANDLE, HANDLE);
+    extern BOOL mock_CreateWellKnownSid(const char *, const int, const char *, WELL_KNOWN_SID_TYPE, PSID, PSID,
+                                        LPDWORD);
+    extern BOOL mock_InitializeAcl(const char *, const int, const char *, PACL, DWORD, DWORD);
+    extern BOOL mock_AddAccessAllowedAce(const char *, const int, const char *, PACL, DWORD, DWORD, PSID);
+    extern BOOL mock_SetSecurityDescriptorDacl(const char *, const int, const char *, PSECURITY_DESCRIPTOR, BOOL, PACL,
+                                               BOOL);
+    extern BOOL mock_SetSecurityDescriptorControl(const char *, const int, const char *, PSECURITY_DESCRIPTOR,
+                                                  SECURITY_DESCRIPTOR_CONTROL, SECURITY_DESCRIPTOR_CONTROL);
+    extern BOOL mock_SetSecurityDescriptorOwner(const char *, const int, const char *, PSECURITY_DESCRIPTOR, PSID,
+                                                BOOL);
+    extern BOOL mock_GetSecurityDescriptorControl(const char *, const int, const char *, PSECURITY_DESCRIPTOR,
+                                                  PSECURITY_DESCRIPTOR_CONTROL, LPDWORD);
+    extern BOOL mock_GetAce(const char *, const int, const char *, PACL, DWORD, LPVOID *);
+    extern HLOCAL mock_LocalFree(const char *, const int, const char *, HLOCAL);
+    extern HANDLE mock_RegisterEventSourceW(const char *, const int, const char *, LPCWSTR, LPCWSTR);
+    extern BOOL mock_ReportEventW(const char *, const int, const char *, HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
+                                  LPCWSTR *, LPVOID);
+    extern BOOL mock_DeregisterEventSource(const char *, const int, const char *, HANDLE);
 
         #ifdef __cplusplus
 }
@@ -435,6 +460,42 @@ extern "C"
             #define StartServiceCtrlDispatcherW(service_start_table) \
                 mock_StartServiceCtrlDispatcherW(__FILE__, __LINE__, __func__, service_start_table)
             #define WTSGetActiveConsoleSessionId() mock_WTSGetActiveConsoleSessionId(__FILE__, __LINE__, __func__)
+            #define CreateNamedPipeW(name, open_mode, pipe_mode, max_instances, out_buffer_size, in_buffer_size, \
+                                     default_timeout, security_attributes) \
+                mock_CreateNamedPipeW(__FILE__, __LINE__, __func__, name, open_mode, pipe_mode, max_instances, \
+                                      out_buffer_size, in_buffer_size, default_timeout, security_attributes)
+            #define GetNamedPipeInfo(pipe, flags, out_buffer_size, in_buffer_size, max_instances) \
+                mock_GetNamedPipeInfo(__FILE__, __LINE__, __func__, pipe, flags, out_buffer_size, in_buffer_size, \
+                                      max_instances)
+            #define ImpersonateNamedPipeClient(pipe) mock_ImpersonateNamedPipeClient(__FILE__, __LINE__, __func__, pipe)
+            #define RevertToSelf()                   mock_RevertToSelf(__FILE__, __LINE__, __func__)
+            #define SetThreadToken(thread, token)    mock_SetThreadToken(__FILE__, __LINE__, __func__, thread, token)
+            #define CreateWellKnownSid(type, domain_sid, sid, sid_size) \
+                mock_CreateWellKnownSid(__FILE__, __LINE__, __func__, type, domain_sid, sid, sid_size)
+            #define InitializeAcl(acl, acl_size, acl_revision) \
+                mock_InitializeAcl(__FILE__, __LINE__, __func__, acl, acl_size, acl_revision)
+            #define AddAccessAllowedAce(acl, ace_revision, access_mask, sid) \
+                mock_AddAccessAllowedAce(__FILE__, __LINE__, __func__, acl, ace_revision, access_mask, sid)
+            #define SetSecurityDescriptorDacl(security_descriptor, dacl_present, dacl, dacl_defaulted) \
+                mock_SetSecurityDescriptorDacl(__FILE__, __LINE__, __func__, security_descriptor, dacl_present, dacl, \
+                                               dacl_defaulted)
+            #define SetSecurityDescriptorControl(security_descriptor, control_bits_of_interest, control_bits_to_set) \
+                mock_SetSecurityDescriptorControl(__FILE__, __LINE__, __func__, security_descriptor, \
+                                                  control_bits_of_interest, control_bits_to_set)
+            #define SetSecurityDescriptorOwner(security_descriptor, owner, owner_defaulted) \
+                mock_SetSecurityDescriptorOwner(__FILE__, __LINE__, __func__, security_descriptor, owner, \
+                                                owner_defaulted)
+            #define GetSecurityDescriptorControl(security_descriptor, control, revision) \
+                mock_GetSecurityDescriptorControl(__FILE__, __LINE__, __func__, security_descriptor, control, revision)
+            #define GetAce(acl, ace_index, ace) mock_GetAce(__FILE__, __LINE__, __func__, acl, ace_index, ace)
+            #define LocalFree(memory)           mock_LocalFree(__FILE__, __LINE__, __func__, memory)
+            #define RegisterEventSourceW(unc_server_name, source_name) \
+                mock_RegisterEventSourceW(__FILE__, __LINE__, __func__, unc_server_name, source_name)
+            #define ReportEventW(event_log, type, category, event_id, user_sid, string_count, data_size, strings, \
+                                 raw_data) \
+                mock_ReportEventW(__FILE__, __LINE__, __func__, event_log, type, category, event_id, user_sid, \
+                                  string_count, data_size, strings, raw_data)
+            #define DeregisterEventSource(event_log) mock_DeregisterEventSource(__FILE__, __LINE__, __func__, event_log)
 
         #else // _IN_OVERRIDE_HEADER_WINDOWS_H
 
@@ -611,6 +672,31 @@ extern BOOL delegate_real_ChangeServiceConfig2W(const char *, const int, const c
 extern BOOL delegate_real_StartServiceCtrlDispatcherW(const char *, const int, const char *,
                                                       const SERVICE_TABLE_ENTRYW *);
 extern DWORD delegate_real_WTSGetActiveConsoleSessionId(const char *, const int, const char *);
+extern HANDLE delegate_real_CreateNamedPipeW(const char *, const int, const char *, LPCWSTR, DWORD, DWORD, DWORD, DWORD,
+                                             DWORD, DWORD, LPSECURITY_ATTRIBUTES);
+extern BOOL delegate_real_GetNamedPipeInfo(const char *, const int, const char *, HANDLE, LPDWORD, LPDWORD, LPDWORD,
+                                           LPDWORD);
+extern BOOL delegate_real_ImpersonateNamedPipeClient(const char *, const int, const char *, HANDLE);
+extern BOOL delegate_real_RevertToSelf(const char *, const int, const char *);
+extern BOOL delegate_real_SetThreadToken(const char *, const int, const char *, PHANDLE, HANDLE);
+extern BOOL delegate_real_CreateWellKnownSid(const char *, const int, const char *, WELL_KNOWN_SID_TYPE, PSID, PSID,
+                                             LPDWORD);
+extern BOOL delegate_real_InitializeAcl(const char *, const int, const char *, PACL, DWORD, DWORD);
+extern BOOL delegate_real_AddAccessAllowedAce(const char *, const int, const char *, PACL, DWORD, DWORD, PSID);
+extern BOOL delegate_real_SetSecurityDescriptorDacl(const char *, const int, const char *, PSECURITY_DESCRIPTOR, BOOL,
+                                                    PACL, BOOL);
+extern BOOL delegate_real_SetSecurityDescriptorControl(const char *, const int, const char *, PSECURITY_DESCRIPTOR,
+                                                       SECURITY_DESCRIPTOR_CONTROL, SECURITY_DESCRIPTOR_CONTROL);
+extern BOOL delegate_real_SetSecurityDescriptorOwner(const char *, const int, const char *, PSECURITY_DESCRIPTOR, PSID,
+                                                     BOOL);
+extern BOOL delegate_real_GetSecurityDescriptorControl(const char *, const int, const char *, PSECURITY_DESCRIPTOR,
+                                                       PSECURITY_DESCRIPTOR_CONTROL, LPDWORD);
+extern BOOL delegate_real_GetAce(const char *, const int, const char *, PACL, DWORD, LPVOID *);
+extern HLOCAL delegate_real_LocalFree(const char *, const int, const char *, HLOCAL);
+extern HANDLE delegate_real_RegisterEventSourceW(const char *, const int, const char *, LPCWSTR, LPCWSTR);
+extern BOOL delegate_real_ReportEventW(const char *, const int, const char *, HANDLE, WORD, WORD, DWORD, PSID, WORD,
+                                       DWORD, LPCWSTR *, LPVOID);
+extern BOOL delegate_real_DeregisterEventSource(const char *, const int, const char *, HANDLE);
 
 class Mock_windows
 {
@@ -787,6 +873,34 @@ class Mock_windows
     MOCK_METHOD(BOOL, StartServiceCtrlDispatcherW,
                 (const char *, const int, const char *, const SERVICE_TABLE_ENTRYW *));
     MOCK_METHOD(DWORD, WTSGetActiveConsoleSessionId, (const char *, const int, const char *));
+    MOCK_METHOD(HANDLE, CreateNamedPipeW,
+                (const char *, const int, const char *, LPCWSTR, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD,
+                 LPSECURITY_ATTRIBUTES));
+    MOCK_METHOD(BOOL, GetNamedPipeInfo,
+                (const char *, const int, const char *, HANDLE, LPDWORD, LPDWORD, LPDWORD, LPDWORD));
+    MOCK_METHOD(BOOL, ImpersonateNamedPipeClient, (const char *, const int, const char *, HANDLE));
+    MOCK_METHOD(BOOL, RevertToSelf, (const char *, const int, const char *));
+    MOCK_METHOD(BOOL, SetThreadToken, (const char *, const int, const char *, PHANDLE, HANDLE));
+    MOCK_METHOD(BOOL, CreateWellKnownSid,
+                (const char *, const int, const char *, WELL_KNOWN_SID_TYPE, PSID, PSID, LPDWORD));
+    MOCK_METHOD(BOOL, InitializeAcl, (const char *, const int, const char *, PACL, DWORD, DWORD));
+    MOCK_METHOD(BOOL, AddAccessAllowedAce, (const char *, const int, const char *, PACL, DWORD, DWORD, PSID));
+    MOCK_METHOD(BOOL, SetSecurityDescriptorDacl,
+                (const char *, const int, const char *, PSECURITY_DESCRIPTOR, BOOL, PACL, BOOL));
+    MOCK_METHOD(BOOL, SetSecurityDescriptorControl,
+                (const char *, const int, const char *, PSECURITY_DESCRIPTOR, SECURITY_DESCRIPTOR_CONTROL,
+                 SECURITY_DESCRIPTOR_CONTROL));
+    MOCK_METHOD(BOOL, SetSecurityDescriptorOwner,
+                (const char *, const int, const char *, PSECURITY_DESCRIPTOR, PSID, BOOL));
+    MOCK_METHOD(BOOL, GetSecurityDescriptorControl,
+                (const char *, const int, const char *, PSECURITY_DESCRIPTOR, PSECURITY_DESCRIPTOR_CONTROL, LPDWORD));
+    MOCK_METHOD(BOOL, GetAce, (const char *, const int, const char *, PACL, DWORD, LPVOID *));
+    MOCK_METHOD(HLOCAL, LocalFree, (const char *, const int, const char *, HLOCAL));
+    MOCK_METHOD(HANDLE, RegisterEventSourceW, (const char *, const int, const char *, LPCWSTR, LPCWSTR));
+    MOCK_METHOD(BOOL, ReportEventW,
+                (const char *, const int, const char *, HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD, LPCWSTR *,
+                 LPVOID));
+    MOCK_METHOD(BOOL, DeregisterEventSource, (const char *, const int, const char *, HANDLE));
 
     void switch_to_real_time();
     void switch_to_mock_time();
