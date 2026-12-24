@@ -100,6 +100,8 @@ extern "C"
                                    DWORD, DWORD, HANDLE);
     extern BOOL mock_GetFileInformationByHandleEx(const char *, const int, const char *, HANDLE,
                                                   FILE_INFO_BY_HANDLE_CLASS, LPVOID, DWORD);
+    extern BOOL mock_SetFileInformationByHandle(const char *, const int, const char *, HANDLE,
+                                                FILE_INFO_BY_HANDLE_CLASS, LPVOID, DWORD);
     extern BOOL mock_GetFileInformationByHandle(const char *, const int, const char *, HANDLE,
                                                 LPBY_HANDLE_FILE_INFORMATION);
     extern DWORD mock_GetFullPathNameW(const char *, const int, const char *, LPCWSTR, DWORD, LPWSTR, LPWSTR *);
@@ -335,6 +337,9 @@ extern "C"
             #define GetFileInformationByHandleEx(file_handle, information_class, information, buffer_size) \
                 mock_GetFileInformationByHandleEx(__FILE__, __LINE__, __func__, file_handle, information_class, \
                                                   information, buffer_size)
+            #define SetFileInformationByHandle(file_handle, information_class, information, buffer_size) \
+                mock_SetFileInformationByHandle(__FILE__, __LINE__, __func__, file_handle, information_class, \
+                                                information, buffer_size)
             #define GetFileInformationByHandle(file_handle, file_information) \
                 mock_GetFileInformationByHandle(__FILE__, __LINE__, __func__, file_handle, file_information)
             #define GetFullPathNameW(file_name, buffer_length, buffer, file_part) \
@@ -595,6 +600,8 @@ extern HANDLE delegate_real_CreateFileW(const char *, const int, const char *, L
                                         LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 extern BOOL delegate_real_GetFileInformationByHandleEx(const char *, const int, const char *, HANDLE,
                                                        FILE_INFO_BY_HANDLE_CLASS, LPVOID, DWORD);
+extern BOOL delegate_real_SetFileInformationByHandle(const char *, const int, const char *, HANDLE,
+                                                     FILE_INFO_BY_HANDLE_CLASS, LPVOID, DWORD);
 extern BOOL delegate_real_GetFileInformationByHandle(const char *, const int, const char *, HANDLE,
                                                      LPBY_HANDLE_FILE_INFORMATION);
 extern DWORD delegate_real_GetFullPathNameW(const char *, const int, const char *, LPCWSTR, DWORD, LPWSTR, LPWSTR *);
@@ -790,6 +797,8 @@ class Mock_windows
                 (const char *, const int, const char *, LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD,
                  HANDLE));
     MOCK_METHOD(BOOL, GetFileInformationByHandleEx,
+                (const char *, const int, const char *, HANDLE, FILE_INFO_BY_HANDLE_CLASS, LPVOID, DWORD));
+    MOCK_METHOD(BOOL, SetFileInformationByHandle,
                 (const char *, const int, const char *, HANDLE, FILE_INFO_BY_HANDLE_CLASS, LPVOID, DWORD));
     MOCK_METHOD(BOOL, GetFileInformationByHandle,
                 (const char *, const int, const char *, HANDLE, LPBY_HANDLE_FILE_INFORMATION));

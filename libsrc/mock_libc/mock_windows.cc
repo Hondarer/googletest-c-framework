@@ -85,6 +85,8 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, CreateFileW(_, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_CreateFileW));
     ON_CALL(*this, GetFileInformationByHandleEx(_, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetFileInformationByHandleEx));
+    ON_CALL(*this, SetFileInformationByHandle(_, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_SetFileInformationByHandle));
     ON_CALL(*this, GetFileInformationByHandle(_, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_GetFileInformationByHandle));
     ON_CALL(*this, GetFullPathNameW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetFullPathNameW));
