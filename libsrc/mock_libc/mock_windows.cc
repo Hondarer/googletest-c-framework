@@ -179,6 +179,13 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, RegisterEventSourceW(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_RegisterEventSourceW));
     ON_CALL(*this, ReportEventW(_, _, _, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ReportEventW));
     ON_CALL(*this, DeregisterEventSource(_, _, _, _)).WillByDefault(Invoke(delegate_real_DeregisterEventSource));
+    ON_CALL(*this, RegCreateKeyExW(_, _, _, _, _, _, _, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_RegCreateKeyExW));
+    ON_CALL(*this, RegSetValueExW(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_RegSetValueExW));
+    ON_CALL(*this, RegGetValueW(_, _, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_RegGetValueW));
+    ON_CALL(*this, RegCloseKey(_, _, _, _)).WillByDefault(Invoke(delegate_real_RegCloseKey));
+    ON_CALL(*this, RaiseFailFastException(_, _, _, _, _, _))
+        .WillByDefault(Invoke(delegate_real_RaiseFailFastException));
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_windows);
 }

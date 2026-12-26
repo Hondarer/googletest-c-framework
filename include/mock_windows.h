@@ -200,6 +200,14 @@ extern "C"
     extern BOOL mock_ReportEventW(const char *, const int, const char *, HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
                                   LPCWSTR *, LPVOID);
     extern BOOL mock_DeregisterEventSource(const char *, const int, const char *, HANDLE);
+    extern LSTATUS mock_RegCreateKeyExW(const char *, const int, const char *, HKEY, LPCWSTR, DWORD, LPWSTR, DWORD,
+                                        REGSAM, const LPSECURITY_ATTRIBUTES, PHKEY, LPDWORD);
+    extern LSTATUS mock_RegSetValueExW(const char *, const int, const char *, HKEY, LPCWSTR, DWORD, DWORD, const BYTE *,
+                                       DWORD);
+    extern LSTATUS mock_RegGetValueW(const char *, const int, const char *, HKEY, LPCWSTR, LPCWSTR, DWORD, LPDWORD,
+                                     PVOID, LPDWORD);
+    extern LSTATUS mock_RegCloseKey(const char *, const int, const char *, HKEY);
+    extern void mock_RaiseFailFastException(const char *, const int, const char *, PEXCEPTION_RECORD, PCONTEXT, DWORD);
 
         #ifdef __cplusplus
 }
@@ -501,6 +509,17 @@ extern "C"
                 mock_ReportEventW(__FILE__, __LINE__, __func__, event_log, type, category, event_id, user_sid, \
                                   string_count, data_size, strings, raw_data)
             #define DeregisterEventSource(event_log) mock_DeregisterEventSource(__FILE__, __LINE__, __func__, event_log)
+            #define RegCreateKeyExW(key, sub_key, reserved, class_name, options, desired, security_attributes, \
+                                    result_key, disposition) \
+                mock_RegCreateKeyExW(__FILE__, __LINE__, __func__, key, sub_key, reserved, class_name, options, \
+                                     desired, security_attributes, result_key, disposition)
+            #define RegSetValueExW(key, value_name, reserved, type, data, data_size) \
+                mock_RegSetValueExW(__FILE__, __LINE__, __func__, key, value_name, reserved, type, data, data_size)
+            #define RegGetValueW(key, sub_key, value_name, flags, type, data, data_size) \
+                mock_RegGetValueW(__FILE__, __LINE__, __func__, key, sub_key, value_name, flags, type, data, data_size)
+            #define RegCloseKey(key) mock_RegCloseKey(__FILE__, __LINE__, __func__, key)
+            #define RaiseFailFastException(exception_record, context_record, flags) \
+                mock_RaiseFailFastException(__FILE__, __LINE__, __func__, exception_record, context_record, flags)
 
         #else // _IN_OVERRIDE_HEADER_WINDOWS_H
 
@@ -704,6 +723,15 @@ extern HANDLE delegate_real_RegisterEventSourceW(const char *, const int, const 
 extern BOOL delegate_real_ReportEventW(const char *, const int, const char *, HANDLE, WORD, WORD, DWORD, PSID, WORD,
                                        DWORD, LPCWSTR *, LPVOID);
 extern BOOL delegate_real_DeregisterEventSource(const char *, const int, const char *, HANDLE);
+extern LSTATUS delegate_real_RegCreateKeyExW(const char *, const int, const char *, HKEY, LPCWSTR, DWORD, LPWSTR, DWORD,
+                                             REGSAM, const LPSECURITY_ATTRIBUTES, PHKEY, LPDWORD);
+extern LSTATUS delegate_real_RegSetValueExW(const char *, const int, const char *, HKEY, LPCWSTR, DWORD, DWORD,
+                                            const BYTE *, DWORD);
+extern LSTATUS delegate_real_RegGetValueW(const char *, const int, const char *, HKEY, LPCWSTR, LPCWSTR, DWORD, LPDWORD,
+                                          PVOID, LPDWORD);
+extern LSTATUS delegate_real_RegCloseKey(const char *, const int, const char *, HKEY);
+extern void delegate_real_RaiseFailFastException(const char *, const int, const char *, PEXCEPTION_RECORD, PCONTEXT,
+                                                 DWORD);
 
 class Mock_windows
 {
@@ -910,6 +938,16 @@ class Mock_windows
                 (const char *, const int, const char *, HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD, LPCWSTR *,
                  LPVOID));
     MOCK_METHOD(BOOL, DeregisterEventSource, (const char *, const int, const char *, HANDLE));
+    MOCK_METHOD(LSTATUS, RegCreateKeyExW,
+                (const char *, const int, const char *, HKEY, LPCWSTR, DWORD, LPWSTR, DWORD, REGSAM,
+                 const LPSECURITY_ATTRIBUTES, PHKEY, LPDWORD));
+    MOCK_METHOD(LSTATUS, RegSetValueExW,
+                (const char *, const int, const char *, HKEY, LPCWSTR, DWORD, DWORD, const BYTE *, DWORD));
+    MOCK_METHOD(LSTATUS, RegGetValueW,
+                (const char *, const int, const char *, HKEY, LPCWSTR, LPCWSTR, DWORD, LPDWORD, PVOID, LPDWORD));
+    MOCK_METHOD(LSTATUS, RegCloseKey, (const char *, const int, const char *, HKEY));
+    MOCK_METHOD(void, RaiseFailFastException,
+                (const char *, const int, const char *, PEXCEPTION_RECORD, PCONTEXT, DWORD));
 
     void switch_to_real_time();
     void switch_to_mock_time();
