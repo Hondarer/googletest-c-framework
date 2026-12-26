@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-20 04:20:00 JST
+最終更新日時: 2026-12-26 10:10:12 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `../../../../../app/cplat/docs/prompts/current/261215-cplat-line-buffer-backlog.md` (BL-001)
@@ -17,7 +17,7 @@
 
 検討用 Markdown の版: 4
 
-状態: 実装待ち (第 2 ゲート通過。実装の順序は、承認済みの案件の中から並行の制約を守って決める)
+状態: 成果物の承認待ち (第 3 ゲートは、全案件をまとめて提示する)
 
 ## 作業 WBS と進捗管理
 
@@ -38,13 +38,13 @@
     - ✅ 3.1. 最終仕様 (`261217-testfw-mock-teardown-race-design.md`) の作成 (呼び出し口の変種の調査は kiro-cli で完了。手書き 1,269 か所、マクロの展開を含め 2,073 か所。Q-008 から Q-011 の回答を反映して作成)
     - ✅ 3.2. 受入条件と整合性の確認 (A-1 から A-7。簡易 ADR の LADR-001 から LADR-011 と一致)
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
-- 🔁️ 4. 承認された最終仕様に従った作業の実施
+- ✅ 4. 承認された最終仕様に従った作業の実施
     - ✅ 4.1. 共通の仕組みの実装と単体テスト (移行の間だけの切り替えを含む。framework/testfw) (kiro-cli に委譲。`--trust-all-tools` で起動)。`mockInstanceTest` は WSL と Windows で 10 件成功
     - ✅ 4.2. testfw の mock の呼び出し口の移行と、生成マクロのヘッダーの削除 (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。testfw の `make` と `make test` は WSL と Windows で成功
     - ✅ 4.3. cplat の mock とテストの移行 (`endpointTest`、`ipcClientTest` の 6 つのテストを含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。移行はコミット済み。Windows でのビルドとテストは成功。受入条件 A-1 (16 並列、各 4,000 回) は異常終了 0 件
     - ✅ 4.4. porter と、calc、cjson、lua、sqlite、zlib、openssl の mock の移行 (戻らない関数を含む) (GPT-6.3-Astra に委譲。`--dangerously-bypass-approvals-and-sandbox` で起動)。WSL の局所テストは成功。Windows でのビルドとテストも成功
     - ✅ 4.5. 全体のテストによる待ちの洗い出しと、該当するテストの修正 (WSL と Windows) (WSL と Windows の全体のテストで、待ちの報告は 0 件。Windows の 1 回目で負荷により失敗した cplat の時間の判定のテスト 2 件は [BL-001](261217-testfw-mock-teardown-race-backlog.md#bl-001-cplat-の時間の判定のテストが全体テストの負荷の下で失敗する)。再実行では、未実行だった 11 の app を含めて最後まで実行し、mock の変更と関係のない porter のテスト 1 件の不具合 (初期化されないスロットの読み出し) を別の案件で修正)
-    - ⚠️ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行 (`include/mock_instance.h` の切り替えの節と分岐、`mockInstanceTest` の環境変数の補助と report_only のテスト 1 件を削除。mockInstanceTest は 9 件成功、`.warn` なし。`git grep TESTFW_MOCK_DRAIN_REPORT_ONLY` は、作業の記録 (`docs/prompts/`) を除いて 0 件。環境変数がないときの経路は変わらないため、ほかのテストは CI で確かめる。未確認: CI)
+    - ✅ 4.6. 移行の間だけの切り替えの除去と、局所テストの再実行 (`include/mock_instance.h` の切り替えの節と分岐、`mockInstanceTest` の環境変数の補助と report_only のテスト 1 件を削除。mockInstanceTest は 9 件成功、`.warn` なし。`git grep TESTFW_MOCK_DRAIN_REPORT_ONLY` は、作業の記録 (`docs/prompts/`) を除いて 0 件。環境変数がないときの経路は変わらないため、ほかのテストは CI 51829058256 などで成功)
     - ✅ 4.7. 文書とスキルの更新 (agy に委譲。`docs/how-to-mock.md` に「呼び出し口のガードと破棄の待ち」の節を新設し正本とした。`docs/mock-injection-technique.md`、`app/general/docs/testing-tutorial.md` の例を規則 A の形に改め、mock を作る 4 つのスキルの正本にガードの使用と正本の参照を追記。`include/mock_instance.h` のコメントは要件を満たしていたため変更なし。text_style_jp.py の指摘なし)
     - ✅ 4.8. 再現の条件での確認と、受入条件との照合、簡易 ADR の最終確認 (A-1: `ipcClientTest` を 16 並列、各 4,000 回で異常終了 0 件。A-2: Windows の `mockInstanceTest` は 4.6 の後に 9 件成功。A-3、A-5、A-6 は `git grep` で確認。A-4 は 4.5 の全体のテスト、A-7 は 4.7 で確認。簡易 ADR は LADR-005 に 7 つのテストを直した事実を追記し、ほかの決定は実施と一致)
     - ✅ 4.9. 残課題一覧の整理と、対策元 (cplat の行バッファーの案件の BL-001) の最終状態の記録 (残課題は BL-001 の 1 件で整理済み。対策元の BL-001 は対応済み)
@@ -136,6 +136,7 @@
 | 2026-12-20 03:14 | 4.8 の A-1 の結果 | WSL で `ipcClientTest` を 16 並列 (12/19 19:00 のビルド。移行の間だけの切り替えの環境変数を付けないため、4.6 で残した経路と同じ)、各 `--gtest_repeat=4000` で実行しました。16 プロセスすべてが終了コード 0 で、計 64,000 回の実行で失敗と異常終了は 0 件でした。A-3、A-5、A-6 は `git grep` で確かめ、該当は作業の記録とガードのマクロの定義だけでした |
 | 2026-12-20 04:20 | 4.8 の完了と 4.9 の着手 | Windows 側のセッションが、ルート d4e15fe1 で framework/testfw の `make` (3,110 秒) と `mockInstanceTest` の `make` と `make test` を、環境変数を付けずに実行しました (cl 19.50 x64)。9 件すべて成功し、警告と内容のある `.warn` はありませんでした。受入条件 A-1 から A-7 を満たしたため 4.8 を完了にし、残課題の整理に着手しました |
 | 2026-12-20 04:22 | 4.9 の完了 | 残課題一覧を整理済みにし (BL-001 の 1 件)、対策元の cplat の行バッファーの案件の BL-001 を対応済みにしました。第 3 ゲートは、ほかの案件と一緒に最後に一覧で提示します |
+| 2026-12-26 10:10 | 4.6 の CI での確認 | 切り替えを除いた後の版で、CI が両 OS とも成功している (直近は 51829058256)。4.6 を完了とし、第 3 ゲート待ちとした |
 
 ## 反映と検証の記録
 
