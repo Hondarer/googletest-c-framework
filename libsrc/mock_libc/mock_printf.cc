@@ -41,27 +41,25 @@ int mock_printf(const char *file, const int line, const char *func, TESTFW_PRINT
         mock_ret = delegate_real_printf(file, line, func, str);
     }
 
-    if (getTraceLevel() > TRACE_NONE)
+    if (getTraceLevel() > TRACE_NONE && str != nullptr)
     {
         size_t len = strlen(str);
-        char *trimmed_str = (char *)malloc(len + 1);
-        memcpy(trimmed_str, str, len + 1);
-        if (trimmed_str != nullptr)
+
+        // 記録の末尾で改行するため、文字列の末尾の改行は出力しない。
+        if (len > 0 && str[len - 1] == '\n')
         {
-            if (len > 0 && trimmed_str[len - 1] == '\n')
-            {
-                trimmed_str[len - 1] = '\0';
-            }
-            printf("  > printf %s", trimmed_str);
-            free(trimmed_str);
-            if (getTraceLevel() >= TRACE_DETAIL)
-            {
-                printf(" from %s:%d -> %d\n", file, line, mock_ret);
-            }
-            else
-            {
-                printf("\n");
-            }
+            --len;
+        }
+
+        printf("  > printf %.*s", (int)len, str);
+
+        if (getTraceLevel() >= TRACE_DETAIL)
+        {
+            printf(" from %s:%d -> %d\n", file, line, mock_ret);
+        }
+        else
+        {
+            printf("\n");
         }
     }
 
