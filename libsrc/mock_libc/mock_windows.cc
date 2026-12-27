@@ -93,6 +93,7 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, MoveFileExW(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_MoveFileExW));
     ON_CALL(*this, DeleteFileW(_, _, _, _)).WillByDefault(Invoke(delegate_real_DeleteFileW));
     ON_CALL(*this, GetFileAttributesExW(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetFileAttributesExW));
+    ON_CALL(*this, GetDiskFreeSpaceExW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetDiskFreeSpaceExW));
     ON_CALL(*this, SetServiceStatus(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetServiceStatus));
     ON_CALL(*this, SetConsoleCtrlHandler(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_SetConsoleCtrlHandler));
     ON_CALL(*this, GetConsoleCP(_, _, _)).WillByDefault(Invoke(delegate_real_GetConsoleCP));
@@ -139,6 +140,7 @@ Mock_windows::Mock_windows()
     ON_CALL(*this, PostQueuedCompletionStatus(_, _, _, _, _, _, _))
         .WillByDefault(Invoke(delegate_real_PostQueuedCompletionStatus));
     ON_CALL(*this, ConnectNamedPipe(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_ConnectNamedPipe));
+    ON_CALL(*this, DisconnectNamedPipe(_, _, _, _)).WillByDefault(Invoke(delegate_real_DisconnectNamedPipe));
     ON_CALL(*this, GetTempPathW(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetTempPathW));
     ON_CALL(*this, GetTempFileNameW(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_GetTempFileNameW));
     ON_CALL(*this, GetModuleHandleW(_, _, _, _)).WillByDefault(Invoke(delegate_real_GetModuleHandleW));

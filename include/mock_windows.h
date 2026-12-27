@@ -109,6 +109,8 @@ extern "C"
     extern BOOL mock_DeleteFileW(const char *, const int, const char *, LPCWSTR);
     extern BOOL mock_GetFileAttributesExW(const char *, const int, const char *, LPCWSTR, GET_FILEEX_INFO_LEVELS,
                                           LPVOID);
+    extern BOOL mock_GetDiskFreeSpaceExW(const char *, const int, const char *, LPCWSTR, PULARGE_INTEGER,
+                                         PULARGE_INTEGER, PULARGE_INTEGER);
     extern BOOL mock_SetServiceStatus(const char *, const int, const char *, SERVICE_STATUS_HANDLE, LPSERVICE_STATUS);
     extern BOOL mock_SetConsoleCtrlHandler(const char *, const int, const char *, PHANDLER_ROUTINE, BOOL);
     extern UINT mock_GetConsoleCP(const char *, const int, const char *);
@@ -157,6 +159,7 @@ extern "C"
     extern BOOL mock_PostQueuedCompletionStatus(const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR,
                                                 LPOVERLAPPED);
     extern BOOL mock_ConnectNamedPipe(const char *, const int, const char *, HANDLE, LPOVERLAPPED);
+    extern BOOL mock_DisconnectNamedPipe(const char *, const int, const char *, HANDLE);
     extern DWORD mock_GetTempPathW(const char *, const int, const char *, DWORD, LPWSTR);
     extern UINT mock_GetTempFileNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR);
     extern HMODULE mock_GetModuleHandleW(const char *, const int, const char *, LPCWSTR);
@@ -357,6 +360,9 @@ extern "C"
             #define DeleteFileW(file_name) mock_DeleteFileW(__FILE__, __LINE__, __func__, file_name)
             #define GetFileAttributesExW(file_name, info_level_id, file_information) \
                 mock_GetFileAttributesExW(__FILE__, __LINE__, __func__, file_name, info_level_id, file_information)
+            #define GetDiskFreeSpaceExW(directory_name, free_bytes_available, total_bytes, total_free_bytes) \
+                mock_GetDiskFreeSpaceExW(__FILE__, __LINE__, __func__, directory_name, free_bytes_available, \
+                                         total_bytes, total_free_bytes)
             #define SetServiceStatus(service_status_handle, service_status) \
                 mock_SetServiceStatus(__FILE__, __LINE__, __func__, service_status_handle, service_status)
             #define SetConsoleCtrlHandler(handler_routine, add) \
@@ -447,6 +453,7 @@ extern "C"
                                                 completion_key, overlapped)
             #define ConnectNamedPipe(named_pipe, overlapped) \
                 mock_ConnectNamedPipe(__FILE__, __LINE__, __func__, named_pipe, overlapped)
+            #define DisconnectNamedPipe(named_pipe) mock_DisconnectNamedPipe(__FILE__, __LINE__, __func__, named_pipe)
             #define GetTempPathW(buffer_length, buffer) \
                 mock_GetTempPathW(__FILE__, __LINE__, __func__, buffer_length, buffer)
             #define GetTempFileNameW(path_name, prefix_string, unique, temp_file_name) \
@@ -628,6 +635,8 @@ extern BOOL delegate_real_MoveFileExW(const char *, const int, const char *, LPC
 extern BOOL delegate_real_DeleteFileW(const char *, const int, const char *, LPCWSTR);
 extern BOOL delegate_real_GetFileAttributesExW(const char *, const int, const char *, LPCWSTR, GET_FILEEX_INFO_LEVELS,
                                                LPVOID);
+extern BOOL delegate_real_GetDiskFreeSpaceExW(const char *, const int, const char *, LPCWSTR, PULARGE_INTEGER,
+                                              PULARGE_INTEGER, PULARGE_INTEGER);
 extern BOOL delegate_real_SetServiceStatus(const char *, const int, const char *, SERVICE_STATUS_HANDLE,
                                            LPSERVICE_STATUS);
 extern BOOL delegate_real_SetConsoleCtrlHandler(const char *, const int, const char *, PHANDLER_ROUTINE, BOOL);
@@ -679,6 +688,7 @@ extern BOOL delegate_real_GetQueuedCompletionStatus(const char *, const int, con
 extern BOOL delegate_real_PostQueuedCompletionStatus(const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR,
                                                      LPOVERLAPPED);
 extern BOOL delegate_real_ConnectNamedPipe(const char *, const int, const char *, HANDLE, LPOVERLAPPED);
+extern BOOL delegate_real_DisconnectNamedPipe(const char *, const int, const char *, HANDLE);
 extern DWORD delegate_real_GetTempPathW(const char *, const int, const char *, DWORD, LPWSTR);
 extern UINT delegate_real_GetTempFileNameW(const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR);
 extern HMODULE delegate_real_GetModuleHandleW(const char *, const int, const char *, LPCWSTR);
@@ -835,6 +845,8 @@ class Mock_windows
     MOCK_METHOD(BOOL, DeleteFileW, (const char *, const int, const char *, LPCWSTR));
     MOCK_METHOD(BOOL, GetFileAttributesExW,
                 (const char *, const int, const char *, LPCWSTR, GET_FILEEX_INFO_LEVELS, LPVOID));
+    MOCK_METHOD(BOOL, GetDiskFreeSpaceExW,
+                (const char *, const int, const char *, LPCWSTR, PULARGE_INTEGER, PULARGE_INTEGER, PULARGE_INTEGER));
     MOCK_METHOD(BOOL, SetServiceStatus,
                 (const char *, const int, const char *, SERVICE_STATUS_HANDLE, LPSERVICE_STATUS));
     MOCK_METHOD(BOOL, SetConsoleCtrlHandler, (const char *, const int, const char *, PHANDLER_ROUTINE, BOOL));
@@ -890,6 +902,7 @@ class Mock_windows
     MOCK_METHOD(BOOL, PostQueuedCompletionStatus,
                 (const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR, LPOVERLAPPED));
     MOCK_METHOD(BOOL, ConnectNamedPipe, (const char *, const int, const char *, HANDLE, LPOVERLAPPED));
+    MOCK_METHOD(BOOL, DisconnectNamedPipe, (const char *, const int, const char *, HANDLE));
     MOCK_METHOD(DWORD, GetTempPathW, (const char *, const int, const char *, DWORD, LPWSTR));
     MOCK_METHOD(UINT, GetTempFileNameW, (const char *, const int, const char *, LPCWSTR, LPCWSTR, UINT, LPWSTR));
     MOCK_METHOD(HMODULE, GetModuleHandleW, (const char *, const int, const char *, LPCWSTR));
