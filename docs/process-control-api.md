@@ -136,7 +136,7 @@ extern bool writeLineStdin(AsyncProcessHandle& handle, const string& line)
 ```cpp
 extern string waitForOutput(AsyncProcessHandle& handle,
                              const string& pattern,
-                             int timeout_ms = 5000)
+                             int timeout_ms = 10000)
 ```
 
 stdout に指定パターン (部分一致) が出現するまで待機します。  
@@ -152,7 +152,7 @@ Linux / Windows いずれも reader_thread がリアルタイムで収集する�
 ```cpp
 extern bool tryWaitForOutput(AsyncProcessHandle& handle,
                              const string& pattern,
-                             int timeout_ms = 5000,
+                             int timeout_ms = 10000,
                              string* output = nullptr)
 ```
 
@@ -249,7 +249,7 @@ ProcessResult res = startProcess(
     {"config.conf", "10"},  // args
     opts,
     {"Hello", "N", "N"},    // stdin_lines
-    5000);                  // timeout_ms
+    10000);                 // timeout_ms
 
 EXPECT_EQ(0, res.exit_code);
 EXPECT_NE(string::npos, res.stdout_out.find("送信完了"));
@@ -266,24 +266,24 @@ AsyncProcessHandle recv_h = startProcessAsync(recv_path, {config_path, "10"}, op
 ASSERT_NE(nullptr, recv_h);
 
 // リスニング開始を確認してから次のステップへ
-ASSERT_TRUE(tryWaitForOutput(recv_h, "受信待機中", 5000));
+ASSERT_TRUE(tryWaitForOutput(recv_h, "受信待機中", 10000));
 
 // 別プロセスを起動して対話する
 AsyncProcessHandle send_h = startProcessAsync(send_path, {config_path, "10"}, opts);
-ASSERT_TRUE(tryWaitForOutput(send_h, "メッセージ>", 5000));
+ASSERT_TRUE(tryWaitForOutput(send_h, "メッセージ>", 10000));
 
 ASSERT_TRUE(writeLineStdin(send_h, "Hello Porter"));
-bool actual_ret_wait_compress = tryWaitForOutput(send_h, "圧縮送信しますか", 3000);
+bool actual_ret_wait_compress = tryWaitForOutput(send_h, "圧縮送信しますか", 10000);
 ASSERT_TRUE(actual_ret_wait_compress);
 ASSERT_TRUE(writeLineStdin(send_h, "N"));
-bool actual_ret_wait_continue = tryWaitForOutput(send_h, "続けて送信しますか", 3000);
+bool actual_ret_wait_continue = tryWaitForOutput(send_h, "続けて送信しますか", 10000);
 ASSERT_TRUE(actual_ret_wait_continue);
 ASSERT_TRUE(writeLineStdin(send_h, "N"));
-EXPECT_EQ(0, waitForExit(send_h, 5000));
+EXPECT_EQ(0, waitForExit(send_h, 10000));
 
 // 常駐プロセスを SIGINT で停止する
 interruptProcess(recv_h);
-waitForExit(recv_h, 3000);
+waitForExit(recv_h, 10000);
 
 EXPECT_NE(string::npos, getStdout(recv_h).find("Hello Porter"));
 ```
@@ -294,8 +294,8 @@ EXPECT_NE(string::npos, getStdout(recv_h).find("Hello Porter"));
 
 ```cpp
 void TearDown() override {
-    if (send_h_) { killProcess(send_h_); waitForExit(send_h_, 1000); }
-    if (recv_h_) { killProcess(recv_h_); waitForExit(recv_h_, 1000); }
+    if (send_h_) { killProcess(send_h_); waitForExit(send_h_, 10000); }
+    if (recv_h_) { killProcess(recv_h_); waitForExit(recv_h_, 10000); }
 }
 ```
 
@@ -314,10 +314,10 @@ opts.preload_lib = ws + "/framework/testfw/lib/" TOSTRING(TARGET_ARCH) "/libmock
 /* Windows は capture_debug_output が既定 true のため追加設定不要 */
 
 AsyncProcessHandle h = startProcessAsync(binary, args, opts);
-ASSERT_TRUE(tryWaitForOutput(h, "起動完了", 5000));
+ASSERT_TRUE(tryWaitForOutput(h, "起動完了", 10000));
 
 interruptProcess(h);
-waitForExit(h, 3000); // ← Linux はここでログが一括収集される
+waitForExit(h, 10000); // ← Linux はここでログが一括収集される
 
 // waitForExit() 後にログを検証
 auto logs = getDebugLog(h);
@@ -345,12 +345,12 @@ Table: 旧 API と新 API の対応
 ProcessOptions opts;
 opts.args         = {"config.conf", "10"};
 opts.stdin_lines  = {"Hello", "N"};
-opts.timeout_ms   = 5000;
+opts.timeout_ms   = 10000;
 opts.env_set["LD_LIBRARY_PATH"] = lib_path;
 auto res = runProcess(binary, opts);
 
 // 新 API
 ProcessOptions opts;
 opts.env_set["LD_LIBRARY_PATH"] = lib_path;
-auto res = startProcess(binary, {"config.conf", "10"}, opts, {"Hello", "N"}, 5000);
+auto res = startProcess(binary, {"config.conf", "10"}, opts, {"Hello", "N"}, 10000);
 ```

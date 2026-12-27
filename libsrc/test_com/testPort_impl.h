@@ -85,7 +85,8 @@ void registry_close(registry_file &file);
  * 0.0.0.0 で TCP または UDP が使用中の番号 (bind だけで待ち受けていない TCP を含む) を IN_USE とする。
  * Windows は TCP と UDP の使用中の一覧の照合と、127.0.0.1 への TCP と UDP の bind を行い、
  * 待ち受け中または接続中の TCP の番号、使用中の UDP の番号 (IPv4 と IPv6)、ループバックで使用中の番号、
- * 予約された除外範囲の番号を IN_USE とする。
+ * OS や Hyper-V などが予約した除外範囲の番号 (bind が失敗する) を IN_USE とする。
+ * 管理者が netsh で追加した除外範囲の番号は、bind が成功するため IN_USE としない。
  */
 probe_result probe_port(const char *caller, uint16_t port);
 

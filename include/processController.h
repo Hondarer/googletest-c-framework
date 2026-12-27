@@ -107,7 +107,7 @@ extern bool writeLineStdin(AsyncProcessHandle &handle, const string &line);
  * @param timeout_ms タイムアウト (ms)。-1 で無制限。
  * @return           受信した stdout (パターン出現位置まで含む)
  */
-extern string waitForOutput(AsyncProcessHandle &handle, const string &pattern, int timeout_ms = 5000);
+extern string waitForOutput(AsyncProcessHandle &handle, const string &pattern, int timeout_ms = 10000);
 
 /**
  * stdout に指定パターンが出現するまで待機する。
@@ -120,7 +120,7 @@ extern string waitForOutput(AsyncProcessHandle &handle, const string &pattern, i
  * @param output     受信した stdout (パターン出現位置まで含む) の格納先。不要な場合は nullptr。
  * @return           パターンが出現した場合は true。タイムアウトした場合は false。
  */
-extern bool tryWaitForOutput(AsyncProcessHandle &handle, const string &pattern, int timeout_ms = 5000,
+extern bool tryWaitForOutput(AsyncProcessHandle &handle, const string &pattern, int timeout_ms = 10000,
                              string *output = nullptr);
 
 /**

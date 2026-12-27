@@ -224,18 +224,20 @@ class BuildInputSignatureTest(unittest.TestCase):
         shutil.rmtree(self.leaf / "obj")
         before = self.executable.read_bytes()
         self.executable.unlink()
-        self.make_ok("build", env=dict(self.env, BUILD_INPUT_TEST_DEFINE="VARIANT=2"))
+        variant = dict(self.env, BUILD_INPUT_TEST_DEFINE="VARIANT=2")
+        self.make_ok("build", env=variant)
         self.assertNotEqual(self.executable.read_bytes(), before)
         self.assertTrue(self.record.is_file())
         self.assertEqual(self.record.read_bytes(), record)
 
         # makepart.mk が参照する環境変数は入力の署名に含まれない。実行ファイルの内容の差だけが再実行の根拠になる。
-        third = self.make_ok("test", env=self.env)
+        # 環境変数を元に戻すと、makefw が指定の変化を検出して元の実行ファイルに作り直すため、同じ値で実行する。
+        third = self.make_ok("test", env=variant)
         self.assertNotIn(SKIPPING, third)
         self.assertNotIn(REBUILDING, third)
         self.assertIn("MARKER=one", third)
         self.assertIn("VARIANT=2", third)
-        self.assertIn(SKIPPING, self.make_ok("test"))
+        self.assertIn(SKIPPING, self.make_ok("test", env=variant))
 
     def test_long_add_srcs_keeps_recipes_short(self):
         # ADD_SRCS が多いテストでも、レシピは入力の一覧を含まず、短いままにする。

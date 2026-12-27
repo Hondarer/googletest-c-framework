@@ -475,7 +475,7 @@ ON_CALL(mock_stdlib_, atexit(_, _, _, _))
 
 ```cpp
 bool actual_ret_wait_hello =
-    tryWaitForOutput(recv_h_, "Hello Porter", 3000); // [手順] - RECIEVER が "Hello Porter" を出力するまで待機する。
+    tryWaitForOutput(recv_h_, "Hello Porter", 10000); // [手順] - RECIEVER が "Hello Porter" を出力するまで待機する。
 ```
 
 > [!NOTE]

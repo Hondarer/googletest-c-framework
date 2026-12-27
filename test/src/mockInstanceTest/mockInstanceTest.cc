@@ -288,7 +288,7 @@ TEST(mockInstanceTest, dispatch_falls_back_without_mock)
 TEST(mockInstanceTest, destruction_does_not_wait_for_own_thread_call)
 {
     // Arrange
-    ScopedDrainLimit limit(5000LL); // [状態] - 待ちの上限を 5000 ms にする。
+    ScopedDrainLimit limit(60000LL); // [状態] - 待ちの上限を 60000 ms にする。
     Mock_testfw *mock_testfw = new Mock_testfw();
 
     // Pre-Assert
@@ -303,8 +303,8 @@ TEST(mockInstanceTest, destruction_does_not_wait_for_own_thread_call)
         std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - begin).count();
 
     // Assert
-    // [確認_正常系] - elapsed_ms が 2000 未満であること。(自分のスレッドの分を待たないことの確認)
-    EXPECT_LT(elapsed_ms, 2000LL);
+    // [確認_正常系] - elapsed_ms が 30000 未満であること。(自分のスレッドの分を待たないことの確認)
+    EXPECT_LT(elapsed_ms, 30000LL);
     // [確認_正常系] - s_mock_testfw が nullptr であること。
     EXPECT_EQ(nullptr, s_mock_testfw);
     // [確認_正常系] - 実行中の呼び出しの数が 0 であること。

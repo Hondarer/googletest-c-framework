@@ -371,7 +371,7 @@ AsyncProcess::~AsyncProcess()
     if (proc_handle != nullptr)
     {
         TerminateProcess(proc_handle, (UINT)-1);
-        WaitForSingleObject(proc_handle, 5000);
+        WaitForSingleObject(proc_handle, 10000);
     }
     if (reader_thread.joinable())
     {
@@ -962,7 +962,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
         if (ret == WAIT_TIMEOUT)
         {
             TerminateProcess(handle->proc_handle, (UINT)-1);
-            WaitForSingleObject(handle->proc_handle, 5000);
+            WaitForSingleObject(handle->proc_handle, 10000);
             exit_code = -1;
         }
         else

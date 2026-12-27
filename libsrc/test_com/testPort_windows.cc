@@ -42,7 +42,8 @@ void report_error(const char *caller, const char *function, unsigned long error)
 
 port_range get_ephemeral_range()
 {
-    /* 既定の動的ポートの範囲の外から払い出す。予約された除外範囲は bind の確認で避ける。
+    /* 既定の動的ポートの範囲の外から払い出す。
+     * OS や Hyper-V などが予約した除外範囲は bind の確認で避ける。
      * see: https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/default-dynamic-port-range-tcpip-chang */
     return DEFAULT_DYNAMIC_RANGE;
 }
@@ -169,8 +170,10 @@ void registry_close(registry_file &file)
 /*
  * 使用中の一覧の照合と、127.0.0.1 への bind の確認が、どちらも空きを示した場合だけ AVAILABLE を返す。
  * 待ち受け中または接続中の TCP の番号、使用中の UDP の番号 (IPv4 と IPv6)、ループバックで使用中の番号、
- * 予約された除外範囲の番号は IN_USE になる。別のプログラムが TCP で bind だけを行い、
- * まだ待ち受けていない番号は一覧に現れないため検出できない。
+ * OS や Hyper-V などが予約した除外範囲の番号は IN_USE になる。
+ * 管理者が netsh で追加した除外範囲の番号は bind が成功し、待ち受けにも使えるため、AVAILABLE のままとする
+ * (Windows 11 ビルド 26100 で確認)。
+ * 別のプログラムが TCP で bind だけを行い、まだ待ち受けていない番号は一覧に現れないため検出できない。
  *
  * 0.0.0.0 への bind は、新しい実行ファイルごとに Firewall の確認画面を出させるため行わない。
  * 127.0.0.1 への bind は、ワイルドカードのアドレス (0.0.0.0 など) で使用中の番号と衝突しないため、
@@ -382,7 +385,8 @@ bool try_bind(const char *caller, int type, int protocol, uint16_t port, probe_r
     addr.sin_port = htons(port);
     if (::bind(sock, reinterpret_cast<sockaddr *>(&addr), static_cast<int>(sizeof(addr))) == SOCKET_ERROR)
     {
-        /* WSAEADDRINUSE のほか、予約された除外範囲は WSAEACCES になる。どちらも使用できない番号として扱う。 */
+        /* WSAEADDRINUSE のほか、OS や Hyper-V などが予約した除外範囲は WSAEACCES になる。
+         * どちらも使用できない番号として扱う。 */
         result = probe_result::IN_USE;
     }
     closesocket(sock);
