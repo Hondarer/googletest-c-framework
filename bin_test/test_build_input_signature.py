@@ -312,13 +312,12 @@ class BuildInputSignatureTest(unittest.TestCase):
         for name in names:
             self.assertIn("/" + name, ignored)
 
-        # clean は、引き込んだすべてのソースを削除し、.gitignore を作り直す。
+        # clean は、引き込んだすべてのソースと .gitignore を削除する。
         self.assertTrue((self.leaf / names[-1]).exists() or (self.leaf / names[-1]).is_symlink())
         self.make_ok("clean")
         for name in names:
             self.assertFalse((self.leaf / name).exists() or (self.leaf / name).is_symlink(), name)
-        ignored = (self.leaf / ".gitignore").read_text(encoding="utf-8").split()
-        self.assertIn("/" + names[-1], ignored)
+        self.assertFalse((self.leaf / ".gitignore").exists())
 
 if __name__ == "__main__":
     unittest.main()
