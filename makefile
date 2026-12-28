@@ -3,6 +3,14 @@ SUBDIRS = \
 
 BUILD_STAMP = $(CURDIR)/make_build.stamp
 
+# makefw のディレクトリ。MAKEFW_HOME がなければ、隣のディレクトリとみなす。
+TESTFW_MAKEFW_HOME ?= $(if $(strip $(MAKEFW_HOME)),$(subst \,/,$(strip $(MAKEFW_HOME))),$(CURDIR)/../makefw)
+
+# Python の版の確認。makefw が見つからない場合は確かめない。
+_testfw_empty :=
+_testfw_space := $(_testfw_empty) $(_testfw_empty)
+-include $(subst $(_testfw_space),\$(_testfw_space),$(TESTFW_MAKEFW_HOME)/makefiles/_python_check.mk)
+
 # Windows の場合、MSVC_CRT_SUBDIR が未設定なら計算する
 # Calculate MSVC_CRT_SUBDIR if not set (for standalone builds)
 ifeq ($(OS),Windows_NT)
@@ -105,7 +113,6 @@ clean : $(SUBDIRS)
 # libsrc (app がリンクするライブラリ) は $(SUBDIRS) として通常どおりビルドする。
 # スタンプが無いときは判定のスクリプトを起動せず、通常どおりテストする。
 # bin_test/ は、埋め込み版 Python (._pth) と同じく、スクリプトのディレクトリを sys.path に入れずに実行する。
-TESTFW_MAKEFW_HOME ?= $(if $(strip $(MAKEFW_HOME)),$(subst \,/,$(strip $(MAKEFW_HOME))),$(CURDIR)/../makefw)
 TESTFW_ASSURED_STAMP = $(CURDIR).assured.stamp
 
 .PHONY: test quicktest

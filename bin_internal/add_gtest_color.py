@@ -121,17 +121,13 @@ def enable_windows_ansi() -> None:
 
 def main() -> None:
     # 標準入出力を UTF-8 に設定 (Windows 対応)
-    try:
-        encoding = text_encoding(sys.argv[2]) if len(sys.argv) == 3 and sys.argv[1] == "--encoding" else "utf-8"
-        output_encoding = "utf-8" if encoding == "utf-8-sig" else encoding
-        # 解釈できないバイトもコンソールへそのまま渡し、テストの判定に影響させない。
-        sys.stdin.reconfigure(encoding=encoding, errors="surrogateescape")
-        # 入力で保存した解釈できないバイトをそのまま書き戻す。Windows でも入力の LF を CRLF へ変換せず、そのまま出力する。
-        sys.stdout.reconfigure(encoding=output_encoding, errors="surrogateescape", newline="\n")
-        sys.stderr.reconfigure(encoding='utf-8')
-    except AttributeError:
-        # Python 3.7 未満では reconfigure が存在しない
-        pass
+    encoding = text_encoding(sys.argv[2]) if len(sys.argv) == 3 and sys.argv[1] == "--encoding" else "utf-8"
+    output_encoding = "utf-8" if encoding == "utf-8-sig" else encoding
+    # 解釈できないバイトもコンソールへそのまま渡し、テストの判定に影響させない。
+    sys.stdin.reconfigure(encoding=encoding, errors="surrogateescape")
+    # 入力で保存した解釈できないバイトをそのまま書き戻す。Windows でも入力の LF を CRLF へ変換せず、そのまま出力する。
+    sys.stdout.reconfigure(encoding=output_encoding, errors="surrogateescape", newline="\n")
+    sys.stderr.reconfigure(encoding='utf-8')
 
     enable_windows_ansi()
 

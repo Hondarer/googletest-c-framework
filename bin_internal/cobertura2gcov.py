@@ -190,12 +190,8 @@ def generate_gcov(source_path, coverage_info, output_dir, encoding=None):
 
 def main():
     # 標準出力を UTF-8 に設定 (Windows 対応)
-    try:
-        sys.stdout.reconfigure(encoding='utf-8')
-        sys.stderr.reconfigure(encoding='utf-8')
-    except AttributeError:
-        # Python 3.7 未満では reconfigure が存在しない
-        pass
+    sys.stdout.reconfigure(encoding='utf-8')
+    sys.stderr.reconfigure(encoding='utf-8')
 
     if len(sys.argv) not in (3, 5) or (len(sys.argv) == 5 and sys.argv[3] != "--encoding"):
         print("Usage: python cobertura2gcov.py <cobertura.xml> <output_dir>",

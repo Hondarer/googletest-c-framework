@@ -43,7 +43,7 @@ makefw が生成する `TARGET_ARCH` とライブラリの配置先は、RHEL �
 - GCC
 - g++
 - make
-- Python 3
+- Python 3.12 以降
 - .NET SDK
 - GoogleTest / Google Mock 配布物
 
