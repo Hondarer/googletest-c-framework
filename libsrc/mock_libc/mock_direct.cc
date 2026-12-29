@@ -9,8 +9,8 @@ Mock_direct *_mock_direct = nullptr;
 
 Mock_direct::Mock_direct()
 {
-    ON_CALL(*this, wmkdir(_, _, _, _)).WillByDefault(Invoke(delegate_real_wmkdir));
-    ON_CALL(*this, wrmdir(_, _, _, _)).WillByDefault(Invoke(delegate_real_wrmdir));
+    ON_CALL(*this, wmkdir(_, _, _, _)).WillByDefault(delegate_real_wmkdir);
+    ON_CALL(*this, wrmdir(_, _, _, _)).WillByDefault(delegate_real_wrmdir);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_direct);
 }

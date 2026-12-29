@@ -10,7 +10,7 @@ Mock_eventfd *_mock_eventfd = nullptr;
 
 Mock_eventfd::Mock_eventfd()
 {
-    ON_CALL(*this, eventfd(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_eventfd));
+    ON_CALL(*this, eventfd(_, _, _, _, _)).WillByDefault(delegate_real_eventfd);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_eventfd);
 }

@@ -10,8 +10,8 @@ Mock_termios *_mock_termios = nullptr;
 
 Mock_termios::Mock_termios()
 {
-    ON_CALL(*this, tcgetattr(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_tcgetattr));
-    ON_CALL(*this, tcsetattr(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_tcsetattr));
+    ON_CALL(*this, tcgetattr(_, _, _, _, _)).WillByDefault(delegate_real_tcgetattr);
+    ON_CALL(*this, tcsetattr(_, _, _, _, _, _)).WillByDefault(delegate_real_tcsetattr);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_termios);
 }

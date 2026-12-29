@@ -10,10 +10,10 @@ Mock_sys_resource *_mock_sys_resource = nullptr;
 
 Mock_sys_resource::Mock_sys_resource()
 {
-    ON_CALL(*this, setpriority(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_setpriority));
-    ON_CALL(*this, getpriority(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_getpriority));
-    ON_CALL(*this, setrlimit(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_setrlimit));
-    ON_CALL(*this, getrlimit(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_getrlimit));
+    ON_CALL(*this, setpriority(_, _, _, _, _, _)).WillByDefault(delegate_real_setpriority);
+    ON_CALL(*this, getpriority(_, _, _, _, _)).WillByDefault(delegate_real_getpriority);
+    ON_CALL(*this, setrlimit(_, _, _, _, _)).WillByDefault(delegate_real_setrlimit);
+    ON_CALL(*this, getrlimit(_, _, _, _, _)).WillByDefault(delegate_real_getrlimit);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_sys_resource);
 }

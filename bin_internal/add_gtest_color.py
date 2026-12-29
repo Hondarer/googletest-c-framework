@@ -45,7 +45,7 @@ COLOR_RULES = [
 
     # 緑: スキップ (OnTestEnd で result()->Skipped() の場合、OnTestIterationEnd、PrintSkippedTests)
     # GoogleTest はスキップを成功と同じ緑で出力する。
-    # see: https://github.com/google/googletest/blob/v1.17.0/googletest/src/gtest.cc
+    # see: https://github.com/google/googletest/blob/v1.18.0/googletest/src/gtest.cc
     (re.compile(r"^\[\s*SKIPPED\s*\]"), AnsiColor.GREEN),
 
     # 黄: 無効テスト (OnTestDisabled)

@@ -9,7 +9,7 @@ Mock_shellapi *_mock_shellapi = nullptr;
 
 Mock_shellapi::Mock_shellapi()
 {
-    ON_CALL(*this, ShellExecuteExW(_, _, _, _)).WillByDefault(Invoke(delegate_real_ShellExecuteExW));
+    ON_CALL(*this, ShellExecuteExW(_, _, _, _)).WillByDefault(delegate_real_ShellExecuteExW);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_shellapi);
 }

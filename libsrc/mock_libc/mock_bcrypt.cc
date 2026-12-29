@@ -9,10 +9,10 @@ Mock_bcrypt *_mock_bcrypt = nullptr;
 
 Mock_bcrypt::Mock_bcrypt()
 {
-    ON_CALL(*this, BCryptDestroyKey(_, _, _, _)).WillByDefault(Invoke(delegate_real_BCryptDestroyKey));
-    ON_CALL(*this, BCryptDestroyHash(_, _, _, _)).WillByDefault(Invoke(delegate_real_BCryptDestroyHash));
+    ON_CALL(*this, BCryptDestroyKey(_, _, _, _)).WillByDefault(delegate_real_BCryptDestroyKey);
+    ON_CALL(*this, BCryptDestroyHash(_, _, _, _)).WillByDefault(delegate_real_BCryptDestroyHash);
     ON_CALL(*this, BCryptCloseAlgorithmProvider(_, _, _, _, _))
-        .WillByDefault(Invoke(delegate_real_BCryptCloseAlgorithmProvider));
+        .WillByDefault(delegate_real_BCryptCloseAlgorithmProvider);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_bcrypt);
 }

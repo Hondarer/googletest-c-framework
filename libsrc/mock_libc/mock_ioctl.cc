@@ -10,7 +10,7 @@ Mock_ioctl *_mock_ioctl = nullptr;
 
 Mock_ioctl::Mock_ioctl()
 {
-    ON_CALL(*this, ioctl(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_ioctl));
+    ON_CALL(*this, ioctl(_, _, _, _, _, _)).WillByDefault(delegate_real_ioctl);
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_ioctl);
 }
 

@@ -10,13 +10,13 @@ Mock_sys_mman *_mock_sys_mman = nullptr;
 
 Mock_sys_mman::Mock_sys_mman()
 {
-    ON_CALL(*this, mmap(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_mmap));
-    ON_CALL(*this, munmap(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_munmap));
-    ON_CALL(*this, msync(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_msync));
-    ON_CALL(*this, mlock(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_mlock));
-    ON_CALL(*this, munlock(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_munlock));
-    ON_CALL(*this, mlockall(_, _, _, _)).WillByDefault(Invoke(delegate_real_mlockall));
-    ON_CALL(*this, munlockall(_, _, _)).WillByDefault(Invoke(delegate_real_munlockall));
+    ON_CALL(*this, mmap(_, _, _, _, _, _, _, _, _)).WillByDefault(delegate_real_mmap);
+    ON_CALL(*this, munmap(_, _, _, _, _)).WillByDefault(delegate_real_munmap);
+    ON_CALL(*this, msync(_, _, _, _, _, _)).WillByDefault(delegate_real_msync);
+    ON_CALL(*this, mlock(_, _, _, _, _)).WillByDefault(delegate_real_mlock);
+    ON_CALL(*this, munlock(_, _, _, _, _)).WillByDefault(delegate_real_munlock);
+    ON_CALL(*this, mlockall(_, _, _, _)).WillByDefault(delegate_real_mlockall);
+    ON_CALL(*this, munlockall(_, _, _)).WillByDefault(delegate_real_munlockall);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_sys_mman);
 }

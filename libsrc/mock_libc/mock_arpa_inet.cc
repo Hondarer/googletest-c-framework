@@ -10,8 +10,8 @@ Mock_arpa_inet *_mock_arpa_inet = nullptr;
 
 Mock_arpa_inet::Mock_arpa_inet()
 {
-    ON_CALL(*this, inet_pton(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_inet_pton));
-    ON_CALL(*this, inet_ntop(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_inet_ntop));
+    ON_CALL(*this, inet_pton(_, _, _, _, _, _)).WillByDefault(delegate_real_inet_pton);
+    ON_CALL(*this, inet_ntop(_, _, _, _, _, _, _)).WillByDefault(delegate_real_inet_ntop);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_arpa_inet);
 }

@@ -10,20 +10,20 @@ Mock_sys_socket *_mock_sys_socket = nullptr;
 
 Mock_sys_socket::Mock_sys_socket()
 {
-    ON_CALL(*this, socket(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_socket));
-    ON_CALL(*this, bind(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_bind));
-    ON_CALL(*this, listen(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_listen));
-    ON_CALL(*this, accept(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_accept));
-    ON_CALL(*this, accept4(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_accept4));
-    ON_CALL(*this, connect(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_connect));
-    ON_CALL(*this, shutdown(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_shutdown));
-    ON_CALL(*this, setsockopt(_, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_setsockopt));
-    ON_CALL(*this, getsockopt(_, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_getsockopt));
-    ON_CALL(*this, send(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_send));
-    ON_CALL(*this, recv(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_recv));
-    ON_CALL(*this, sendto(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sendto));
-    ON_CALL(*this, recvfrom(_, _, _, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_recvfrom));
-    ON_CALL(*this, sendmmsg(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sendmmsg));
+    ON_CALL(*this, socket(_, _, _, _, _, _)).WillByDefault(delegate_real_socket);
+    ON_CALL(*this, bind(_, _, _, _, _, _)).WillByDefault(delegate_real_bind);
+    ON_CALL(*this, listen(_, _, _, _, _)).WillByDefault(delegate_real_listen);
+    ON_CALL(*this, accept(_, _, _, _, _, _)).WillByDefault(delegate_real_accept);
+    ON_CALL(*this, accept4(_, _, _, _, _, _, _)).WillByDefault(delegate_real_accept4);
+    ON_CALL(*this, connect(_, _, _, _, _, _)).WillByDefault(delegate_real_connect);
+    ON_CALL(*this, shutdown(_, _, _, _, _)).WillByDefault(delegate_real_shutdown);
+    ON_CALL(*this, setsockopt(_, _, _, _, _, _, _, _)).WillByDefault(delegate_real_setsockopt);
+    ON_CALL(*this, getsockopt(_, _, _, _, _, _, _, _)).WillByDefault(delegate_real_getsockopt);
+    ON_CALL(*this, send(_, _, _, _, _, _, _)).WillByDefault(delegate_real_send);
+    ON_CALL(*this, recv(_, _, _, _, _, _, _)).WillByDefault(delegate_real_recv);
+    ON_CALL(*this, sendto(_, _, _, _, _, _, _, _, _)).WillByDefault(delegate_real_sendto);
+    ON_CALL(*this, recvfrom(_, _, _, _, _, _, _, _, _)).WillByDefault(delegate_real_recvfrom);
+    ON_CALL(*this, sendmmsg(_, _, _, _, _, _, _)).WillByDefault(delegate_real_sendmmsg);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_sys_socket);
 }

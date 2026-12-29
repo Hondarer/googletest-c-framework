@@ -10,10 +10,10 @@ Mock_dlfcn *_mock_dlfcn = nullptr;
 
 Mock_dlfcn::Mock_dlfcn()
 {
-    ON_CALL(*this, dlopen(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_dlopen));
-    ON_CALL(*this, dlsym(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_dlsym));
-    ON_CALL(*this, dlclose(_, _, _, _)).WillByDefault(Invoke(delegate_real_dlclose));
-    ON_CALL(*this, dladdr(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_dladdr));
+    ON_CALL(*this, dlopen(_, _, _, _, _)).WillByDefault(delegate_real_dlopen);
+    ON_CALL(*this, dlsym(_, _, _, _, _)).WillByDefault(delegate_real_dlsym);
+    ON_CALL(*this, dlclose(_, _, _, _)).WillByDefault(delegate_real_dlclose);
+    ON_CALL(*this, dladdr(_, _, _, _, _)).WillByDefault(delegate_real_dladdr);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_dlfcn);
 }

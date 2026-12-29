@@ -10,9 +10,9 @@ Mock_sched *_mock_sched = nullptr;
 
 Mock_sched::Mock_sched()
 {
-    ON_CALL(*this, sched_setscheduler(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sched_setscheduler));
-    ON_CALL(*this, sched_getscheduler(_, _, _, _)).WillByDefault(Invoke(delegate_real_sched_getscheduler));
-    ON_CALL(*this, sched_getparam(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sched_getparam));
+    ON_CALL(*this, sched_setscheduler(_, _, _, _, _, _)).WillByDefault(delegate_real_sched_setscheduler);
+    ON_CALL(*this, sched_getscheduler(_, _, _, _)).WillByDefault(delegate_real_sched_getscheduler);
+    ON_CALL(*this, sched_getparam(_, _, _, _, _)).WillByDefault(delegate_real_sched_getparam);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_sched);
 }

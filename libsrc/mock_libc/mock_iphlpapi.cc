@@ -10,9 +10,8 @@ Mock_iphlpapi *_mock_iphlpapi = nullptr;
 
 Mock_iphlpapi::Mock_iphlpapi()
 {
-    ON_CALL(*this, GetAdaptersAddresses(_, _, _, _, _, _, _, _))
-        .WillByDefault(Invoke(delegate_real_GetAdaptersAddresses));
-    ON_CALL(*this, GetIpInterfaceEntry(_, _, _, _)).WillByDefault(Invoke(delegate_real_GetIpInterfaceEntry));
+    ON_CALL(*this, GetAdaptersAddresses(_, _, _, _, _, _, _, _)).WillByDefault(delegate_real_GetAdaptersAddresses);
+    ON_CALL(*this, GetIpInterfaceEntry(_, _, _, _)).WillByDefault(delegate_real_GetIpInterfaceEntry);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_iphlpapi);
 }

@@ -10,8 +10,8 @@ Mock_fcntl *_mock_fcntl = nullptr;
 
 Mock_fcntl::Mock_fcntl()
 {
-    ON_CALL(*this, open(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_open));
-    ON_CALL(*this, fcntl(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_fcntl));
+    ON_CALL(*this, open(_, _, _, _, _, _)).WillByDefault(delegate_real_open);
+    ON_CALL(*this, fcntl(_, _, _, _, _, _)).WillByDefault(delegate_real_fcntl);
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_fcntl);
 }
 

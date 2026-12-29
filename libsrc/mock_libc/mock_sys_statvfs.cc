@@ -10,7 +10,7 @@ Mock_sys_statvfs *_mock_sys_statvfs = nullptr;
 
 Mock_sys_statvfs::Mock_sys_statvfs()
 {
-    ON_CALL(*this, statvfs(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_statvfs));
+    ON_CALL(*this, statvfs(_, _, _, _, _)).WillByDefault(delegate_real_statvfs);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_sys_statvfs);
 }

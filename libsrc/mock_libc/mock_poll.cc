@@ -10,7 +10,7 @@ Mock_poll *_mock_poll = nullptr;
 
 Mock_poll::Mock_poll()
 {
-    ON_CALL(*this, poll(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_poll));
+    ON_CALL(*this, poll(_, _, _, _, _, _)).WillByDefault(delegate_real_poll);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_poll);
 }

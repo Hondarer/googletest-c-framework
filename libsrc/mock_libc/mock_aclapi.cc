@@ -9,8 +9,7 @@ Mock_aclapi *_mock_aclapi = nullptr;
 
 Mock_aclapi::Mock_aclapi()
 {
-    ON_CALL(*this, GetSecurityInfo(_, _, _, _, _, _, _, _, _, _, _))
-        .WillByDefault(Invoke(delegate_real_GetSecurityInfo));
+    ON_CALL(*this, GetSecurityInfo(_, _, _, _, _, _, _, _, _, _, _)).WillByDefault(delegate_real_GetSecurityInfo);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_aclapi);
 }

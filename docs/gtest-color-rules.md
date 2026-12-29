@@ -175,7 +175,7 @@ Table: 見出しテキスト別の色復元可逆性
 ### 可逆性の技術的根拠
 
 元の GoogleTest ソース コード (`gtest.cc`) では、`PrettyUnitTestResultPrinter` クラスが次のように着色を行っています。  
-次の抜粋は [GoogleTest 1.17.0 の gtest.cc](https://github.com/google/googletest/blob/v1.17.0/googletest/src/gtest.cc) に基づきます。
+次の抜粋は [GoogleTest 1.18.0 の gtest.cc](https://github.com/google/googletest/blob/v1.18.0/googletest/src/gtest.cc) に基づきます。
 
 ```cpp
 // OnTestStart - テスト開始時

@@ -463,7 +463,7 @@ int actual_ret_push = potr_internal_window_send_push(&win, &pkt); // [手順] - 
 ```cpp
 ON_CALL(mock_cplat, cplat_isatty(_)).WillByDefault(Return(0)); // [状態] - cplat_isatty() から 0 を返すように既定動作を設定する。
 ON_CALL(mock_stdlib_, atexit(_, _, _, _))
-    .WillByDefault(Invoke(delegate_real_atexit)); // [状態] - atexit() から libc の処理へ委譲するように既定動作を設定する。
+    .WillByDefault(delegate_real_atexit); // [状態] - atexit() から libc の処理へ委譲するように既定動作を設定する。
 ```
 
 > [!NOTE]

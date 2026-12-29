@@ -10,9 +10,9 @@ Mock_dirent *_mock_dirent = nullptr;
 
 Mock_dirent::Mock_dirent()
 {
-    ON_CALL(*this, opendir(_, _, _, _)).WillByDefault(Invoke(delegate_real_opendir));
-    ON_CALL(*this, readdir(_, _, _, _)).WillByDefault(Invoke(delegate_real_readdir));
-    ON_CALL(*this, closedir(_, _, _, _)).WillByDefault(Invoke(delegate_real_closedir));
+    ON_CALL(*this, opendir(_, _, _, _)).WillByDefault(delegate_real_opendir);
+    ON_CALL(*this, readdir(_, _, _, _)).WillByDefault(delegate_real_readdir);
+    ON_CALL(*this, closedir(_, _, _, _)).WillByDefault(delegate_real_closedir);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_dirent);
 }

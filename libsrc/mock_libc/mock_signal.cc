@@ -10,12 +10,12 @@ Mock_signal *_mock_signal = nullptr;
 
 Mock_signal::Mock_signal()
 {
-    ON_CALL(*this, sigaction(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_sigaction));
-    ON_CALL(*this, sigemptyset(_, _, _, _)).WillByDefault(Invoke(delegate_real_sigemptyset));
-    ON_CALL(*this, sigaddset(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_sigaddset));
-    ON_CALL(*this, pthread_sigmask(_, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_pthread_sigmask));
-    ON_CALL(*this, signal(_, _, _, _, _)).WillByDefault(Invoke(delegate_real_signal));
-    ON_CALL(*this, raise(_, _, _, _)).WillByDefault(Invoke(delegate_real_raise));
+    ON_CALL(*this, sigaction(_, _, _, _, _, _)).WillByDefault(delegate_real_sigaction);
+    ON_CALL(*this, sigemptyset(_, _, _, _)).WillByDefault(delegate_real_sigemptyset);
+    ON_CALL(*this, sigaddset(_, _, _, _, _)).WillByDefault(delegate_real_sigaddset);
+    ON_CALL(*this, pthread_sigmask(_, _, _, _, _, _)).WillByDefault(delegate_real_pthread_sigmask);
+    ON_CALL(*this, signal(_, _, _, _, _)).WillByDefault(delegate_real_signal);
+    ON_CALL(*this, raise(_, _, _, _)).WillByDefault(delegate_real_raise);
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_signal);
 }
 

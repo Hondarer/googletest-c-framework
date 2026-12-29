@@ -22,7 +22,7 @@ from test_summary import SummaryError, text_encoding
 # Google Test の見出しは "[ RUN      ]"、"[       OK ]"、"[  SKIPPED ]"、"[  FAILED  ]" の表記で出力される。
 # テストが改行なしで出力を終えると、見出しは同じ行の途中から始まるため、行頭には固定しない。
 # 失敗したパラメーター テストの終了行は、テスト名の後に ", where GetParam() = ..." が続く。
-# see: https://github.com/google/googletest/blob/v1.17.0/googletest/src/gtest.cc
+# see: https://github.com/google/googletest/blob/v1.18.0/googletest/src/gtest.cc
 RUN_LINE = re.compile(r"\[ RUN      \] (\S+)\s*$")
 END_LINE = re.compile(r"\[(       OK |  SKIPPED |  FAILED  )\] (\S+?)(?:, where .*?)?(?: \((\d+) ms\))?\s*$")
 DIAG_LINE = re.compile(r"\[ *WARNING *\]|\[ *FAILED *\]|^Error:")

@@ -343,7 +343,7 @@ Mock_stdio::Mock_stdio()
 
     // 既定の動作を設定
     ON_CALL(*this, fopen(_, _, _, _, _))
-        .WillByDefault(Invoke(delegate_real_fopen));
+        .WillByDefault(delegate_real_fopen);
 }
 
 Mock_stdio::~Mock_stdio()

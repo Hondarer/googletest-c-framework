@@ -10,8 +10,8 @@ Mock_ifaddrs *_mock_ifaddrs = nullptr;
 
 Mock_ifaddrs::Mock_ifaddrs()
 {
-    ON_CALL(*this, getifaddrs(_, _, _, _)).WillByDefault(Invoke(delegate_real_getifaddrs));
-    ON_CALL(*this, freeifaddrs(_, _, _, _)).WillByDefault(Invoke(delegate_real_freeifaddrs));
+    ON_CALL(*this, getifaddrs(_, _, _, _)).WillByDefault(delegate_real_getifaddrs);
+    ON_CALL(*this, freeifaddrs(_, _, _, _)).WillByDefault(delegate_real_freeifaddrs);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_ifaddrs);
 }

@@ -10,9 +10,9 @@ Mock_netdb *_mock_netdb = nullptr;
 
 Mock_netdb::Mock_netdb()
 {
-    ON_CALL(*this, getaddrinfo(_, _, _, _, _, _, _)).WillByDefault(Invoke(delegate_real_getaddrinfo));
-    ON_CALL(*this, freeaddrinfo(_, _, _, _)).WillByDefault(Invoke(delegate_real_freeaddrinfo));
-    ON_CALL(*this, gai_strerror(_, _, _, _)).WillByDefault(Invoke(delegate_real_gai_strerror));
+    ON_CALL(*this, getaddrinfo(_, _, _, _, _, _, _)).WillByDefault(delegate_real_getaddrinfo);
+    ON_CALL(*this, freeaddrinfo(_, _, _, _)).WillByDefault(delegate_real_freeaddrinfo);
+    ON_CALL(*this, gai_strerror(_, _, _, _)).WillByDefault(delegate_real_gai_strerror);
 
     TESTFW_REGISTER_MOCK_INSTANCE(_mock_netdb);
 }
