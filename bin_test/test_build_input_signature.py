@@ -1,8 +1,9 @@
 """テストのビルド時の入力の署名 (obj/build_input.signature) と test.stamp の判定を、一時的なワークスペースで確認する。
 
-次の 2 つの場面を、実際の make test で再現する。
+次の 3 つの場面を、実際の make test で再現する。
   1. ソースの内容を変えて更新時刻を実行ファイルより古くした場合に、make test が作り直して新しいテストを実行する。
   2. 実行ファイルを作り直した後の make test が、実行を省略しない。
+  3. リンクするライブラリを作り直した後の make test が、新しいライブラリでテストを実行する。
 """
 
 import os
@@ -238,6 +239,55 @@ class BuildInputSignatureTest(unittest.TestCase):
         self.assertIn("MARKER=one", third)
         self.assertIn("VARIANT=2", third)
         self.assertIn(SKIPPING, self.make_ok("test", env=variant))
+
+    def build_library(self, value):
+        """値を返す関数だけの静的ライブラリを、testfw の libsrc と同じテンプレートで作り、そのパスを返す。"""
+        name = "build_input_value"
+        directory = self.root / "framework/testfw/libsrc" / name
+        directory.mkdir(exist_ok=True)
+        shutil.copyfile(TESTFW / "libsrc/testfw_gtest_main/makefile", directory / "makefile")
+        with open(directory / (name + ".c"), "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("int build_input_value(void);\nint build_input_value(void) { return %d; }\n" % value)
+        result = subprocess.run(
+            ["make", "--no-print-directory", "-C", str(directory)],
+            env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", timeout=900,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+        file_name = name + ".lib" if os.name == "nt" else "lib" + name + ".a"
+        libraries = list((self.root / "framework/testfw/lib").rglob(file_name))
+        self.assertEqual(len(libraries), 1, result.stdout)
+        return libraries[0]
+
+    def test_rebuilt_library_runs_test_again(self):
+        # 場面 3: リンクするライブラリの中身が変わる。
+        self.build_library(1)
+        with open(self.leaf / "makepart.mk", "a", encoding="utf-8", newline="\n") as handle:
+            handle.write("LIBS += build_input_value\n")
+        with open(self.leaf / "buildInputTest.cc", "a", encoding="utf-8", newline="\n") as handle:
+            handle.write(
+                'extern "C" int build_input_value(void);\n'
+                'TEST(BuildInput, Library) { std::printf("LIBRARY=%d\\n", build_input_value()); }\n'
+            )
+        self.assertIn("LIBRARY=1", self.make_ok("test"))
+        self.assertIn(SKIPPING, self.make_ok("test"))
+
+        self.build_library(2)
+        rebuilt = self.make_ok("test")
+        self.assertNotIn(SKIPPING, rebuilt)
+        self.assertIn("LIBRARY=2", rebuilt)
+        self.assertIn(SKIPPING, self.make_ok("test"))
+
+        # ライブラリの更新時刻が実行ファイルより古いと、make は更新時刻では作り直しに気付かない。
+        # 入力の署名に含まれるライブラリの MD5 だけが、作り直しの根拠になる。
+        library = self.build_library(3)
+        old = time.time() - 3600
+        os.utime(library, (old, old))
+        self.assertLess(library.stat().st_mtime, self.executable.stat().st_mtime)
+        older = self.make_ok("test")
+        self.assertIn(REBUILDING, older)
+        self.assertIn("LIBRARY=3", older)
+        self.assertIn(SKIPPING, self.make_ok("test"))
 
     def test_long_add_srcs_keeps_recipes_short(self):
         # ADD_SRCS が多いテストでも、レシピは入力の一覧を含まず、短いままにする。
