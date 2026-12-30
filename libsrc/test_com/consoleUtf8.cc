@@ -40,7 +40,7 @@ int g_console_refcount = 0;
 StreamState g_stdout_state;
 StreamState g_stderr_state;
 
-int utf8_complete_length(const char *buf, int len)
+int utf8_complete_len(const char *buf, int len)
 {
     int i;
     unsigned char lead;
@@ -130,7 +130,7 @@ void reader_thread_proc(StreamState *state)
             continue;
         }
 
-        const int complete = utf8_complete_length(buf, total);
+        const int complete = utf8_complete_len(buf, total);
         const int new_pending = total - complete;
 
         if (complete > 0)

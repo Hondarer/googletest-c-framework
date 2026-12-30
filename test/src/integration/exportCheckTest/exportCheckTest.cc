@@ -16,10 +16,9 @@ TEST(exportCheckTest, reports_unexpected_symbol)
     // Act
 
     // Assert
-    EXPECT_NONFATAL_FAILURE(
-        // [サブ手順参照 名前=testing.expectExportNamesMatch]
-        testing::expectExportNamesMatch(expected, actual),
-        "unexpected_api"); // [確認_異常系] - testing::expectExportNamesMatch() が "unexpected_api" を含む非致命的な失敗を報告すること。
+    // [サブ手順参照 名前=testing.expectExportNamesMatch]
+    // [確認_異常系] - testing::expectExportNamesMatch() が "unexpected_api" を含む非致命的な失敗を報告すること。
+    EXPECT_NONFATAL_FAILURE(testing::expectExportNamesMatch(expected, actual), "unexpected_api");
 }
 
 // Linux のリンカー合成シンボルだけを検査対象から除外することの確認

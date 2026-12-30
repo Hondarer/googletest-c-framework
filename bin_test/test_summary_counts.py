@@ -3,6 +3,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -140,6 +141,15 @@ Assert.True(true); // [確認_正常系] - 一致すること。
                     render_summary('TEST(Suite, Case)\n// ' + tag + ' - 一致すること。', test_id="Suite.Case")
         with self.assertRaises(SummaryError):
             render_summary('// [確認_正常系] 説明文だけ。')
+
+    def test_unknown_tags_fail_with_location(self):
+        for name in ["手順 回数=4", "状態確認 回数=4", "Pre-Assert手順 回数=2", "手順_2", "状態_正常系"]:
+            for text in [" - 呼び出す。", ""]:
+                with self.subTest(name=name, text=text):
+                    with self.assertRaisesRegex(
+                            SummaryError, rf"^Suite\.Case:抽出コード:2: 不正なタグ: \[{re.escape(name)}\]$"):
+                        render_summary(f'TEST(Suite, Case)\n// [{name}]{text}', test_id="Suite.Case")
+        self.assertIn("呼び出す。", render_summary('// [手順] - 呼び出す。\n// values[0] と [byte] は対象外。'))
 
 class RecordCountTest(unittest.TestCase):
     def test_multiple_prefixes_belong_to_one_definition(self):
