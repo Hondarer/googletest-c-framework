@@ -16,6 +16,11 @@ SHELL := /bin/bash
 include $(call _makefw_escape_path,$(MAKEFW_HOME)/makefiles/_parallel.mk)
 MAKEFW_ALLOW_JOB_FALLBACK := 1
 
+# ディレクトリは 1 つずつ進め、各ディレクトリの中のソースを同時に進める。
+# 並列度は、_MAKEFW_RESOLVE_PARALLEL_SHELL が決めて環境変数で各ディレクトリの make へ渡し、
+# その make が -j を付けて自分を起動し直す。runner に渡すディレクトリの並列数は、必ず 1 にする。
+# ディレクトリも同時に進めると、それぞれが -j を付けて動き、コンパイラの数が並列度を超える。
+
 .DEFAULT_GOAL := default
 
 .PHONY: default
@@ -29,12 +34,10 @@ else
     # Linux: normal build.
 default:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	libsrc_jobs="$$jobs"; \
-	if [ -z "$$libsrc_jobs" ]; then libsrc_jobs=1; fi; \
 	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
 		"$(ROOT_RUNNER)" \
 		--app-deps --silent-missing --echo-command --progress \
-		"$$libsrc_jobs" default $(SUBDIRS)
+		1 default $(SUBDIRS)
 endif
 
 .PHONY: clean
@@ -48,23 +51,19 @@ else
     # Linux: normal clean.
 clean:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	libsrc_jobs="$$jobs"; \
-	if [ -z "$$libsrc_jobs" ]; then libsrc_jobs=1; fi; \
 	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
 		"$(ROOT_RUNNER)" \
 		--app-deps --silent-missing --echo-command --progress \
-		"$$libsrc_jobs" clean $(SUBDIRS)
+		1 clean $(SUBDIRS)
 endif
 
 .PHONY: test quicktest
 test quicktest:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	libsrc_jobs="$$jobs"; \
-	if [ -z "$$libsrc_jobs" ]; then libsrc_jobs=1; fi; \
 	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
 		"$(ROOT_RUNNER)" \
 		--app-deps --silent-missing --echo-command --progress \
-		"$$libsrc_jobs" $@ $(SUBDIRS)
+		1 $@ $(SUBDIRS)
 
 # Windows 用: ビルド・クリーン対象のランタイム ライブラリ種別 (既定は 4 種類すべて)
 # Runtime library variants to build/clean on Windows (all 4 variants by default).
@@ -75,8 +74,6 @@ TESTFW_WINDOWS_VARIANTS ?= md mdd mt mtd
 .PHONY: build-all-windows
 build-all-windows:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	libsrc_jobs="$$jobs"; \
-	if [ -z "$$libsrc_jobs" ]; then libsrc_jobs=1; fi; \
 	for variant in $(TESTFW_WINDOWS_VARIANTS); do \
 		case "$$variant" in \
 			md)  cfg=RelWithDebInfo; crt=shared ;; \
@@ -88,7 +85,7 @@ build-all-windows:
 		CONFIG="$$cfg" MSVC_CRT="$$crt" MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
 			"$(ROOT_RUNNER)" \
 			--app-deps --silent-missing --echo-command --progress \
-			"$$libsrc_jobs" default $(SUBDIRS) || exit $$?; \
+			1 default $(SUBDIRS) || exit $$?; \
 	done
 
 # Windows 用: 指定されたランタイム ライブラリをクリーン
@@ -96,8 +93,6 @@ build-all-windows:
 .PHONY: clean-all-windows
 clean-all-windows:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	libsrc_jobs="$$jobs"; \
-	if [ -z "$$libsrc_jobs" ]; then libsrc_jobs=1; fi; \
 	for variant in $(TESTFW_WINDOWS_VARIANTS); do \
 		case "$$variant" in \
 			md)  cfg=RelWithDebInfo; crt=shared ;; \
@@ -109,7 +104,7 @@ clean-all-windows:
 		CONFIG="$$cfg" MSVC_CRT="$$crt" MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
 			"$(ROOT_RUNNER)" \
 			--app-deps --silent-missing --echo-command --progress \
-			"$$libsrc_jobs" clean $(SUBDIRS) || exit $$?; \
+			1 clean $(SUBDIRS) || exit $$?; \
 	done
 
 .PHONY: $(SUBDIRS)
