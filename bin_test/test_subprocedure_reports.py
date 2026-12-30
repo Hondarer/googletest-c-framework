@@ -272,6 +272,11 @@ class SubprocedureTest(unittest.TestCase):
             SourceIndex({"sample.cc": 'void a() {\nEXPECT_TRUE(ok); // [確認_正常系] - A。\n}\n'})
         SourceIndex({"sample.cc": 'void a() {\nEXPECT_TRUE(ok); // [状態確認] - A。\n}\n'})
 
+    def test_unknown_tags_fail_with_source_location(self):
+        # 参照されていない定義の中も検出する。
+        with self.assertRaisesRegex(SummaryError, r"sample\.cc:2: 不正なタグ: \[手順 回数=4\]"):
+            SourceIndex({"sample.cc": definition("A", '// [手順 回数=4] - A。')})
+
     # 既定文字コードへの依存を Linux でも検出する。
     @patch("subprocess._text_encoding", return_value="cp1252")
     def test_cli_failure_has_no_partial_output(self, _default_encoding):

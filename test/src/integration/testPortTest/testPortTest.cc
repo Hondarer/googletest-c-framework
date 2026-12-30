@@ -530,14 +530,14 @@ std::string executable_path()
 {
 #if defined(_WIN32)
     char path[MAX_PATH] = {};
-    DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH);
+    DWORD path_len = GetModuleFileNameA(nullptr, path, MAX_PATH);
 
-    return (length == 0U || length >= MAX_PATH) ? std::string() : std::string(path, length);
+    return (path_len == 0U || path_len >= MAX_PATH) ? std::string() : std::string(path, path_len);
 #else
     char path[4096] = {};
-    ssize_t length = readlink("/proc/self/exe", path, sizeof(path) - 1U);
+    ssize_t path_len = readlink("/proc/self/exe", path, sizeof(path) - 1U);
 
-    return (length <= 0) ? std::string() : std::string(path, static_cast<size_t>(length));
+    return (path_len <= 0) ? std::string() : std::string(path, static_cast<size_t>(path_len));
 #endif /* _WIN32 */
 }
 
@@ -549,15 +549,15 @@ std::string create_temp_dir()
 #if defined(_WIN32)
     constexpr DWORD kTempPathSize = MAX_PATH + 1U;
     char base[kTempPathSize] = {};
-    DWORD length = GetTempPathA(kTempPathSize, base);
+    DWORD base_len = GetTempPathA(kTempPathSize, base);
 
-    if (length == 0U || length > MAX_PATH)
+    if (base_len == 0U || base_len > MAX_PATH)
     {
         return std::string();
     }
 
     static unsigned long s_sequence = 0U;
-    std::string dir = std::string(base, length) + "testPortTest-" + std::to_string(GetCurrentProcessId()) + "-" +
+    std::string dir = std::string(base, base_len) + "testPortTest-" + std::to_string(GetCurrentProcessId()) + "-" +
                       std::to_string(++s_sequence) + "\\";
 
     return CreateDirectoryA(dir.c_str(), nullptr) ? dir : std::string();
@@ -611,11 +611,11 @@ void set_temp_dir_env(const std::string &dir)
         // GetTempPathW() はプロセスの環境変数 (GetEnvironmentVariableW) を読むため、Win32 の環境変数を切り替える。
         constexpr DWORD kValueSize = MAX_PATH + 1U;
         char value[kValueSize] = {};
-        DWORD length = GetEnvironmentVariableA(name, value, kValueSize);
+        DWORD value_len = GetEnvironmentVariableA(name, value, kValueSize);
 
         s_saved_env_names.push_back(name);
-        s_saved_env_values.push_back((length != 0U && length <= MAX_PATH) ? std::string(value, length) : "");
-        s_saved_env_exists.push_back(length != 0U && length <= MAX_PATH);
+        s_saved_env_values.push_back((value_len != 0U && value_len <= MAX_PATH) ? std::string(value, value_len) : "");
+        s_saved_env_exists.push_back(value_len != 0U && value_len <= MAX_PATH);
         SetEnvironmentVariableA(name, dir.c_str());
 #else
         const char *value = getenv(name);
@@ -667,9 +667,10 @@ std::string test_registry_path()
 #if defined(_WIN32)
     constexpr DWORD kTempDirSize = MAX_PATH + 1U;
     char dir[kTempDirSize] = {};
-    DWORD length = GetTempPathA(kTempDirSize, dir);
+    DWORD dir_len = GetTempPathA(kTempDirSize, dir);
 
-    return (length == 0U || length > MAX_PATH) ? std::string() : std::string(dir, length) + "testfw-port-registry.bin";
+    return (dir_len == 0U || dir_len > MAX_PATH) ? std::string()
+                                                 : std::string(dir, dir_len) + "testfw-port-registry.bin";
 #else
     return testing::test_port_internal::registry_path();
 #endif /* _WIN32 */

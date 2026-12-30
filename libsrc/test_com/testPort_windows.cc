@@ -213,19 +213,19 @@ bool get_registry_wide_path(std::wstring &path, unsigned long &error)
 {
     constexpr DWORD kTempDirWcharCount = MAX_PATH + 1U;
     wchar_t dir[kTempDirWcharCount] = {};
-    DWORD length = GetTempPathW(kTempDirWcharCount, dir);
+    DWORD dir_wchar_len = GetTempPathW(kTempDirWcharCount, dir);
 
-    if (length == 0U)
+    if (dir_wchar_len == 0U)
     {
         error = GetLastError();
         return false;
     }
-    if (length > MAX_PATH)
+    if (dir_wchar_len > MAX_PATH)
     {
         error = ERROR_INSUFFICIENT_BUFFER;
         return false;
     }
-    path = std::wstring(dir, length) + L"testfw-port-registry.bin";
+    path = std::wstring(dir, dir_wchar_len) + L"testfw-port-registry.bin";
     return true;
 }
 

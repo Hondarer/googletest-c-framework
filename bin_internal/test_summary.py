@@ -325,13 +325,15 @@ def render_summary(source, parameterized=False, param_count=None, partial=False,
                     raise SummaryError("サブ手順は定義一覧を使って解決してから集計してください")
                 elif name.startswith(("確認", "Pre-Assert確認")):
                     raise SummaryError(f"不正な確認タグ: [{name}]")
+                elif name not in {"状態", "状態確認", "手順", "Pre-Assert手順"}:
+                    raise SummaryError(f"不正なタグ: [{name}]")
                 elif text:
                     if name == "状態確認":
                         item = LIST.fullmatch(text)
                         add(Entry(phase, "check", f"- ({item.group(1)})" if item else text))
                     elif name == "状態":
                         add(Entry(phase, "state", text))
-                    elif name in {"手順", "Pre-Assert手順"}:
+                    else:
                         add(Entry(phase, "act", text))
         except (SummaryError, ValueError) as error:
             raise SummaryError(f"{test_id}:抽出コード:{number}: {error}") from error
