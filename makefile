@@ -3,6 +3,9 @@ SUBDIRS = \
 
 BUILD_STAMP = $(CURDIR)/make_build.stamp
 
+# テストにリンクするライブラリの MD5 の記録 (bin_internal/compute_test_signature.sh が作る)
+LIBRARY_DIGESTS_DIR = $(CURDIR)/obj/library_digests
+
 # makefw のディレクトリ。MAKEFW_HOME がなければ、隣のディレクトリとみなす。
 TESTFW_MAKEFW_HOME ?= $(if $(strip $(MAKEFW_HOME)),$(subst \,/,$(strip $(MAKEFW_HOME))),$(CURDIR)/../makefw)
 
@@ -107,6 +110,7 @@ endif
 clean : $(SUBDIRS)
 	@$(MAKE) -C test clean
 	@rm -f "$(BUILD_STAMP)"
+	@rm -rf "$(LIBRARY_DIGESTS_DIR)"
 
 # framework/testfw.assured.stamp のハッシュが HEAD と一致し、作業ツリーに差分が無いとき、
 # test/ と bin_test/ のテストを省略する。判定は makefw の resolve_app_deps.sh --assured で行う。

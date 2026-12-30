@@ -429,6 +429,23 @@ INFO: Skipping test (dependencies are unchanged and clean)
 MAKEFW_TEST_FORCE=1 make test
 ```
 
+テストにリンクするライブラリは数 GB になることがあるため、MD5 を記録しておき、変わっていなければ読まずに記録した値を使います。  
+次の情報がすべて前回と同じライブラリを、変わっていないとみなします。
+
+- 大きさ
+- 更新時刻
+- デバイス番号とファイル番号
+- 状態の変更時刻 (`st_ctime`、Linux だけ)
+
+ライブラリ以外の入力は、毎回読みます。  
+記録の場所は `framework/testfw/obj/library_digests/` です。`framework/testfw` の `make clean` で消えます。app の `make clean` では消えません。  
+記録が壊れている場合や、記録を書けない場合は、ライブラリを読んで計算します。計算を始める前の 2 秒以内に変わったライブラリは、その回では記録しません。
+
+> [!IMPORTANT]
+> Windows では、大きさ、更新時刻、ファイル番号が同じまま、中身だけが変わったライブラリを見つけられません。ライブラリを直接書き換えた後に、更新時刻を元の値に戻した場合などです。この場合は、テストが省略されることがあります。  
+> `make` でライブラリを作り直した場合は、更新時刻が変わるため、この問題は起きません。  
+> 疑わしい場合は、`framework/testfw` で `make clean` を実行するか、`framework/testfw/obj/library_digests/` を削除してください。次の `make test` が、ライブラリを読み直します。
+
 この仕組みは `app/<name>/makefile` の `test:` ターゲットが持つ app 単位のスキップ (`make_test.stamp`) とは独立しています。  
 app 単位のスキップは、途中で 1 つでもテストが失敗すると `make_test.stamp` が更新されないため全 leaf の再実行に戻りますが、leaf 単位の `test.stamp` はテスト対象ディレクトリごとに個別に維持されるため、失敗箇所を修正した後の再実行では、変更されていない leaf だけが引き続きスキップされます。
 

@@ -23,6 +23,9 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # ワークスペースのディレクトリ
 WORKSPACE_DIR=${WORKSPACE_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)}
 
+# リンクするライブラリの MD5 の記録を置くディレクトリ (testfw の make clean が消す)
+LIBRARY_DIGESTS_DIR="${SCRIPT_DIR%/*}/obj/library_digests"
+
 # make が渡す空白区切りのリストを配列へ読み、共通配置先の空白を保護する。
 # 改行区切りの明示指定も受け付ける。
 # 保護する接頭辞は最初に必要になったときに 1 回だけ求め、cygpath の起動を抑える。
@@ -127,7 +130,7 @@ function collect_test_sources() {
 # 次の入力の MD5 チェックサムを計算し、ソート済みの "<hash>  <相対パス>" 形式で出力する。
 #   - テスト ソース (TEST_SRCS、ADD_SRCS、このディレクトリ直下の *.c/*.cc/*.cpp)
 #   - このディレクトリ直下の makepart.mk・makelocal.mk
-#   - リンクするライブラリ (MAKEFW_TEST_LIBS)
+#   - リンクするライブラリ (MAKEFW_TEST_LIBS)。変わっていなければ、読まずに記録した MD5 を使う
 #   - サブ手順の抜粋元のソースと、相対 include のヘッダー (test_subprocedures.py --list-inputs)
 #   - testfw のスクリプト (範囲は list_signature_scripts.sh で定義)
 #   - makefw の入力 (範囲は makefw の list_signature_inputs.sh で定義)
@@ -139,14 +142,16 @@ function compute_test_signature() {
     local -a sig_srcs=()
     local src
 
+    # ライブラリだけは MD5 の記録を使うため、一覧の先頭に置き、その数を Python へ渡す。
+    for src in "${TEST_LIBRARY_FILES[@]}"; do
+        [ -n "$src" ] && [ -f "$src" ] && sig_srcs+=("$src")
+    done
+    local library_count=${#sig_srcs[@]}
     for src in "${TEST_SOURCE_FILES[@]}" "${ADD_SOURCE_FILES[@]}"; do
         [ -n "$src" ] && sig_srcs+=("$src")
     done
     for src in makepart.mk makelocal.mk; do
         [ -f "$src" ] && sig_srcs+=("$src")
-    done
-    for src in "${TEST_LIBRARY_FILES[@]}"; do
-        [ -n "$src" ] && [ -f "$src" ] && sig_srcs+=("$src")
     done
     # このディレクトリ直下で自動収集・コンパイルされる *.c/*.cc/*.cpp も対象に含める。
     # TEST_SRCS/ADD_SRCS には現れないテスト コード自体 (gtest の *Test.cc 等) の変更を
@@ -194,43 +199,112 @@ function compute_test_signature() {
     # 入力ごとに realpath / cygpath / md5sum を起動すると、Windows ではプロセス生成の時間が
     # 入力の数だけかかる。MSYS パスの変換 (cygpath -m) と Python による MD5 計算・
     # ワークスペース相対パス正規化・ソートをそれぞれ 1 回の起動でまとめて行う。
+    local digests_dir_for_py="$LIBRARY_DIGESTS_DIR"
     local ws_for_py="$WORKSPACE_DIR"
     local -a srcs_for_py=("${sig_srcs[@]}")
     if [ "$IS_WINDOWS" -eq 1 ]; then
         local cygpath_out
-        if ! cygpath_out=$(cygpath -m -- "$WORKSPACE_DIR" "${sig_srcs[@]}" 2>/dev/null); then
+        if ! cygpath_out=$(cygpath -m -- "$LIBRARY_DIGESTS_DIR" "$WORKSPACE_DIR" "${sig_srcs[@]}" 2>/dev/null); then
             return 1
         fi
         local -a converted_paths=()
         mapfile -t converted_paths <<< "$cygpath_out"
-        if [ "${#converted_paths[@]}" -ne $(( ${#sig_srcs[@]} + 1 )) ]; then
+        if [ "${#converted_paths[@]}" -ne $(( ${#sig_srcs[@]} + 2 )) ]; then
             return 1
         fi
-        ws_for_py="${converted_paths[0]}"
-        srcs_for_py=("${converted_paths[@]:1}")
+        digests_dir_for_py="${converted_paths[0]}"
+        ws_for_py="${converted_paths[1]}"
+        srcs_for_py=("${converted_paths[@]:2}")
     fi
 
+    # 数 GB になるライブラリを毎回読まないよう、ライブラリの MD5 は、実際のパスごとの記録
+    # (<実際のパスの MD5>.json) に残す。次の情報がすべて記録と同じなら、読まずに記録の MD5 を使う。
+    #   - 大きさ、更新時刻 (ナノ秒の値)、デバイス番号とファイル番号
+    #   - Linux だけ: 状態の変更時刻 (st_ctime)。更新時刻を元に戻した書き換えも見つけられる。
+    # Windows の st_ctime は作成時刻のため比べない。大きさ、更新時刻、ファイル番号が同じまま
+    # 中身だけが変わったライブラリは、Windows では見つけられない。
+    # see: https://docs.python.org/3/library/os.html#os.stat_result.st_ctime
+    # 次の場合は、計算した値を使い、記録しない。
+    #   - 計算の前後で上の情報が違う (計算の間にライブラリが変わった)
+    #   - 更新時刻か st_ctime が、計算を始めた時刻の 2 秒前より新しい
+    #     (時刻の精度より短い間の書き換えを見逃さないため)
+    #   - 記録を書けない。Windows では、ほかのプロセスが記録を開いている間の置き換えも失敗する。
+    # 読めない記録、壊れた記録、版やパスが違う記録は、ないものとして計算し直す。
+    # 記録は 1 行の JSON で、md5 を最後に置く。md5 より前がいまの情報から作った文字列と同じかを比べる。
+    # json モジュールは、読み込みの時間がテストのディレクトリの数だけかかるため使わない。
+    # 並列の make が同時に使うため、一時ファイルに書いてから置き換え、書きかけの内容を読ませない。
+    # 一時ファイルに tempfile を使わないのは、書けないディレクトリで、Windows では停止する版があるため。
+    # see: https://github.com/python/cpython/issues/66305
+    # Windows のコマンド ラインの長さの上限に備え、説明は Python のコードの外に書く。
     python3 -c '
-import hashlib, os, sys
+import hashlib, os, sys, time
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 is_win = sys.argv[1] == "1"
-ws = os.path.realpath(sys.argv[2]).replace("\\", "/").rstrip("/")
+digests_dir = sys.argv[2]
+library_count = int(sys.argv[3])
+ws = os.path.realpath(sys.argv[4]).replace("\\", "/").rstrip("/")
 if is_win and len(ws) >= 2 and ws[1] == ":":
     ws = ws[0].upper() + ws[1:]
 prefix = (ws + "/") if ws else "/"
-entries = []
-for p in sys.argv[3:]:
+
+def compute_md5(path):
+    # 大きな mock のライブラリ (数 GB) でもメモリの使用量を一定にするため、1 MiB ごとのブロックで読む。
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def record_head(status, real_path):
+    escaped_path = real_path.replace("\\", "\\\\").replace("\"", "\\\"")
+    text = f"{{\"version\": 1, \"path\": \"{escaped_path}\""
+    text += f", \"size\": {status.st_size}, \"mtime_ns\": {status.st_mtime_ns}"
+    text += f", \"device\": {status.st_dev}, \"inode\": {status.st_ino}"
+    if not is_win:
+        text += f", \"ctime_ns\": {status.st_ctime_ns}"
+    return (text + ", \"md5\": \"").encode("utf-8", "surrogatepass")
+
+def library_md5(path, real_path):
+    name = hashlib.md5(real_path.encode("utf-8", "surrogatepass")).hexdigest()
+    record_path = os.path.join(digests_dir, name + ".json")
+    started_ns = time.time_ns()
+    status = os.stat(path)
+    head = record_head(status, real_path)
+    suffix = b"\"}\n"
     try:
-        # 大きな mock のライブラリ (数 GB) でもメモリの使用量を一定にするため、1 MiB ごとのブロックで読む。
-        h = hashlib.md5()
-        with open(p, "rb") as f:
-            for chunk in iter(lambda: f.read(1 << 20), b""):
-                h.update(chunk)
-        digest = h.hexdigest()
+        with open(record_path, "rb") as f:
+            record = f.read()
+        digest = record[len(head):-len(suffix)]
+        if record == head + digest + suffix and len(digest) == 32 and not digest.strip(b"0123456789abcdef"):
+            return digest.decode("ascii")
+    except OSError:
+        pass
+    digest = compute_md5(path)
+    temporary_path = f"{record_path}.{os.getpid()}.{started_ns}.tmp"
+    try:
+        newest_ns = max(status.st_mtime_ns, status.st_ctime_ns)
+        if newest_ns > started_ns - 2_000_000_000 or record_head(os.stat(path), real_path) != head:
+            return digest
+        os.makedirs(digests_dir, exist_ok=True)
+        with open(temporary_path, "xb") as f:
+            f.write(head + digest.encode("ascii") + suffix)
+        os.replace(temporary_path, record_path)
+    except OSError:
+        try:
+            os.unlink(temporary_path)
+        except OSError:
+            pass
+    return digest
+
+entries = []
+for index, p in enumerate(sys.argv[5:]):
+    real_path = os.path.realpath(p)
+    try:
+        digest = library_md5(p, real_path) if index < library_count else compute_md5(p)
     except OSError:
         sys.exit(1)
-    norm = os.path.realpath(p).replace("\\", "/")
+    norm = real_path.replace("\\", "/")
     if is_win and len(norm) >= 2 and norm[1] == ":":
         norm = norm[0].upper() + norm[1:]
     if norm.startswith(prefix):
@@ -242,7 +316,7 @@ for p in sys.argv[3:]:
     entries.append(f"{digest}  {rel}\n")
 entries.sort()
 sys.stdout.write("".join(entries))
-' "$IS_WINDOWS" "$ws_for_py" "${srcs_for_py[@]}"
+' "$IS_WINDOWS" "$digests_dir_for_py" "$library_count" "$ws_for_py" "${srcs_for_py[@]}"
 }
 
 case "${1:-}" in
