@@ -254,7 +254,7 @@ class BuildInputSignatureTest(unittest.TestCase):
             encoding="utf-8", timeout=900,
         )
         self.assertEqual(result.returncode, 0, result.stdout)
-        file_name = name + ".lib" if os.name == "nt" else "lib" + name + ".a"
+        file_name = "lib" + name + (".lib" if os.name == "nt" else ".a")
         libraries = list((self.root / "framework/testfw/lib").rglob(file_name))
         self.assertEqual(len(libraries), 1, result.stdout)
         return libraries[0]

@@ -23,8 +23,9 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # ワークスペースのディレクトリ
 WORKSPACE_DIR=${WORKSPACE_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)}
 
-# リンクするライブラリの MD5 の記録を置くディレクトリ (testfw の make clean が消す)
-LIBRARY_DIGESTS_DIR="${SCRIPT_DIR%/*}/obj/library_digests"
+# リンクするライブラリの MD5 の記録を置くディレクトリ (testfw の make clean が消す)。testfw のディレクトリからの相対パス
+TESTFW_DIR=${SCRIPT_DIR%/*}
+LIBRARY_DIGESTS_SUBDIR=obj/library_digests
 
 # make が渡す空白区切りのリストを配列へ読み、共通配置先の空白を保護する。
 # 改行区切りの明示指定も受け付ける。
@@ -199,12 +200,13 @@ function compute_test_signature() {
     # 入力ごとに realpath / cygpath / md5sum を起動すると、Windows ではプロセス生成の時間が
     # 入力の数だけかかる。MSYS パスの変換 (cygpath -m) と Python による MD5 計算・
     # ワークスペース相対パス正規化・ソートをそれぞれ 1 回の起動でまとめて行う。
-    local digests_dir_for_py="$LIBRARY_DIGESTS_DIR"
+    local testfw_for_py="$TESTFW_DIR"
     local ws_for_py="$WORKSPACE_DIR"
     local -a srcs_for_py=("${sig_srcs[@]}")
     if [ "$IS_WINDOWS" -eq 1 ]; then
+        # 記録のディレクトリは、途中に作れない場所があると cygpath が失敗するため、変換した後に付け足す。
         local cygpath_out
-        if ! cygpath_out=$(cygpath -m -- "$LIBRARY_DIGESTS_DIR" "$WORKSPACE_DIR" "${sig_srcs[@]}" 2>/dev/null); then
+        if ! cygpath_out=$(cygpath -m -- "$TESTFW_DIR" "$WORKSPACE_DIR" "${sig_srcs[@]}" 2>/dev/null); then
             return 1
         fi
         local -a converted_paths=()
@@ -212,7 +214,7 @@ function compute_test_signature() {
         if [ "${#converted_paths[@]}" -ne $(( ${#sig_srcs[@]} + 2 )) ]; then
             return 1
         fi
-        digests_dir_for_py="${converted_paths[0]}"
+        testfw_for_py="${converted_paths[0]}"
         ws_for_py="${converted_paths[1]}"
         srcs_for_py=("${converted_paths[@]:2}")
     fi
@@ -316,7 +318,7 @@ for index, p in enumerate(sys.argv[5:]):
     entries.append(f"{digest}  {rel}\n")
 entries.sort()
 sys.stdout.write("".join(entries))
-' "$IS_WINDOWS" "$digests_dir_for_py" "$library_count" "$ws_for_py" "${srcs_for_py[@]}"
+' "$IS_WINDOWS" "$testfw_for_py/$LIBRARY_DIGESTS_SUBDIR" "$library_count" "$ws_for_py" "${srcs_for_py[@]}"
 }
 
 case "${1:-}" in
