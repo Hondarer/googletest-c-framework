@@ -16,9 +16,9 @@ SHELL := /bin/bash
 include $(call _makefw_escape_path,$(MAKEFW_HOME)/makefiles/_parallel.mk)
 MAKEFW_ALLOW_JOB_FALLBACK := 1
 
-# ソースの多いディレクトリ。1 つずつ進め、中のソースを同時に進める。
-# それ以外は、先にディレクトリを同時に進め、中のソースは 1 つずつ進める。
-# どちらも、同時に動くコンパイラの数は、_MAKEFW_RESOLVE_PARALLEL_SHELL が決めた並列度を超えない。
+# ソースの多いディレクトリ。1 つずつ進め、中のソース (MSVC ではソースの組) を同時に進める。
+# それ以外は、先にディレクトリを同時に進め、中のソース (MSVC ではソースの組) は 1 つずつ進める。
+# どちらも、同時に動くコンパイラの数は、_MAKEFW_RESOLVE_PARALLEL_SHELL が決めた並列度 (MSVC では /MP との積) を超えない。
 # ディレクトリとソースの両方を同時に進めると、コンパイラの数が並列度を超える。
 LARGE_SUBDIRS := $(filter mock_libc/,$(SUBDIRS))
 SMALL_SUBDIRS := $(filter-out $(LARGE_SUBDIRS),$(SUBDIRS))
