@@ -16,10 +16,22 @@ SHELL := /bin/bash
 include $(call _makefw_escape_path,$(MAKEFW_HOME)/makefiles/_parallel.mk)
 MAKEFW_ALLOW_JOB_FALLBACK := 1
 
-# ディレクトリは 1 つずつ進め、各ディレクトリの中のソースを同時に進める。
-# 並列度は、_MAKEFW_RESOLVE_PARALLEL_SHELL が決めて環境変数で各ディレクトリの make へ渡し、
-# その make が -j を付けて自分を起動し直す。runner に渡すディレクトリの並列数は、必ず 1 にする。
-# ディレクトリも同時に進めると、それぞれが -j を付けて動き、コンパイラの数が並列度を超える。
+# ソースの多いディレクトリ。1 つずつ進め、中のソース (MSVC ではソースの組) を同時に進める。
+# それ以外は、先にディレクトリを同時に進め、中のソース (MSVC ではソースの組) は 1 つずつ進める。
+# どちらも、同時に動くコンパイラの数は、_MAKEFW_RESOLVE_PARALLEL_SHELL が決めた並列度 (MSVC では /MP との積) を超えない。
+# ディレクトリとソースの両方を同時に進めると、コンパイラの数が並列度を超える。
+LARGE_SUBDIRS := $(filter mock_libc/,$(SUBDIRS))
+SMALL_SUBDIRS := $(filter-out $(LARGE_SUBDIRS),$(SUBDIRS))
+
+# _MAKEFW_RESOLVE_PARALLEL_SHELL の後で使う。$(1) は各ディレクトリで実行するターゲットである。
+define _RUN_SUBDIRS_SHELL
+JOBS_EFFECTIVE=1 MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" "$(ROOT_RUNNER)" \
+		--app-deps --silent-missing --echo-command --progress \
+		"$${jobs:-1}" $(1) $(SMALL_SUBDIRS) && \
+	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" "$(ROOT_RUNNER)" \
+		--app-deps --silent-missing --echo-command --progress \
+		1 $(1) $(LARGE_SUBDIRS)
+endef
 
 .DEFAULT_GOAL := default
 
@@ -34,10 +46,7 @@ else
     # Linux: normal build.
 default:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
-		"$(ROOT_RUNNER)" \
-		--app-deps --silent-missing --echo-command --progress \
-		1 default $(SUBDIRS)
+	$(call _RUN_SUBDIRS_SHELL,default)
 endif
 
 .PHONY: clean
@@ -51,19 +60,13 @@ else
     # Linux: normal clean.
 clean:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
-		"$(ROOT_RUNNER)" \
-		--app-deps --silent-missing --echo-command --progress \
-		1 clean $(SUBDIRS)
+	$(call _RUN_SUBDIRS_SHELL,clean)
 endif
 
 .PHONY: test quicktest
 test quicktest:
 	@$(call _MAKEFW_RESOLVE_PARALLEL_SHELL) \
-	MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
-		"$(ROOT_RUNNER)" \
-		--app-deps --silent-missing --echo-command --progress \
-		1 $@ $(SUBDIRS)
+	$(call _RUN_SUBDIRS_SHELL,$@)
 
 # Windows 用: ビルド・クリーン対象のランタイム ライブラリ種別 (既定は 4 種類すべて)
 # Runtime library variants to build/clean on Windows (all 4 variants by default).
@@ -82,10 +85,8 @@ build-all-windows:
 			mtd) cfg=Debug;          crt=static ;; \
 			*)   echo "ERROR: Unknown TESTFW_WINDOWS_VARIANTS entry: $$variant" >&2; exit 1 ;; \
 		esac; \
-		CONFIG="$$cfg" MSVC_CRT="$$crt" MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
-			"$(ROOT_RUNNER)" \
-			--app-deps --silent-missing --echo-command --progress \
-			1 default $(SUBDIRS) || exit $$?; \
+		export CONFIG="$$cfg" MSVC_CRT="$$crt"; \
+		{ $(call _RUN_SUBDIRS_SHELL,default); } || exit $$?; \
 	done
 
 # Windows 用: 指定されたランタイム ライブラリをクリーン
@@ -101,10 +102,8 @@ clean-all-windows:
 			mtd) cfg=Debug;          crt=static ;; \
 			*)   echo "ERROR: Unknown TESTFW_WINDOWS_VARIANTS entry: $$variant" >&2; exit 1 ;; \
 		esac; \
-		CONFIG="$$cfg" MSVC_CRT="$$crt" MAKEFW_SUBDIR_MAKE="$(MAKE)" "$(SHELL)" \
-			"$(ROOT_RUNNER)" \
-			--app-deps --silent-missing --echo-command --progress \
-			1 clean $(SUBDIRS) || exit $$?; \
+		export CONFIG="$$cfg" MSVC_CRT="$$crt"; \
+		{ $(call _RUN_SUBDIRS_SHELL,clean); } || exit $$?; \
 	done
 
 .PHONY: $(SUBDIRS)
