@@ -26,6 +26,12 @@ struct timespan
 
 using callback = void (*)(int);
 
+// 表の実引数の列を、記録と呼び出しの両方に使うための関数。文字列の先頭の文字を返す。
+int first_character(const char *text)
+{
+    return text[0];
+}
+
 } // namespace
 
 class mockTraceTest : public Test
@@ -186,4 +192,47 @@ TEST_F(mockTraceTest, caller_follows_function_name)
     // Assert
     // [確認_正常系] - 指定した関数だけを、関数名、呼び出し元、引数、戻り値の順に出力すること。
     EXPECT_EQ("  > sample (caller.c:12 caller) 1, 2 -> 3\n", actual_output);
+}
+
+// 関数の表のマクロと同じく、かっこを含む実引数の列を 1 つのマクロ引数で受け取る。
+#define TRACE_TABLE_CALL(name, args)   testfw::MockTraceFunction(name) args.finish()
+#define TRACE_TABLE_CALLER(name, args) testfw::MockTraceFunction(name).withCaller args.finish()
+
+// 関数の表の実引数の列から記録を作れることの確認
+TEST_F(mockTraceTest, table_arguments_are_recorded)
+{
+    // Arrange
+    const char *text = "abc";
+    setTraceLevel("sample", TRACE_INFO); // [状態] - sample を記録の対象にする。
+
+    // Pre-Assert
+
+    // Act
+    TRACE_TABLE_CALL("sample", ());                              // [手順] - 引数のない列から記録を作る。
+    TRACE_TABLE_CALL("sample", (1, text));                       // [手順] - 引数のある列から記録を作る。
+    TRACE_TABLE_CALLER("sample", ("caller.c", 12, "caller", 1)); // [手順] - 呼び出し元のある列から記録を作る。
+
+    std::string actual_output = output(); // [手順] - 標準出力の内容を取得する。
+
+    // Assert
+    // [確認_正常系] - 引数の有無によらず、同じ形で出力すること。
+    EXPECT_EQ("  > sample\n"
+              "  > sample 1, abc\n"
+              "  > sample (caller.c:12 caller) 1\n",
+              actual_output);
+}
+
+// 印を付けた実引数を、関数の呼び出しにもそのまま渡せることの確認
+TEST_F(mockTraceTest, marked_argument_is_passed_to_function)
+{
+    // Arrange
+    const char *text = "abc";
+
+    // Pre-Assert
+
+    // Act
+    int actual_character = first_character(testfw::mockTraceAddress(text)); // [手順] - 印を付けた文字列を渡す。
+
+    // Assert
+    EXPECT_EQ('a', actual_character); // [確認_正常系] - 元の文字列を受け取ること。
 }

@@ -283,6 +283,57 @@ extern "C" int mock_sample_noreturn(const char *caller_file, int caller_line, co
 
 この形では、C++ のフレームを `longjmp` で飛び越えることがなく、呼び出し元の振る舞いは実体と変わりません。
 
+## 呼び出しの記録
+
+mock は、テストが `setTraceLevel()` で指定した関数の呼び出しを標準出力へ記録します。  
+既定では何も出力しません。  
+記録の処理は `framework/testfw/include/mock_trace.h` の `testfw::MockTrace` にまとめています。  
+API 表から作る mock と、ライブラリの関数を 1 つずつ実装する mock は、独自の `printf` を書かずにこの処理を使用します。
+
+```text
+  > cplat_strcpy 0x7ffd1a20, 16, abc -> 0
+```
+
+`TRACE_INFO` では関数名と引数、`TRACE_DETAIL` では戻り値も出力します。  
+呼び出し元を受け取る mock では、関数名の後に `(ファイル名:行番号 関数名)` を出力します。
+
+Table: 引数と戻り値の表し方
+
+| 型 | 表し方 | 例 |
+| --- | --- | --- |
+| `const char *` | 文字列。null は `(null)` | `abc` |
+| ほかのポインター (`char *`、`wchar_t *`、関数を含む) | アドレス。null は `0x0` | `0x7ffd1a20` |
+| 整数、列挙型、真偽値 | 10 進数 | `16` |
+| 浮動小数点数 | `%g` の形 | `1.5` |
+| 値で渡す構造体、参照で渡すオブジェクト | 中身を出さない | `{...}` |
+
+`char *` は書き込み先のことが多く、呼び出しの前に中身が決まっていないため、アドレスだけを出力します。
+
+次の `const char *` は、`testfw::mockTraceAddress()` で印を付けて、アドレスだけを出力します。
+
+- 長さを別の引数で受け取り、終端の NUL がないことがある文字列
+- パスワードなど、テストのログと結果の文書に残さない文字列
+
+印を付けた値は `const char *` へ暗黙に変換されるため、記録と関数の呼び出しに同じ実引数の列を使えます。
+
+```cpp
+#define MOCK_SAMPLE_RET(type, name, params, args, matchers) \
+    MOCK_WEAK_IMPL(type, name, MOCK_SAMPLE_EXPAND params) \
+    { \
+        const testfw::MockTrace trace = testfw::MockTraceFunction(#name) args; \
+        type mock_ret; \
+        /* mock または実関数を呼び出し、mock_ret に受ける。 */ \
+        trace.finish(mock_ret); \
+        return mock_ret; \
+    }
+
+MOCK_SAMPLE_RET(int, sample_find, (const char *text, size_t size), (testfw::mockTraceAddress(text), size), (_, _))
+```
+
+- 文字列は呼び出しの中で解放または変更されることがあるため、`MockTrace` は関数を呼ぶ前に作ります。
+- 関数名は `#name` のように、テストが `setTraceLevel()` に渡す名前を指定します。`MOCK_WEAK_IMPL` で定義した関数の `__func__` は、Windows では `_mock_impl_` が付いた名前になります。
+- 戻らない関数は、呼び出す前に `finish()` を呼び出します。
+
 ## 実装時の共通確認項目
 
 - 置換対象の関数と `MOCK_METHOD` のシグネチャが一致していること
@@ -290,7 +341,7 @@ extern "C" int mock_sample_noreturn(const char *caller_file, int caller_line, co
 - ヘッダーで定義する Mock クラスのデストラクターが `virtual` で、`mock_<lib>.cc` だけで定義されていること
 - `_mock_<lib>` の設定と解除に `TESTFW_REGISTER_MOCK_INSTANCE` と `TESTFW_UNREGISTER_MOCK_INSTANCE` を使用していること
 - 呼び出し口で `TESTFW_MOCK_ACQUIRE` または `TESTFW_MOCK_DISPATCH` のガードを使用し、then 部で `mock_call->` を経由して呼び出していること
-- トレース出力の形式が同一ライブラリ内の既存実装と揃っていること
+- 記録の形が [呼び出しの記録](#呼び出しの記録) に従っていること。testfw の標準ライブラリ mock では、同じライブラリの既存の実装と揃っていること
 - 新しい mock が既存のテスト ビルド経路で参照される配置に置かれていること
 - モックごとの `makepart.mk` で変数追跡や `/bigobj` を個別に指定していないこと
 
@@ -307,6 +358,8 @@ Table: 恒久テストと API 表の分担
 | 全関数の名前と型 | API 表と、同じ表を展開する `exportTest` |
 | 実関数への委譲と差し替えの代表的な経路 | `mock<ライブラリ名>Test` |
 | 製品の動作 (mock による失敗の注入を含む) | 製品の各テスト |
+
+表の全関数を同じ手順で確かめられる場合は、`mock<ライブラリ名>Test` でも表を展開し、全関数の委譲と差し替えを確認します。
 
 特定の関数の mock だけを確かめる専用のテストは残しません。  
 mock を追加または変更したときに関数ごとの動作を確かめた場合は、確認後に削除します。

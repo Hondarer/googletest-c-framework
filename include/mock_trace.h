@@ -6,6 +6,7 @@
 #include <cinttypes>
 #include <cstdint>
 #include <cstdio>
+#include <initializer_list>
 #include <string>
 #include <type_traits>
 
@@ -28,27 +29,45 @@
  *  const int ret = delegate_real_cplat_strcpy(dest, dest_size, src);
  *  trace.finish(ret);
  *  @endcode
+ *
+ *  関数の表から mock を作る場合は、表の実引数の列を testfw::MockTraceFunction に続けて書きます。
+ *  実引数の列は `(dest, dest_size, src)` や `()` のように、かっこを含みます。
+ *
+ *  @code
+ *  const testfw::MockTrace trace = testfw::MockTraceFunction(#name) args;
+ *  @endcode
  */
 
 namespace testfw
 {
 
-/** @brief 中身を読まずに、アドレスだけを記録する引数です。mockTraceAddress() で作ります。 */
+/**
+ *  @brief  中身を読まずに、アドレスだけを記録する文字列です。mockTraceAddress() で作ります。
+ *
+ *  `const char *` へ暗黙に変換するため、記録と関数の呼び出しに、同じ実引数の列を使えます。
+ */
 struct MockTraceAddress
 {
     /** @brief 記録するアドレスです。 */
-    const void *value;
+    const char *value;
+
+    /** @brief 関数の実引数に使う文字列を返します。 */
+    operator const char *() const
+    {
+        return value;
+    }
 };
 
 /**
- *  @brief      中身を記録しない引数の印を付けます。
+ *  @brief      中身を記録しない文字列の印を付けます。
  *
  *  終端の NUL がないことがある文字列と、パスワードなど、出力に残さない文字列に使います。
+ *  `const char *` のほかのポインターは、印がなくてもアドレスだけを記録します。
  *
- *  @param[in]  value 引数のアドレス。
- *  @return     アドレスだけを記録する引数。
+ *  @param[in]  value 文字列のアドレス。
+ *  @return     アドレスだけを記録する文字列。
  */
-inline MockTraceAddress mockTraceAddress(const void *value)
+inline MockTraceAddress mockTraceAddress(const char *value)
 {
     return MockTraceAddress{value};
 }
@@ -60,67 +79,132 @@ namespace internal
 constexpr std::size_t MOCK_TRACE_NUMBER_SIZE = 64U;
 
 /**
- *  @brief      値を、型に応じて文字列にします。
+ *  @brief  引数または戻り値 1 個を、型によらない形で持ちます。
  *
- *  @tparam     T 値の型。
- *  @param[in]  value 値。
- *  @return     `const char *` は文字列 (null は `(null)`)、ほかのポインターは 16 進数のアドレス、
- *              整数、列挙型、真偽値は 10 進数、浮動小数点数は `%g` の形、それ以外は `{...}`。
- *              配列は、中身を読まずにアドレスにします。
+ *  `const char *` は文字列 (null は `(null)`)、ほかのポインターは 16 進数のアドレス、
+ *  整数、列挙型、真偽値は 10 進数、浮動小数点数は `%g` の形、それ以外は `{...}` にします。
+ *  配列は、中身を読まずにアドレスにします。
+ *
+ *  文字列を作る処理を引数の型の組み合わせごとに展開しないよう、型の判定だけをテンプレートにします。
  */
-template <typename T> std::string mockTraceText([[maybe_unused]] const T &value)
+class MockTraceValue
 {
-    using Value = std::decay_t<T>;
+  public:
+    /**
+     *  @brief      値の種類を、型から決めて取り込みます。文字列の中身は読みません。
+     *  @param[in]  value 値。
+     */
+    template <typename T> explicit MockTraceValue(const T &value)
+    {
+        (void)value;
 
-    if constexpr (std::is_same_v<Value, MockTraceAddress>)
-    {
-        return mockTraceText(value.value);
-    }
-    else if constexpr (std::is_same_v<Value, const char *>)
-    {
-        const char *text = value;
+        using Value = std::decay_t<T>;
 
-        return (text != nullptr) ? std::string(text) : std::string("(null)");
-    }
-    else if constexpr (std::is_null_pointer_v<Value>)
-    {
-        return "0x0";
-    }
-    else if constexpr (std::is_enum_v<Value>)
-    {
-        return mockTraceText(static_cast<std::underlying_type_t<Value>>(value));
-    }
-    else if constexpr (std::is_pointer_v<Value> || std::is_arithmetic_v<Value>)
-    {
-        char text[MOCK_TRACE_NUMBER_SIZE];
-
-        if constexpr (std::is_pointer_v<Value>)
+        if constexpr (std::is_same_v<Value, MockTraceAddress>)
         {
-            // %p の書式は OS で異なるため、整数に変換して同じ形で出力する。
+            setAddress(value.value);
+        }
+        else if constexpr (std::is_same_v<Value, const char *>)
+        {
+            kind_ = Kind::text;
+            text_ = value;
+        }
+        else if constexpr (std::is_null_pointer_v<Value>)
+        {
+            kind_ = Kind::address;
+        }
+        else if constexpr (std::is_pointer_v<Value>)
+        {
             const std::decay_t<decltype(value)> pointer = value;
 
-            (void)std::snprintf(text, sizeof(text), "0x%" PRIxPTR, reinterpret_cast<std::uintptr_t>(pointer));
+            setAddress(pointer);
         }
-        else if constexpr (std::is_floating_point_v<Value>)
+        else if constexpr (std::is_enum_v<Value>)
         {
-            (void)std::snprintf(text, sizeof(text), "%g", static_cast<double>(value));
+            setNumber(static_cast<std::underlying_type_t<Value>>(value));
         }
-        else if constexpr (std::is_signed_v<Value>)
+        else if constexpr (std::is_arithmetic_v<Value>)
         {
-            (void)std::snprintf(text, sizeof(text), "%" PRId64, static_cast<std::int64_t>(value));
+            setNumber(value);
+        }
+    }
+
+    /** @brief 記録に出力する文字列を返します。 */
+    std::string toString() const
+    {
+        char number[MOCK_TRACE_NUMBER_SIZE];
+
+        switch (kind_)
+        {
+        case Kind::text:
+            return (text_ != nullptr) ? std::string(text_) : std::string("(null)");
+
+        case Kind::address:
+            // %p の書式は OS で異なるため、整数に変換した値を同じ形で出力する。
+            (void)std::snprintf(number, sizeof(number), "0x%" PRIx64, unsigned_);
+            return number;
+
+        case Kind::signed_integer:
+            (void)std::snprintf(number, sizeof(number), "%" PRId64, signed_);
+            return number;
+
+        case Kind::unsigned_integer:
+            (void)std::snprintf(number, sizeof(number), "%" PRIu64, unsigned_);
+            return number;
+
+        case Kind::floating:
+            (void)std::snprintf(number, sizeof(number), "%g", floating_);
+            return number;
+
+        case Kind::opaque:
+        default:
+            return "{...}";
+        }
+    }
+
+  private:
+    // 詰め物が入らないよう、ほかのメンバーと同じ大きさにする。
+    enum class Kind : std::int64_t
+    {
+        opaque,
+        text,
+        address,
+        signed_integer,
+        unsigned_integer,
+        floating
+    };
+
+    template <typename Pointer> void setAddress(const Pointer pointer)
+    {
+        kind_ = Kind::address;
+        unsigned_ = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(pointer));
+    }
+
+    template <typename Number> void setNumber(const Number number)
+    {
+        if constexpr (std::is_floating_point_v<Number>)
+        {
+            kind_ = Kind::floating;
+            floating_ = static_cast<double>(number);
+        }
+        else if constexpr (std::is_signed_v<Number>)
+        {
+            kind_ = Kind::signed_integer;
+            signed_ = static_cast<std::int64_t>(number);
         }
         else
         {
-            (void)std::snprintf(text, sizeof(text), "%" PRIu64, static_cast<std::uint64_t>(value));
+            kind_ = Kind::unsigned_integer;
+            unsigned_ = static_cast<std::uint64_t>(number);
         }
+    }
 
-        return text;
-    }
-    else
-    {
-        return "{...}";
-    }
-}
+    Kind kind_ = Kind::opaque;
+    const char *text_ = nullptr;
+    std::int64_t signed_ = 0;
+    std::uint64_t unsigned_ = 0U;
+    double floating_ = 0.0;
+};
 
 } // namespace internal
 
@@ -144,7 +228,7 @@ class MockTrace
         if (isEnabled())
         {
             record_ = std::string("  > ") + function_name;
-            appendArguments(arguments...);
+            appendArguments({internal::MockTraceValue(arguments)...});
         }
     }
 
@@ -165,9 +249,8 @@ class MockTrace
 
         if (trace.isEnabled())
         {
-            trace.record_ += " (" + internal::mockTraceText(caller_file) + ":" + internal::mockTraceText(caller_line) +
-                             " " + internal::mockTraceText(caller_function) + ")";
-            trace.appendArguments(arguments...);
+            trace.appendCaller(caller_file, caller_line, caller_function);
+            trace.appendArguments({internal::MockTraceValue(arguments)...});
         }
 
         return trace;
@@ -188,18 +271,9 @@ class MockTrace
      */
     template <typename T> void finish(const T &return_value) const
     {
-        if (record_.empty())
+        if (!record_.empty())
         {
-            return;
-        }
-
-        if (testing::_getTraceLevel(function_name_) >= testing::TRACE_DETAIL)
-        {
-            (void)std::printf("%s -> %s\n", record_.c_str(), internal::mockTraceText(return_value).c_str());
-        }
-        else
-        {
-            finish();
+            finishValue(internal::MockTraceValue(return_value));
         }
     }
 
@@ -210,16 +284,84 @@ class MockTrace
         return testing::_getTraceLevel(function_name_) > testing::TRACE_NONE;
     }
 
-    /** @brief 引数を、1 個目の前は空白、2 個目以降の前は `, ` で区切って加えます。 */
-    template <typename... Arguments> void appendArguments(const Arguments &...arguments)
+    /** @brief 呼び出し元を加えます。 */
+    void appendCaller(const char *caller_file, const int caller_line, const char *caller_function)
     {
-        [[maybe_unused]] const char *separator = " ";
+        record_ += " (" + internal::MockTraceValue(caller_file).toString() + ":" + std::to_string(caller_line) + " " +
+                   internal::MockTraceValue(caller_function).toString() + ")";
+    }
 
-        ((record_ += separator, record_ += internal::mockTraceText(arguments), separator = ", "), ...);
+    /** @brief 引数を、1 個目の前は空白、2 個目以降の前は `, ` で区切って加えます。 */
+    void appendArguments(const std::initializer_list<internal::MockTraceValue> arguments)
+    {
+        const char *separator = " ";
+
+        for (const internal::MockTraceValue &argument : arguments)
+        {
+            record_ += separator;
+            record_ += argument.toString();
+            separator = ", ";
+        }
+    }
+
+    /** @brief 出力の詳しさに応じて、戻り値を付けた記録を出力します。 */
+    void finishValue(const internal::MockTraceValue &return_value) const
+    {
+        if (testing::_getTraceLevel(function_name_) >= testing::TRACE_DETAIL)
+        {
+            (void)std::printf("%s -> %s\n", record_.c_str(), return_value.toString().c_str());
+        }
+        else
+        {
+            finish();
+        }
     }
 
     const char *function_name_;
     std::string record_;
+};
+
+/**
+ *  @brief  関数名を先に受け取り、続けて書いた実引数の列から MockTrace を作ります。
+ *
+ *  関数の表のマクロで使います。実引数がない関数でも、同じ書き方ができます。
+ */
+class MockTraceFunction
+{
+  public:
+    /**
+     *  @brief      記録する関数の名前を受け取ります。
+     *  @param[in]  function_name 関数名。静的記憶域の文字列を渡してください。
+     */
+    explicit MockTraceFunction(const char *function_name) : function_name_(function_name) {}
+
+    /**
+     *  @brief      関数名と引数を読み取ります。
+     *  @param[in]  arguments 引数。
+     *  @return     呼び出しの記録。
+     */
+    template <typename... Arguments> MockTrace operator()(const Arguments &...arguments) const
+    {
+        return MockTrace(function_name_, arguments...);
+    }
+
+    /**
+     *  @brief      関数名、呼び出し元、引数を読み取ります。
+     *  @param[in]  caller_file     呼び出し元のファイル名。
+     *  @param[in]  caller_line     呼び出し元の行番号。
+     *  @param[in]  caller_function 呼び出し元の関数名。
+     *  @param[in]  arguments       引数。
+     *  @return     呼び出し元を関数名の後に出力する記録。
+     */
+    template <typename... Arguments>
+    MockTrace withCaller(const char *caller_file, const int caller_line, const char *caller_function,
+                         const Arguments &...arguments) const
+    {
+        return MockTrace::withCaller(caller_file, caller_line, caller_function, function_name_, arguments...);
+    }
+
+  private:
+    const char *function_name_;
 };
 
 } // namespace testfw
