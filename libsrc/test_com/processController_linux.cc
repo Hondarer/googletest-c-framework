@@ -419,7 +419,7 @@ void killProcess(AsyncProcessHandle &handle)
     kill(handle->pid, SIGKILL);
 }
 
-/* -------- writeStdinImpl -------- */
+/* Doxygen コメントは、宣言に記載 */
 
 bool writeStdinImpl(AsyncProcessHandle &handle, const string &data)
 {

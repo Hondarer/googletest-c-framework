@@ -40,6 +40,8 @@ void report_error(const char *caller, const char *function, unsigned long error)
 
 } // namespace
 
+/* Doxygen コメントは、宣言に記載 */
+
 port_range get_ephemeral_range()
 {
     /* 既定の動的ポートの範囲の外から払い出す。
@@ -47,6 +49,8 @@ port_range get_ephemeral_range()
      * see: https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/default-dynamic-port-range-tcpip-chang */
     return DEFAULT_DYNAMIC_RANGE;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 std::string registry_path()
 {
@@ -59,6 +63,8 @@ std::string registry_path()
     }
     return to_utf8(path);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 bool registry_open(const char *caller, registry_file &file)
 {
@@ -92,6 +98,8 @@ bool registry_open(const char *caller, registry_file &file)
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t> &bytes)
 {
     HANDLE handle = reinterpret_cast<HANDLE>(file.value);
@@ -122,6 +130,8 @@ bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t>
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 bool registry_write(const char *caller, registry_file &file, const std::vector<uint8_t> &bytes)
 {
     HANDLE handle = reinterpret_cast<HANDLE>(file.value);
@@ -151,6 +161,8 @@ bool registry_write(const char *caller, registry_file &file, const std::vector<u
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void registry_close(registry_file &file)
 {
     if (file.value == -1)
@@ -167,8 +179,10 @@ void registry_close(registry_file &file)
     file.value = -1;
 }
 
-/*
- * 使用中の一覧の照合と、127.0.0.1 への bind の確認が、どちらも空きを示した場合だけ AVAILABLE を返す。
+/* Doxygen コメントは、宣言に記載 */
+
+/**
+ * @details 使用中の一覧の照合と、127.0.0.1 への bind の確認が、どちらも空きを示した場合だけ AVAILABLE を返す。
  * 待ち受け中または接続中の TCP の番号、使用中の UDP の番号 (IPv4 と IPv6)、ループバックで使用中の番号、
  * OS や Hyper-V などが予約した除外範囲の番号は IN_USE になる。
  * 管理者が netsh で追加した除外範囲の番号は bind が成功し、待ち受けにも使えるため、AVAILABLE のままとする

@@ -364,6 +364,10 @@ struct EtwSession
 /* -------- AsyncProcess デストラクター -------- */
 
 static void releaseDbwinSerializeSem(HANDLE &token);
+
+/** setupDbwinCapture で確保したカーネル オブジェクトを解放する。
+ *  reader_thread の t_dbg ループ終了時の通常解放経路、および
+ *  AsyncProcess デストラクター側のフォールバック経路で共有する。 */
 static void teardownDbwinCapture(AsyncProcess *p);
 
 AsyncProcess::~AsyncProcess()
@@ -510,9 +514,8 @@ static bool setupDbwinCapture(AsyncProcess *p)
     return true;
 }
 
-/** setupDbwinCapture で確保したカーネル オブジェクトを解放する。
- *  reader_thread の t_dbg ループ終了時の通常解放経路、および
- *  AsyncProcess デストラクター側のフォールバック経路で共有する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void teardownDbwinCapture(AsyncProcess *p)
 {
     if (p->dbwin_view != nullptr)
@@ -882,7 +885,7 @@ void killProcess(AsyncProcessHandle &handle)
     TerminateProcess(handle->proc_handle, (UINT)-1);
 }
 
-/* -------- writeStdinImpl -------- */
+/* Doxygen コメントは、宣言に記載 */
 
 bool writeStdinImpl(AsyncProcessHandle &handle, const string &data)
 {

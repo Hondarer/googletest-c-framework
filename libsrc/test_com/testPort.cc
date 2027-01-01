@@ -56,6 +56,8 @@ bool allocateTestPorts(size_t count, std::vector<uint16_t> &ports)
 namespace test_port_internal
 {
 
+/* Doxygen コメントは、宣言に記載 */
+
 std::vector<uint16_t> build_candidates(const port_range &excluded)
 {
     std::vector<uint16_t> candidates;
@@ -69,6 +71,8 @@ std::vector<uint16_t> build_candidates(const port_range &excluded)
     }
     return candidates;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 bool allocate_from(const char *caller, const std::vector<uint16_t> &candidates, size_t count,
                    std::vector<uint16_t> &ports)

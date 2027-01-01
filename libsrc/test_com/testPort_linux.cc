@@ -33,10 +33,14 @@ void report_errno(const char *caller, const char *function, int error);
 
 } // namespace
 
+/* Doxygen コメントは、宣言に記載 */
+
 port_range get_ephemeral_range()
 {
     return read_ephemeral_range("/proc/sys/net/ipv4/ip_local_port_range");
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 port_range read_ephemeral_range(const char *path)
 {
@@ -59,6 +63,8 @@ port_range read_ephemeral_range(const char *path)
     return port_range{static_cast<uint16_t>(first), static_cast<uint16_t>(last)};
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 std::string registry_path()
 {
     const char *dir = getenv("TMPDIR");
@@ -69,6 +75,8 @@ std::string registry_path()
     }
     return std::string(dir) + "/testfw-port-registry-" + std::to_string(static_cast<unsigned long>(getuid())) + ".bin";
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 bool registry_open(const char *caller, registry_file &file)
 {
@@ -96,6 +104,8 @@ bool registry_open(const char *caller, registry_file &file)
     file.value = fd;
     return true;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t> &bytes)
 {
@@ -126,6 +136,8 @@ bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t>
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 bool registry_write(const char *caller, registry_file &file, const std::vector<uint8_t> &bytes)
 {
     int fd = static_cast<int>(file.value);
@@ -149,6 +161,8 @@ bool registry_write(const char *caller, registry_file &file, const std::vector<u
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void registry_close(registry_file &file)
 {
     if (file.value == -1)
@@ -162,6 +176,8 @@ void registry_close(registry_file &file)
     close(fd);
     file.value = -1;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 probe_result probe_port(const char *caller, uint16_t port)
 {
