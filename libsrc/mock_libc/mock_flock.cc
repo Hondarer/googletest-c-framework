@@ -32,6 +32,7 @@ int mock_flock(const char *file, const int line, const char *func, int fd, int o
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > flock %d, %d", fd, operation);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

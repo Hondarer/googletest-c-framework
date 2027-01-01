@@ -36,6 +36,7 @@ NTSTATUS mock_BCryptCloseAlgorithmProvider(const char *file, const int line, con
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > BCryptCloseAlgorithmProvider 0x%p, 0x%lx", (void *)algorithm, flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%08lx\n", file, line, (unsigned long)mock_ret);

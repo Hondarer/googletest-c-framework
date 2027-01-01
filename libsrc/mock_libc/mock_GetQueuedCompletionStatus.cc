@@ -38,6 +38,7 @@ BOOL mock_GetQueuedCompletionStatus(const char *file, const int line, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetQueuedCompletionStatus 0x%p, %lu", (void *)completion_port, (unsigned long)milliseconds);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

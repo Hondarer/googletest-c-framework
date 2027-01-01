@@ -31,6 +31,7 @@ int mock_fsync(const char *file, const int line, const char *func, int fd)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fsync");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

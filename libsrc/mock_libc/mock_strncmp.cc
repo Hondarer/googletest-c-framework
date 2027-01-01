@@ -34,6 +34,7 @@ int mock_strncmp(const char *file, const int line, const char *func, const char 
         printf("  > strncmp %.*s, %.*s, %zu", (int)(n < (size_t)INT_MAX ? n : (size_t)INT_MAX),
                s1 != nullptr ? s1 : "(null)", (int)(n < (size_t)INT_MAX ? n : (size_t)INT_MAX),
                s2 != nullptr ? s2 : "(null)", n);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -9,6 +9,7 @@ int delegate_real_sd_notify(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return sd_notify(unset_environment, state);
 }
 
@@ -34,6 +35,7 @@ int delegate_real_sd_watchdog_enabled(const char *file, const int line, const ch
     (void)file;
     (void)line;
     (void)func;
+
     return sd_watchdog_enabled(unset_environment, usec);
 }
 

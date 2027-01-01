@@ -38,6 +38,7 @@ BOOL mock_SetFileInformationByHandle(const char *file, const int line, const cha
     {
         printf("  > SetFileInformationByHandle 0x%p, %d, %lu", (void *)file_handle, (int)information_class,
                (unsigned long)buffer_size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

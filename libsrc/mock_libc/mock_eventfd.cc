@@ -46,6 +46,7 @@ int mock_eventfd(const char *file, const int line, const char *func, unsigned in
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > eventfd");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

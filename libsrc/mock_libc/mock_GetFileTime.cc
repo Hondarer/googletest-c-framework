@@ -33,6 +33,7 @@ BOOL mock_GetFileTime(const char *file, const int line, const char *func, HANDLE
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetFileTime 0x%p", (void *)file_handle);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

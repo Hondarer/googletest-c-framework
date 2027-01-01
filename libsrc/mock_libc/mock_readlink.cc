@@ -10,6 +10,7 @@ ssize_t delegate_real_readlink(const char *file, const int line, const char *fun
     (void)file;
     (void)line;
     (void)func;
+
     return readlink(path, buf, size);
 }
 

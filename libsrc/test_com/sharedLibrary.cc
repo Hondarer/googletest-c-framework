@@ -62,6 +62,7 @@ static bool utf8_to_utf16(const std::string &src, std::wstring *dst)
     }
 
     out.resize((size_t)needed);
+
     if (MultiByteToWideChar(CP_UTF8, 0, src.c_str(), -1, &out[0], needed) <= 0)
     {
         return false;
@@ -73,6 +74,7 @@ static bool utf8_to_utf16(const std::string &src, std::wstring *dst)
     }
 
     *dst = out;
+
     return true;
 }
 
@@ -93,6 +95,7 @@ static std::string utf16_to_utf8(const wchar_t *src)
     }
 
     out.resize((size_t)needed);
+
     if (WideCharToMultiByte(CP_UTF8, 0, src, -1, &out[0], needed, nullptr, nullptr) <= 0)
     {
         return "";
@@ -193,6 +196,7 @@ SharedSymbolResult tryResolveSharedSymbol(const std::string &lib_name, const std
 #ifndef _WIN32
     dlerror();
     result.symbol = dlsym(handle, symbol_name.c_str());
+
     {
         const char *error_message = dlerror();
         if (error_message != nullptr || result.symbol == nullptr)
@@ -212,6 +216,7 @@ SharedSymbolResult tryResolveSharedSymbol(const std::string &lib_name, const std
 #endif
 
     getSharedLibrarySymbols()[symbol_key] = result.symbol;
+
     return result;
 }
 
@@ -225,6 +230,7 @@ void *resolveSharedSymbolOrExit(const std::string &lib_name, const std::string &
     }
 
     bool library_loaded;
+
     {
         std::lock_guard<std::mutex> lock(getSharedLibraryMutex());
         library_loaded = (getSharedLibraryHandles().count(lib_name) != 0);
@@ -239,6 +245,7 @@ void *resolveSharedSymbolOrExit(const std::string &lib_name, const std::string &
 #else
         const char *search_path_name = "PATH";
         char *search_path = nullptr;
+
         // _dupenv_s が確保したバッファーは、表示後に free で解放する。
         // see: https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/dupenv-s-wdupenv-s
         const errno_t search_path_error = _dupenv_s(&search_path, nullptr, search_path_name);

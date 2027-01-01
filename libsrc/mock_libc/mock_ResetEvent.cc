@@ -32,6 +32,7 @@ BOOL mock_ResetEvent(const char *file, const int line, const char *func, HANDLE 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ResetEvent 0x%p", (void *)event);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

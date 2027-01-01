@@ -37,6 +37,7 @@ ULONG mock_ControlTraceW(const char *file, const int line, const char *func, CON
     {
         printf("  > ControlTraceW %llu, 0x%p, 0x%p, %lu", (unsigned long long)trace_id, (const void *)instance_name,
                (void *)properties, (unsigned long)control_code);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, (unsigned long)mock_ret);

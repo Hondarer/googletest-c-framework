@@ -38,6 +38,7 @@ DWORD mock_GetSecurityInfo(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetSecurityInfo 0x%p, %d, 0x%lx", (void *)handle, (int)object_type, security_info);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);

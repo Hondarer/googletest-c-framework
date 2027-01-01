@@ -36,6 +36,7 @@ BOOL mock_OpenProcessToken(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > OpenProcessToken 0x%p, 0x%08lx", (void *)process_handle, (unsigned long)desired_access);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

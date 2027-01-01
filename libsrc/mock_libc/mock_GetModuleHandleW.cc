@@ -31,6 +31,7 @@ HMODULE mock_GetModuleHandleW(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetModuleHandleW %ls", module_name != nullptr ? module_name : L"(null)");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

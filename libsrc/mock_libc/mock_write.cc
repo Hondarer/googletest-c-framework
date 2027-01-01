@@ -32,6 +32,7 @@ ssize_t mock_write(const char *file, const int line, const char *func, int fd, c
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > write %d, 0x%p, %zu", fd, buf, count);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lld\n", file, line, (long long)mock_ret);
@@ -74,6 +75,7 @@ int mock__write(const char *file, const int line, const char *func, int fd, cons
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _write %d, 0x%p, %u", fd, buf, count);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

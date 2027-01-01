@@ -32,6 +32,7 @@ BOOL mock_GetAce(const char *file, const int line, const char *func, PACL acl, D
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetAce 0x%p, %lu", (void *)acl, ace_index);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

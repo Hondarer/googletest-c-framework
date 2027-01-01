@@ -32,6 +32,7 @@ int mock_dup(const char *file, const int line, const char *func, int fd)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > dup %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -73,6 +74,7 @@ int mock__dup(const char *file, const int line, const char *func, int fd)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _dup %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

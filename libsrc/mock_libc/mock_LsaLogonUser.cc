@@ -50,6 +50,7 @@ NTSTATUS mock_LsaLogonUser(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LsaLogonUser 0x%p, %d", (void *)lsa_handle, (int)logon_type);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%08lx\n", file, line, (unsigned long)mock_ret);

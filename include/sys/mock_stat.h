@@ -16,9 +16,11 @@ extern "C"
     /* fstat は POSIX のみ。Windows は GetFileInformationByHandle を使うためモック対象外 */
     extern int mock_fstat(const char *, const int, const char *, int, struct stat *);
     extern int mock_mkdir(const char *, const int, const char *, const char *, mode_t);
+
     /* futimens / utimensat は POSIX.1-2008 のみ。Windows は SetFileTime を使うためモック対象外 */
     extern int mock_futimens(const char *, const int, const char *, int, const struct timespec *);
     extern int mock_utimensat(const char *, const int, const char *, int, const char *, const struct timespec *, int);
+
     /* fchmod / chmod は POSIX のみ。Windows は SetNamedSecurityInfoW を使うためモック対象外 */
     extern int mock_fchmod(const char *, const int, const char *, int, mode_t);
     extern int mock_chmod(const char *, const int, const char *, const char *, mode_t);

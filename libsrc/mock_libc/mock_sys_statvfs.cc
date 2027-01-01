@@ -46,6 +46,7 @@ int mock_statvfs(const char *file, const int line, const char *func, const char 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > statvfs %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -32,6 +32,7 @@ BOOL mock_SetPriorityClass(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetPriorityClass");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

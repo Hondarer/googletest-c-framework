@@ -8,6 +8,7 @@ using namespace std;
 testing::AssertionResult testing::FileExists(const string &file_path)
 {
     struct stat buffer;
+
     if (stat(file_path.c_str(), &buffer) == 0)
     {
         return testing::AssertionSuccess();
@@ -21,6 +22,7 @@ testing::AssertionResult testing::FileExists(const string &file_path)
 testing::AssertionResult testing::FileNotExists(const string &file_path)
 {
     struct stat buffer;
+
     if (stat(file_path.c_str(), &buffer) != 0)
     {
         return testing::AssertionSuccess();
@@ -34,12 +36,14 @@ testing::AssertionResult testing::FileNotExists(const string &file_path)
 testing::AssertionResult testing::FileContains(const string &file_path, const string &expected_content)
 {
     ifstream file(file_path);
+
     if (!file.is_open())
     {
         return testing::AssertionFailure() << "File " << file_path << " does not exist.";
     }
 
     string line;
+
     while (getline(file, line))
     {
         if (line.find(expected_content) != string::npos)

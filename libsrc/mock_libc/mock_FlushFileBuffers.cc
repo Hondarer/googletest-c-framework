@@ -31,6 +31,7 @@ BOOL mock_FlushFileBuffers(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > FlushFileBuffers 0x%p", (void *)mapping_file);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

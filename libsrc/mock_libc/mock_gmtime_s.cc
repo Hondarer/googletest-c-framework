@@ -55,6 +55,7 @@ errno_t mock_gmtime_s(const char *file, const int line, const char *func, struct
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > gmtime_s 0x%p, 0x%p", (void *)utc_tm, (const void *)timep);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret != 0 || utc_tm == nullptr)

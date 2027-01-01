@@ -34,6 +34,7 @@ BOOL mock_SetHandleInformation(const char *file, const int line, const char *fun
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetHandleInformation 0x%p, 0x%lx, 0x%lx", (void *)object, mask, flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

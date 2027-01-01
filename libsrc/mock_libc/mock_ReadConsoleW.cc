@@ -36,6 +36,7 @@ BOOL mock_ReadConsoleW(const char *file, const int line, const char *func, HANDL
     {
         printf("  > ReadConsoleW 0x%p, 0x%p, %lu, 0x%p, 0x%p", (void *)file_handle, buffer, chars_to_read,
                (void *)chars_read, (void *)control);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

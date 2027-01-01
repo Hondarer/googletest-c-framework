@@ -36,6 +36,7 @@ ULONG mock_StartTraceW(const char *file, const int line, const char *func, CONTR
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > StartTraceW 0x%p, 0x%p, 0x%p", (void *)trace_id, (const void *)instance_name, (void *)properties);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, (unsigned long)mock_ret);

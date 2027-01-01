@@ -46,6 +46,7 @@ int mock_poll(const char *file, const int line, const char *func, struct pollfd 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > poll");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

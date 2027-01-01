@@ -32,6 +32,7 @@ DWORD mock_ResumeThread(const char *file, const int line, const char *func, HAND
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ResumeThread 0x%p", (void *)thread);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);

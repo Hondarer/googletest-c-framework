@@ -47,6 +47,7 @@ size_t mock_fwrite(const char *file, const int line, const char *func, const voi
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fwrite 0x%p, %zu, %zu, 0x%p", ptr, size, count, (void *)stream);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %zu\n", file, line, mock_ret);

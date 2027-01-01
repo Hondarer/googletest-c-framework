@@ -19,6 +19,7 @@ BOOL delegate_fake_QueryPerformanceCounter(const char *file, const int line, con
     }
 
     counter->QuadPart = 0;
+
     return TRUE;
 }
 
@@ -48,6 +49,7 @@ BOOL mock_QueryPerformanceCounter(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > QueryPerformanceCounter 0x%p", (void *)counter);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

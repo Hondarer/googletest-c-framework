@@ -37,6 +37,7 @@ LSTATUS mock_RegGetValueW(const char *file, const int line, const char *func, HK
     {
         printf("  > RegGetValueW 0x%p, 0x%p, 0x%p, %lu", (void *)key, (const void *)sub_key, (const void *)value_name,
                (unsigned long)flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %ld\n", file, line, (long)mock_ret);

@@ -18,6 +18,7 @@ ssh_session delegate_fake_ssh_new(const char *file, const int line, const char *
 
     /* ダミーのセッション ポインターを返す */
     ssh_session session = (ssh_session)malloc(sizeof(struct ssh_session_struct *));
+
     return session;
 }
 
@@ -51,6 +52,7 @@ ssh_session mock_ssh_new(const char *file, const int line, const char *func)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_new");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (session == nullptr)
@@ -114,6 +116,7 @@ void mock_ssh_free(const char *file, const int line, const char *func, ssh_sessi
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_free %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -169,6 +172,7 @@ int mock_ssh_connect(const char *file, const int line, const char *func, ssh_ses
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_connect %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -223,6 +227,7 @@ void mock_ssh_disconnect(const char *file, const int line, const char *func, ssh
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_disconnect %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -283,6 +288,7 @@ int mock_ssh_options_set(const char *file, const int line, const char *func, ssh
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_options_set %p, type=%d", (void *)session, (int)type);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

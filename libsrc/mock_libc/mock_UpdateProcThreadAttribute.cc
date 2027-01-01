@@ -39,6 +39,7 @@ BOOL mock_UpdateProcThreadAttribute(const char *file, const int line, const char
     {
         printf("  > UpdateProcThreadAttribute 0x%p, %lu, %llu, 0x%p, %llu", (void *)attribute_list, flags,
                (unsigned long long)attribute, value, (unsigned long long)size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

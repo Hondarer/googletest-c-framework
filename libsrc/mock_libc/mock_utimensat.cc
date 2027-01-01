@@ -34,6 +34,7 @@ int mock_utimensat(const char *file, const int line, const char *func, int dirfd
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > utimensat %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

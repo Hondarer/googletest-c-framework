@@ -33,17 +33,20 @@ static string buildEnvBlock(const map<string, string> &overrides)
     }
 
     vector<string> entries;
+
     for (LPCH p = cur; *p != '\0';)
     {
         string s(p);
         entries.push_back(s);
         p += s.size() + 1;
     }
+
     FreeEnvironmentStrings(cur);
 
     for (const auto &kv : overrides)
     {
         bool found = false;
+
         for (auto &e : entries)
         {
             size_t eq = e.find('=');
@@ -51,6 +54,7 @@ static string buildEnvBlock(const map<string, string> &overrides)
             {
                 continue;
             }
+
             string key = e.substr(0, eq);
             if (_stricmp(key.c_str(), kv.first.c_str()) == 0)
             {
@@ -59,6 +63,7 @@ static string buildEnvBlock(const map<string, string> &overrides)
                 break;
             }
         }
+
         if (!found)
         {
             entries.push_back(kv.first + "=" + kv.second);
@@ -66,12 +71,15 @@ static string buildEnvBlock(const map<string, string> &overrides)
     }
 
     string block;
+
     for (const auto &e : entries)
     {
         block += e;
         block += '\0';
     }
+
     block += '\0';
+
     return block;
 }
 
@@ -81,16 +89,19 @@ static string buildEnvBlock(const map<string, string> &overrides)
 static int parseGuid(const char *str, GUID *guid)
 {
     unsigned int d[11];
+
     if (str == nullptr || guid == nullptr)
     {
         return -1;
     }
+
     int n = sscanf_s(str, "%8x-%4x-%4x-%2x%2x-%2x%2x%2x%2x%2x%2x", &d[0], &d[1], &d[2], &d[3], &d[4], &d[5], &d[6],
                      &d[7], &d[8], &d[9], &d[10]);
     if (n != 11)
     {
         return -1;
     }
+
     guid->Data1 = (ULONG)d[0];
     guid->Data2 = (USHORT)d[1];
     guid->Data3 = (USHORT)d[2];
@@ -102,6 +113,7 @@ static int parseGuid(const char *str, GUID *guid)
     guid->Data4[5] = (UCHAR)d[8];
     guid->Data4[6] = (UCHAR)d[9];
     guid->Data4[7] = (UCHAR)d[10];
+
     return 0;
 }
 
@@ -143,6 +155,7 @@ static void parseUserData(const void *userData, USHORT userDataLength, string &o
 
     /* null 終端文字列を順番に抽出 */
     vector<string> fields;
+
     while (data < end)
     {
         string field(data);
@@ -220,6 +233,7 @@ static DWORD WINAPI etwTraceThreadProc(LPVOID param)
 {
     TRACEHANDLE *pTraceHandle = static_cast<TRACEHANDLE *>(param);
     ProcessTrace(pTraceHandle, 1, nullptr, nullptr);
+
     return 0;
 }
 
@@ -242,6 +256,7 @@ struct EtwSession
     bool start(AsyncProcess *proc, DWORD target_pid, const string &provider_guid_str, const string &service_filter)
     {
         GUID guid;
+
         if (parseGuid(provider_guid_str.c_str(), &guid) != 0)
         {
             return false;
@@ -268,6 +283,7 @@ struct EtwSession
         {
             return false;
         }
+
         MultiByteToWideChar(CP_UTF8, 0, name_buf, -1, session_name_w, name_len_w);
 
         size_t props_size = sizeof(EVENT_TRACE_PROPERTIES) + ((size_t)name_len_w * sizeof(wchar_t));
@@ -338,17 +354,20 @@ struct EtwSession
             ControlTraceW(session_handle, nullptr, properties, EVENT_TRACE_CONTROL_STOP);
             session_handle = 0;
         }
+
         if (thread_handle != nullptr)
         {
             WaitForSingleObject(thread_handle, INFINITE);
             CloseHandle(thread_handle);
             thread_handle = nullptr;
         }
+
         if (trace_handle != INVALID_PROCESSTRACE_HANDLE)
         {
             CloseTrace(trace_handle);
             trace_handle = INVALID_PROCESSTRACE_HANDLE;
         }
+
         free(session_name_w);
         session_name_w = nullptr;
         free(properties);
@@ -377,33 +396,40 @@ AsyncProcess::~AsyncProcess()
         TerminateProcess(proc_handle, (UINT)-1);
         WaitForSingleObject(proc_handle, 10000);
     }
+
     if (reader_thread.joinable())
     {
         reader_thread.join();
     }
+
     if (proc_handle != nullptr)
     {
         CloseHandle(proc_handle);
         proc_handle = nullptr;
     }
+
     if (stdin_h != nullptr)
     {
         CloseHandle(stdin_h);
         stdin_h = nullptr;
     }
+
     if (stdout_h != nullptr)
     {
         CloseHandle(stdout_h);
         stdout_h = nullptr;
     }
+
     if (stderr_h != nullptr)
     {
         CloseHandle(stderr_h);
         stderr_h = nullptr;
     }
+
     /* reader_thread が異常終了などで解放できなかった場合のフォールバック。
      * dbwin_* は teardownDbwinCapture / dbwin_serialize_sem は releaseDbwinSerializeSem に解放を集約する。 */
     teardownDbwinCapture(this);
+
     if (dbwin_serialize_sem != nullptr)
     {
         releaseDbwinSerializeSem(dbwin_serialize_sem);
@@ -433,6 +459,7 @@ static HANDLE g_dbwin_acquired_token = reinterpret_cast<HANDLE>(static_cast<INT_
 static HANDLE acquireDbwinSerializeSem()
 {
     std::lock_guard<std::mutex> lk(g_dbwin_local_mutex);
+
     if (g_dbwin_local_count == 0)
     {
         g_dbwin_named_sem = CreateSemaphoreA(nullptr, 1, 1, "testfw_dbwin_capture_sem");
@@ -440,9 +467,12 @@ static HANDLE acquireDbwinSerializeSem()
         {
             return nullptr;
         }
+
         WaitForSingleObject(g_dbwin_named_sem, INFINITE);
     }
+
     g_dbwin_local_count++;
+
     return g_dbwin_acquired_token;
 }
 
@@ -452,14 +482,17 @@ static void releaseDbwinSerializeSem(HANDLE &token)
     {
         return;
     }
+
     std::lock_guard<std::mutex> lk(g_dbwin_local_mutex);
     g_dbwin_local_count--;
+
     if (g_dbwin_local_count == 0 && g_dbwin_named_sem != nullptr)
     {
         ReleaseSemaphore(g_dbwin_named_sem, 1, nullptr);
         CloseHandle(g_dbwin_named_sem);
         g_dbwin_named_sem = nullptr;
     }
+
     token = nullptr;
 }
 
@@ -485,16 +518,20 @@ static bool setupDbwinCapture(AsyncProcess *p)
         {
             CloseHandle(hBufReady);
         }
+
         if (hDataReady != nullptr)
         {
             CloseHandle(hDataReady);
         }
+
         if (hMapping != nullptr)
         {
             CloseHandle(hMapping);
         }
+
         return false;
     }
+
     void *view = MapViewOfFile(hMapping, FILE_MAP_READ, 0, 0, 0);
     if (view == nullptr)
     {
@@ -511,6 +548,7 @@ static bool setupDbwinCapture(AsyncProcess *p)
 
     /* CreateProcess より前にバッファー受信準備完了を通知しておく。 */
     SetEvent(hBufReady);
+
     return true;
 }
 
@@ -523,16 +561,19 @@ static void teardownDbwinCapture(AsyncProcess *p)
         UnmapViewOfFile(p->dbwin_view);
         p->dbwin_view = nullptr;
     }
+
     if (p->dbwin_mapping != nullptr)
     {
         CloseHandle(p->dbwin_mapping);
         p->dbwin_mapping = nullptr;
     }
+
     if (p->dbwin_data_ready != nullptr)
     {
         CloseHandle(p->dbwin_data_ready);
         p->dbwin_data_ready = nullptr;
     }
+
     if (p->dbwin_buffer_ready != nullptr)
     {
         CloseHandle(p->dbwin_buffer_ready);
@@ -548,6 +589,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
     if (_tl > TRACE_NONE)
     {
         printf("  > startProcessAsync \"%s\"", path.c_str());
+
         for (const auto &a : args)
         {
             printf(" \"%s\"", a.c_str());
@@ -572,6 +614,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
                 CloseHandle(h);
             }
         }
+
         if (_tl >= TRACE_DETAIL)
         {
             printf(" -> nullptr\n");
@@ -580,6 +623,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             printf("\n");
         }
+
         return nullptr;
     }
 
@@ -590,10 +634,12 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
 
     /* コマンド ライン文字列 */
     string cmd = "\"" + path + "\"";
+
     for (const auto &a : args)
     {
         cmd += " \"" + a + "\"";
     }
+
     vector<char> cmd_buf(cmd.begin(), cmd.end());
     cmd_buf.push_back('\0');
 
@@ -606,6 +652,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
 
     string env_block;
     LPVOID env_ptr = nullptr;
+
     if (!opts.env_set.empty())
     {
         env_block = buildEnvBlock(opts.env_set);
@@ -619,6 +666,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
      * CreateProcess の前に取得し、子プロセスが OutputDebugString を出し始めるより
      * 早く DBWIN を確保できるようにする。 */
     HANDLE dbwin_sem = nullptr;
+
     if (opts.capture_debug_output)
     {
         dbwin_sem = acquireDbwinSerializeSem();
@@ -631,6 +679,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
      * 失敗した場合はキャプチャを諦めて従来動作 (debug_log 空) にフォールバックする。
      * see: https://learn.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-outputdebugstringa */
     AsyncProcess dbwin_staging;
+
     if (opts.capture_debug_output)
     {
         (void)setupDbwinCapture(&dbwin_staging);
@@ -652,6 +701,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         CloseHandle(stderr_r);
         teardownDbwinCapture(&dbwin_staging);
         releaseDbwinSerializeSem(dbwin_sem);
+
         if (_tl >= TRACE_DETAIL)
         {
             printf(" -> nullptr\n");
@@ -660,8 +710,10 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             printf("\n");
         }
+
         return nullptr;
     }
+
     CloseHandle(pi.hThread); /* スレッド ハンドルは不要 */
 
     auto proc = make_shared<AsyncProcess>();
@@ -863,10 +915,12 @@ void interruptProcess(AsyncProcessHandle &handle)
     {
         return;
     }
+
     if (_getTraceLevel("processController") > TRACE_NONE)
     {
         printf("  > interruptProcess pid=%lu\n", (unsigned long)handle->pid);
     }
+
     GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, handle->pid);
 }
 
@@ -878,10 +932,12 @@ void killProcess(AsyncProcessHandle &handle)
     {
         return;
     }
+
     if (_getTraceLevel("processController") > TRACE_NONE)
     {
         printf("  > killProcess pid=%lu\n", (unsigned long)handle->pid);
     }
+
     TerminateProcess(handle->proc_handle, (UINT)-1);
 }
 
@@ -893,8 +949,10 @@ bool writeStdinImpl(AsyncProcessHandle &handle, const string &data)
     {
         return false;
     }
+
     DWORD written = 0;
     BOOL ok = WriteFile(handle->stdin_h, data.data(), (DWORD)data.size(), &written, nullptr);
+
     return ok && (written == (DWORD)data.size());
 }
 
@@ -906,10 +964,12 @@ void closeStdin(AsyncProcessHandle &handle)
     {
         return;
     }
+
     if (_getTraceLevel("processController") > TRACE_NONE)
     {
         printf("  > closeStdin pid=%lu\n", (unsigned long)handle->pid);
     }
+
     CloseHandle(handle->stdin_h);
     handle->stdin_h = nullptr;
 }
@@ -932,6 +992,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
         if (_tl > TRACE_NONE)
         {
             printf("  > waitForExit pid=%lu timeout=%dms", trace_pid, timeout_ms);
+
             if (_tl >= TRACE_DETAIL)
             {
                 printf(" -> exit_code=%d\n", handle->last_exit_code);
@@ -941,6 +1002,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
                 printf("\n");
             }
         }
+
         return handle->last_exit_code;
     }
 
@@ -974,6 +1036,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
             GetExitCodeProcess(handle->proc_handle, &ec);
             exit_code = (int)ec;
         }
+
         handle->pid = 0;
     }
 
@@ -989,11 +1052,13 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
         CloseHandle(handle->proc_handle);
         handle->proc_handle = nullptr;
     }
+
     if (handle->stdout_h != nullptr)
     {
         CloseHandle(handle->stdout_h);
         handle->stdout_h = nullptr;
     }
+
     if (handle->stderr_h != nullptr)
     {
         CloseHandle(handle->stderr_h);
@@ -1006,6 +1071,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
     {
         printf("  > waitForExit pid=%lu exit_code=%d\n", trace_pid, exit_code);
     }
+
     return exit_code;
 }
 

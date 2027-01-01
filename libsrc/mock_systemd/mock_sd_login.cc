@@ -8,6 +8,7 @@ int delegate_real_sd_get_sessions(const char *file, const int line, const char *
     (void)file;
     (void)line;
     (void)func;
+
     return sd_get_sessions(sessions);
 }
 
@@ -33,6 +34,7 @@ int delegate_real_sd_session_get_uid(const char *file, const int line, const cha
     (void)file;
     (void)line;
     (void)func;
+
     return sd_session_get_uid(session, uid);
 }
 
@@ -58,6 +60,7 @@ int delegate_real_sd_session_get_state(const char *file, const int line, const c
     (void)file;
     (void)line;
     (void)func;
+
     return sd_session_get_state(session, state);
 }
 
@@ -83,6 +86,7 @@ int delegate_real_sd_session_get_class(const char *file, const int line, const c
     (void)file;
     (void)line;
     (void)func;
+
     return sd_session_get_class(session, clazz);
 }
 
@@ -107,6 +111,7 @@ int delegate_real_sd_session_is_remote(const char *file, const int line, const c
     (void)file;
     (void)line;
     (void)func;
+
     return sd_session_is_remote(session);
 }
 
@@ -132,6 +137,7 @@ int delegate_real_sd_session_get_display(const char *file, const int line, const
     (void)file;
     (void)line;
     (void)func;
+
     return sd_session_get_display(session, display);
 }
 
@@ -157,6 +163,7 @@ int delegate_real_sd_seat_get_active(const char *file, const int line, const cha
     (void)file;
     (void)line;
     (void)func;
+
     return sd_seat_get_active(seat, session, uid);
 }
 

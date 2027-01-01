@@ -32,6 +32,7 @@ BOOL mock_AttachConsole(const char *file, const int line, const char *func, DWOR
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > AttachConsole %lu", process_id);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

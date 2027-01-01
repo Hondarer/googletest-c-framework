@@ -30,6 +30,7 @@ char *mock_strchr(const char *file, const int line, const char *func, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > strchr %s, 0x%02x", s != nullptr ? s : "(null)", c);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

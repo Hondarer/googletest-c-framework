@@ -32,6 +32,7 @@ char *mock_getcwd(const char *file, const int line, const char *func, char *buf,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > getcwd");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

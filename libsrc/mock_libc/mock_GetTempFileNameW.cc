@@ -34,6 +34,7 @@ UINT mock_GetTempFileNameW(const char *file, const int line, const char *func, L
     {
         printf("  > GetTempFileNameW %ls, %ls, %u, 0x%p", path_name != nullptr ? path_name : L"(null)",
                prefix_string != nullptr ? prefix_string : L"(null)", unique, (void *)temp_file_name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %u\n", file, line, mock_ret);

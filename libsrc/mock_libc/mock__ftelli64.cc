@@ -41,6 +41,7 @@ __int64 mock__ftelli64(const char *file, const int line, const char *func, FILE 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _ftelli64 0x%p", (void *)stream);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lld\n", file, line, (long long)mock_ret);

@@ -32,6 +32,7 @@ pid_t mock_fork(const char *file, const int line, const char *func)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fork");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

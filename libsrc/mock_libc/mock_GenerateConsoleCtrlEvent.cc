@@ -34,6 +34,7 @@ BOOL mock_GenerateConsoleCtrlEvent(const char *file, const int line, const char 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GenerateConsoleCtrlEvent %lu, %lu", ctrl_event, process_group_id);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -32,6 +32,7 @@ BOOL mock_SetConsoleCP(const char *file, const int line, const char *func, UINT 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetConsoleCP %u", code_page_id);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

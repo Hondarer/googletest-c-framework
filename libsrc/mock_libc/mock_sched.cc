@@ -50,6 +50,7 @@ int mock_sched_setscheduler(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sched_setscheduler");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -89,6 +90,7 @@ int mock_sched_getscheduler(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sched_getscheduler");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -129,6 +131,7 @@ int mock_sched_getparam(const char *file, const int line, const char *func, pid_
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sched_getparam");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

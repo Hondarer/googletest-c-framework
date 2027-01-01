@@ -41,6 +41,7 @@ HANDLE mock_CreateFileW(const char *file, const int line, const char *func, LPCW
     {
         printf("  > CreateFileW %ls, 0x%lx, 0x%lx, %lu", file_name != nullptr ? file_name : L"(null)", desired_access,
                share_mode, creation_disposition);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

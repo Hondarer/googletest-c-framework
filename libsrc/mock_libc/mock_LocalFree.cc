@@ -32,6 +32,7 @@ HLOCAL mock_LocalFree(const char *file, const int line, const char *func, HLOCAL
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LocalFree 0x%p", (void *)memory);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

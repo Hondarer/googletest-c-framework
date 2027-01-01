@@ -40,6 +40,7 @@ BOOL mock_SetTokenInformation(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetTokenInformation 0x%p, %d", (void *)token_handle, (int)token_information_class);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

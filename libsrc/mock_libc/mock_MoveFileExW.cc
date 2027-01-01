@@ -34,6 +34,7 @@ BOOL mock_MoveFileExW(const char *file, const int line, const char *func, LPCWST
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > MoveFileExW %ls, %ls, 0x%lx", existing_file_name, new_file_name, (unsigned long)flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

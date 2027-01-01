@@ -36,6 +36,7 @@ BOOL mock_SetProcessInformation(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetProcessInformation");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

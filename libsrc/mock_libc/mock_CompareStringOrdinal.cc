@@ -34,6 +34,7 @@ int mock_CompareStringOrdinal(const char *file, const int line, const char *func
     {
         printf("  > CompareStringOrdinal 0x%p, %d, 0x%p, %d, %d", (const void *)string1, count1, (const void *)string2,
                count2, ignore_case);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

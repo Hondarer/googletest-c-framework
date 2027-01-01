@@ -42,6 +42,7 @@ ULONGLONG mock_GetTickCount64(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetTickCount64");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %llu\n", file, line, (unsigned long long)mock_ret);

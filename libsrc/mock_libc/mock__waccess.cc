@@ -32,6 +32,7 @@ int mock__waccess(const char *file, const int line, const char *func, const wcha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _waccess %ls, %d", path, mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

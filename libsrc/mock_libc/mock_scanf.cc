@@ -38,6 +38,7 @@ int mock_scanf(const char *file, const int line, const char *func, TESTFW_SCANF_
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > scanf %s", fmt);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

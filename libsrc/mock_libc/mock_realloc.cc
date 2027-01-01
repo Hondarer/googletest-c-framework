@@ -30,6 +30,7 @@ void *mock_realloc(const char *file, const int line, const char *func, void *__p
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > realloc 0x%p, %zd", __ptr, __size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

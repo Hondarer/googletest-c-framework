@@ -34,6 +34,7 @@ ULONG mock_LsaNtStatusToWinError(const char *file, const int line, const char *f
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LsaNtStatusToWinError 0x%08lx", (unsigned long)status);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, (unsigned long)mock_ret);

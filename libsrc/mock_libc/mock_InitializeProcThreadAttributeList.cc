@@ -38,6 +38,7 @@ BOOL mock_InitializeProcThreadAttributeList(const char *file, const int line, co
     {
         printf("  > InitializeProcThreadAttributeList 0x%p, %lu, %lu, 0x%p", (void *)attribute_list, attribute_count,
                flags, (void *)size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

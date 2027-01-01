@@ -37,6 +37,7 @@ int mock_MultiByteToWideChar(const char *file, const int line, const char *func,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > MultiByteToWideChar %u, 0x%lx, %d, %d", code_page, flags, multi_byte_count, wide_char_count);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -32,6 +32,7 @@ BOOL mock_SetThreadToken(const char *file, const int line, const char *func, PHA
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetThreadToken 0x%p, 0x%p", (void *)thread, (void *)token);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

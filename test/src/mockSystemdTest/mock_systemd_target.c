@@ -21,7 +21,9 @@ int mock_systemd_target_event_roundtrip(void)
     {
         return ret;
     }
+
     sd_event_unref(ev);
+
     return 0;
 }
 

@@ -42,6 +42,7 @@ LSTATUS mock_RegCreateKeyExW(const char *file, const int line, const char *func,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > RegCreateKeyExW 0x%p, 0x%p", (void *)key, (const void *)sub_key);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %ld\n", file, line, (long)mock_ret);

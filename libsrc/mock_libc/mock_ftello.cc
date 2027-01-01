@@ -41,6 +41,7 @@ off_t mock_ftello(const char *file, const int line, const char *func, FILE *stre
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ftello 0x%p", (void *)stream);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lld\n", file, line, (long long)mock_ret);

@@ -49,6 +49,7 @@ void *mock_dlopen(const char *file, const int line, const char *func, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > dlopen");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -87,6 +88,7 @@ void *mock_dlsym(const char *file, const int line, const char *func, void *handl
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > dlsym");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -125,6 +127,7 @@ int mock_dlclose(const char *file, const int line, const char *func, void *handl
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > dlclose");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -163,6 +166,7 @@ int mock_dladdr(const char *file, const int line, const char *func, const void *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > dladdr 0x%p, 0x%p", address, (void *)info);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

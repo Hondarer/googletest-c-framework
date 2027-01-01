@@ -28,6 +28,7 @@ void mock_free(const char *file, const int line, const char *func, void *__ptr)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > free 0x%p", __ptr);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

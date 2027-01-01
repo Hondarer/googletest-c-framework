@@ -64,6 +64,7 @@ struct ProcessResult
     int exit_code;     ///< 終了コード (-1 = 起動失敗またはタイムアウト)
     string stdout_out; ///< 標準出力
     string stderr_out; ///< 標準エラー出力
+
     /** Linux  : LD_PRELOAD した syslog モックの出力 (preload_lib 指定時のみ)
      *  Windows: OutputDebugString の出力 (capture_debug_output 指定時) および
      *           ETW イベントの Message フィールド (etw_provider_guid 指定時) を
@@ -208,19 +209,23 @@ inline ProcessResult startProcess(const string &binary, const vector<string> &ar
         res.exit_code = -1;
         return res;
     }
+
     for (const auto &line : stdin_lines)
     {
         writeLineStdin(h, line);
     }
+
     closeStdin(h);
     ProcessResult res;
     res.exit_code = waitForExit(h, timeout_ms);
     res.stdout_out = getStdout(h);
     res.stderr_out = getStderr(h);
+
     for (const auto &line : getDebugLog(h))
     {
         res.debug_log += line;
     }
+
     return res;
 }
 

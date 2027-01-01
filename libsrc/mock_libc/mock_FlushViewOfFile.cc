@@ -31,6 +31,7 @@ BOOL mock_FlushViewOfFile(const char *file, const int line, const char *func, LP
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > FlushViewOfFile 0x%p, %llu", address, (unsigned long long)bytes);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

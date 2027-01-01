@@ -33,6 +33,7 @@ HANDLE mock_OpenProcess(const char *file, const int line, const char *func, DWOR
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > OpenProcess");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

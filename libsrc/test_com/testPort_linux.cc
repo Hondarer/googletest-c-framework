@@ -56,10 +56,12 @@ port_range read_ephemeral_range(const char *path)
     int scanned = fscanf(fp, "%u %u", &first, &last);
 
     fclose(fp);
+
     if (scanned != 2 || first > last || last > 65535U)
     {
         return DEFAULT_EPHEMERAL_RANGE;
     }
+
     return port_range{static_cast<uint16_t>(first), static_cast<uint16_t>(last)};
 }
 
@@ -73,6 +75,7 @@ std::string registry_path()
     {
         dir = "/tmp";
     }
+
     return std::string(dir) + "/testfw-port-registry-" + std::to_string(static_cast<unsigned long>(getuid())) + ".bin";
 }
 
@@ -95,13 +98,16 @@ bool registry_open(const char *caller, registry_file &file)
     {
         locked = flock(fd, LOCK_EX);
     } while (locked == -1 && errno == EINTR);
+
     if (locked == -1)
     {
         report_errno(caller, "flock", errno);
         close(fd);
         return false;
     }
+
     file.value = fd;
+
     return true;
 }
 
@@ -117,12 +123,14 @@ bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t>
         report_errno(caller, "fstat", errno);
         return false;
     }
+
     if (st.st_size < 0 || static_cast<unsigned long long>(st.st_size) != REGISTRY_SIZE)
     {
         /* 大きさが違う記録は読まずに初期化の対象とする。 */
         bytes.clear();
         return true;
     }
+
     bytes.assign(REGISTRY_SIZE, 0U);
 
     ssize_t read_size = pread(fd, bytes.data(), bytes.size(), 0);
@@ -132,7 +140,9 @@ bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t>
         report_errno(caller, "pread", errno);
         return false;
     }
+
     bytes.resize(static_cast<size_t>(read_size));
+
     return true;
 }
 
@@ -148,16 +158,19 @@ bool registry_write(const char *caller, registry_file &file, const std::vector<u
         report_errno(caller, "pwrite", errno);
         return false;
     }
+
     if (static_cast<size_t>(written) != bytes.size())
     {
         fprintf(stderr, "%s: pwrite wrote %zd of %zu bytes.\n", caller, written, bytes.size());
         return false;
     }
+
     if (ftruncate(fd, static_cast<off_t>(bytes.size())) == -1)
     {
         report_errno(caller, "ftruncate", errno);
         return false;
     }
+
     return true;
 }
 
@@ -187,7 +200,9 @@ probe_result probe_port(const char *caller, uint16_t port)
     {
         return result;
     }
+
     (void)try_bind(caller, SOCK_DGRAM, port, result);
+
     return result;
 }
 
@@ -214,11 +229,14 @@ bool try_bind(const char *caller, int type, uint16_t port, probe_result &result)
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_ANY);
     addr.sin_port = htons(port);
+
     if (::bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) == -1)
     {
         result = probe_result::IN_USE;
     }
+
     close(fd);
+
     return true;
 }
 

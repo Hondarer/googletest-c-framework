@@ -31,6 +31,7 @@ void mock_DeleteProcThreadAttributeList(const char *file, const int line, const 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > DeleteProcThreadAttributeList 0x%p", (void *)attribute_list);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

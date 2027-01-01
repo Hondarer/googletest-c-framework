@@ -34,6 +34,7 @@ NTSTATUS mock_LsaFreeReturnBuffer(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LsaFreeReturnBuffer 0x%p", (void *)buffer);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%08lx\n", file, line, (unsigned long)mock_ret);

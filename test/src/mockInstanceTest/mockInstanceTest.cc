@@ -70,6 +70,7 @@ class InFlightCaller
     void release()
     {
         release_.store(1U);
+
         if (thread_.joinable())
         {
             thread_.join();
@@ -81,6 +82,7 @@ class InFlightCaller
     {
         auto mock_call = TESTFW_MOCK_ACQUIRE(s_mock_testfw);
         entered_.store(1U);
+
         while (release_.load() == 0U)
         {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -130,11 +132,13 @@ TEST(mockInstanceTest, allows_sequential_instances)
         Mock_testfw first_mock_testfw;
         first_instance_registered = s_mock_testfw == &first_mock_testfw; // [手順] - 1 個目の Mock_testfw を生成する。
     }
+
     Mock_testfw second_mock_testfw; // [手順] - 1 個目の破棄後に 2 個目の Mock_testfw を生成する。
 
     // Assert
     // [確認_正常系] - first_instance_registered が true であること。(1 個目の Mock_testfw が生成中に注入されていたことの確認)
     EXPECT_TRUE(first_instance_registered);
+
     // [確認_正常系] - s_mock_testfw が &second_mock_testfw と一致すること。
     EXPECT_EQ(&second_mock_testfw, s_mock_testfw);
 }
@@ -165,10 +169,13 @@ TEST(mockInstanceTest, destruction_waits_for_in_flight_call)
     // Assert
     // [確認_正常系] - destroyed_while_in_flight が false であること。(呼び出し中は破棄が完了しないことの確認)
     EXPECT_FALSE(destroyed_while_in_flight);
+
     // [確認_正常系] - destroyed が true であること。(呼び出しの終了後に破棄が完了することの確認)
     EXPECT_TRUE(destroyed.load());
+
     // [確認_正常系] - s_mock_testfw が nullptr であること。
     EXPECT_EQ(nullptr, s_mock_testfw);
+
     // [確認_正常系] - 実行中の呼び出しの数が 0 であること。
     EXPECT_EQ(0U, testfw::internal::mockSlotState<Mock_testfw>().in_flight.load());
 }
@@ -233,10 +240,13 @@ TEST(mockInstanceTest, does_not_count_call_without_mock)
     // Assert
     // [確認_正常系] - has_mock が false であること。
     EXPECT_FALSE(has_mock);
+
     // [確認_正常系] - ガードの中の実行中の数が 0 であること。
     EXPECT_EQ(0U, in_flight_inside);
+
     // [確認_正常系] - ガードの中の自分のスレッドの深さが 0 であること。
     EXPECT_EQ(0U, depth_inside);
+
     // [確認_正常系] - ガードの破棄後の実行中の数が 0 であること。
     EXPECT_EQ(0U, testfw::internal::mockSlotState<Mock_testfw>().in_flight.load());
 }
@@ -257,15 +267,19 @@ TEST(mockInstanceTest, counts_call_with_mock_and_dispatches)
         in_flight_inside = testfw::internal::mockSlotState<Mock_testfw>().in_flight.load();
         depth_inside = testfw::internal::mockThreadDepth<Mock_testfw>();
     }
+
     int dispatched = TESTFW_MOCK_DISPATCH(s_mock_testfw, ping(), -1); // [手順] - TESTFW_MOCK_DISPATCH で呼び出す。
 
     // Assert
     // [確認_正常系] - ガードの中の実行中の数が 1 であること。
     EXPECT_EQ(1U, in_flight_inside);
+
     // [確認_正常系] - ガードの中の自分のスレッドの深さが 1 であること。
     EXPECT_EQ(1U, depth_inside);
+
     // [確認_正常系] - dispatched が 1 であること。(mock の ping() が呼ばれたことの確認)
     EXPECT_EQ(1, dispatched);
+
     // [確認_正常系] - ガードの破棄後の実行中の数が 0 であること。
     EXPECT_EQ(0U, testfw::internal::mockSlotState<Mock_testfw>().in_flight.load());
 }
@@ -278,8 +292,8 @@ TEST(mockInstanceTest, dispatch_falls_back_without_mock)
     // Pre-Assert
 
     // Act
-    int dispatched =
-        TESTFW_MOCK_DISPATCH(s_mock_testfw, ping(), -1); // [手順] - mock の未登録時に TESTFW_MOCK_DISPATCH で呼び出す。
+    // [手順] - mock の未登録時に TESTFW_MOCK_DISPATCH で呼び出す。
+    int dispatched = TESTFW_MOCK_DISPATCH(s_mock_testfw, ping(), -1);
 
     // Assert
     // [確認_正常系] - dispatched が -1 であること。(実体側の呼び出しが選ばれたことの確認)
@@ -297,18 +311,22 @@ TEST(mockInstanceTest, destruction_does_not_wait_for_own_thread_call)
 
     // Act
     std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
+
     {
         auto mock_call = TESTFW_MOCK_ACQUIRE(s_mock_testfw); // [手順] - 呼び出し口の中に入る。
         delete mock_testfw;                                  // [手順] - 呼び出し口の中から mock を破棄する。
     }
+
     long long elapsed_ms =
         std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - begin).count();
 
     // Assert
     // [確認_正常系] - elapsed_ms が 30000 未満であること。(自分のスレッドの分を待たないことの確認)
     EXPECT_LT(elapsed_ms, 30000LL);
+
     // [確認_正常系] - s_mock_testfw が nullptr であること。
     EXPECT_EQ(nullptr, s_mock_testfw);
+
     // [確認_正常系] - 実行中の呼び出しの数が 0 であること。
     EXPECT_EQ(0U, testfw::internal::mockSlotState<Mock_testfw>().in_flight.load());
 }

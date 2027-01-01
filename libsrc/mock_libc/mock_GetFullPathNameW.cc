@@ -35,6 +35,7 @@ DWORD mock_GetFullPathNameW(const char *file, const int line, const char *func, 
     {
         printf("  > GetFullPathNameW %ls, %lu, 0x%p, 0x%p", file_name, (unsigned long)buffer_length, (void *)buffer,
                (void *)file_part);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, (unsigned long)mock_ret);

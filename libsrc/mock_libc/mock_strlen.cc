@@ -30,6 +30,7 @@ size_t mock_strlen(const char *file, const int line, const char *func, const cha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > strlen %s", s != nullptr ? s : "(null)");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %zu\n", file, line, mock_ret);

@@ -39,6 +39,7 @@ BOOL mock_LogonUserW(const char *file, const int line, const char *func, LPCWSTR
     {
         printf("  > LogonUserW 0x%p, %lu, %lu", (const void *)username, (unsigned long)logon_type,
                (unsigned long)logon_provider);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

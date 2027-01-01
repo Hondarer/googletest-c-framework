@@ -36,6 +36,7 @@ BOOL mock_GetSecurityDescriptorControl(const char *file, const int line, const c
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetSecurityDescriptorControl 0x%p", security_descriptor);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

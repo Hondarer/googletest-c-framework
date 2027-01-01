@@ -31,6 +31,7 @@ int mock_unlink(const char *file, const int line, const char *func, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > unlink %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

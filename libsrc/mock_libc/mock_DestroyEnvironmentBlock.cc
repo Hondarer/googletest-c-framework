@@ -34,6 +34,7 @@ BOOL mock_DestroyEnvironmentBlock(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > DestroyEnvironmentBlock 0x%p", (void *)environment);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

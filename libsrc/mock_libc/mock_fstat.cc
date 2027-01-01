@@ -32,6 +32,7 @@ int mock_fstat(const char *file, const int line, const char *func, int fd, struc
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fstat %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

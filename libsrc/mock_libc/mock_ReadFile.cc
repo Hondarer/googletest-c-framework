@@ -35,6 +35,7 @@ BOOL mock_ReadFile(const char *file, const int line, const char *func, HANDLE fi
     {
         printf("  > ReadFile 0x%p, 0x%p, %lu, 0x%p, 0x%p", (void *)file_handle, buffer, bytes_to_read,
                (void *)bytes_read, (void *)overlapped);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

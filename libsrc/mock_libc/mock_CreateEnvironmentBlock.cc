@@ -36,6 +36,7 @@ BOOL mock_CreateEnvironmentBlock(const char *file, const int line, const char *f
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > CreateEnvironmentBlock 0x%p, %d", (void *)token, (int)inherit);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

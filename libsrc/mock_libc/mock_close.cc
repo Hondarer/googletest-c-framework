@@ -32,6 +32,7 @@ int mock_close(const char *file, const int line, const char *func, int fd)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > close %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -73,6 +74,7 @@ int mock__close(const char *file, const int line, const char *func, int fd)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _close %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

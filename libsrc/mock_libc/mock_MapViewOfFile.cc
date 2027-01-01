@@ -34,6 +34,7 @@ LPVOID mock_MapViewOfFile(const char *file, const int line, const char *func, HA
     {
         printf("  > MapViewOfFile 0x%p, %lu, %lu, %lu, %llu", (void *)mapping, access, offset_high, offset_low,
                (unsigned long long)bytes);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, mock_ret);

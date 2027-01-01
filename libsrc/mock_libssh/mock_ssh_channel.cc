@@ -20,6 +20,7 @@ ssh_channel delegate_fake_ssh_channel_new(const char *file, const int line, cons
 
     /* ダミーのチャネル ポインターを返す */
     ssh_channel channel = (ssh_channel)malloc(sizeof(struct ssh_channel_struct *));
+
     return channel;
 }
 
@@ -52,6 +53,7 @@ ssh_channel mock_ssh_channel_new(const char *file, const int line, const char *f
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_new %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (channel == nullptr)
@@ -115,6 +117,7 @@ void mock_ssh_channel_free(const char *file, const int line, const char *func, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_free %p", (void *)channel);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -169,6 +172,7 @@ int mock_ssh_channel_open_session(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_open_session %p", (void *)channel);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -225,6 +229,7 @@ int mock_ssh_channel_close(const char *file, const int line, const char *func, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_close %p", (void *)channel);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -285,6 +290,7 @@ int mock_ssh_channel_request_exec(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_request_exec %p, cmd=%s", (void *)channel, cmd != nullptr ? cmd : "(null)");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -348,6 +354,7 @@ int mock_ssh_channel_read(const char *file, const int line, const char *func, ss
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_read %p, count=%u, is_stderr=%d", (void *)channel, count, is_stderr);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -409,6 +416,7 @@ int mock_ssh_channel_write(const char *file, const int line, const char *func, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_write %p, len=%u", (void *)channel, len);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -465,6 +473,7 @@ int mock_ssh_channel_send_eof(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_send_eof %p", (void *)channel);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -522,6 +531,7 @@ int mock_ssh_channel_is_eof(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_channel_is_eof %p", (void *)channel);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

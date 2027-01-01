@@ -37,6 +37,7 @@ long mock_syscall(const char *file, const int line, const char *func, long numbe
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > syscall %ld", number);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %ld\n", file, line, mock_ret);

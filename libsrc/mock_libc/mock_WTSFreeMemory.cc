@@ -32,6 +32,7 @@ void mock_WTSFreeMemory(const char *file, const int line, const char *func, PVOI
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > WTSFreeMemory 0x%p", (void *)memory);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

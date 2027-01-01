@@ -37,6 +37,7 @@ LSTATUS mock_RegSetValueExW(const char *file, const int line, const char *func, 
     {
         printf("  > RegSetValueExW 0x%p, 0x%p, %lu, %lu", (void *)key, (const void *)value_name, (unsigned long)type,
                (unsigned long)data_size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %ld\n", file, line, (long)mock_ret);

@@ -38,6 +38,7 @@ BOOL mock_ReportEventW(const char *file, const int line, const char *func, HANDL
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ReportEventW 0x%p, %u, 0x%lx, 0x%p", (void *)event_log, (unsigned int)type, event_id, user_sid);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

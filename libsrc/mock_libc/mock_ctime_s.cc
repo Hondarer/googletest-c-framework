@@ -53,6 +53,7 @@ errno_t mock_ctime_s(const char *file, const int line, const char *func, char *b
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ctime_s 0x%p, %zu, 0x%p", (void *)buf, size, (const void *)timep);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret != 0 || buf == nullptr)

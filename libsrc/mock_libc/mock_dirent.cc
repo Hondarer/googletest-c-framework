@@ -48,6 +48,7 @@ DIR *mock_opendir(const char *file, const int line, const char *func, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > opendir %s", name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);
@@ -87,6 +88,7 @@ struct dirent *mock_readdir(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > readdir 0x%p", (void *)dirp);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);
@@ -126,6 +128,7 @@ int mock_closedir(const char *file, const int line, const char *func, DIR *dirp)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > closedir");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

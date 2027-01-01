@@ -32,6 +32,7 @@ int mock__open_osfhandle(const char *file, const int line, const char *func, int
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _open_osfhandle 0x%p, 0x%x", (void *)os_handle, flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

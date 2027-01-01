@@ -31,6 +31,7 @@ DWORD mock_GetPriorityClass(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetPriorityClass");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%lx\n", file, line, (unsigned long)mock_ret);

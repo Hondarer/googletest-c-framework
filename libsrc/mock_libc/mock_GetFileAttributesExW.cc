@@ -34,6 +34,7 @@ BOOL mock_GetFileAttributesExW(const char *file, const int line, const char *fun
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetFileAttributesExW %ls, %d, 0x%p", file_name, (int)info_level_id, file_information);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

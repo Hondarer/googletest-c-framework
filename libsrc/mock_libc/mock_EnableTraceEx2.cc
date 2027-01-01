@@ -43,6 +43,7 @@ ULONG mock_EnableTraceEx2(const char *file, const int line, const char *func, CO
     {
         printf("  > EnableTraceEx2 %llu, 0x%p, %lu, %u", (unsigned long long)trace_id, (const void *)provider_id,
                (unsigned long)control_code, (unsigned int)level);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, (unsigned long)mock_ret);

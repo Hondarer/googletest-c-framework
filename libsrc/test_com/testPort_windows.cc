@@ -26,6 +26,7 @@ namespace
 
 /** Windows の既定の動的ポートの範囲。 */
 constexpr port_range DEFAULT_DYNAMIC_RANGE = {49152U, 65535U};
+
 /** 使用中の一覧の取得を、大きさの不足で取り直す回数を含めて試みる上限。 */
 constexpr int TABLE_MAX_ATTEMPTS = 5;
 
@@ -61,6 +62,7 @@ std::string registry_path()
     {
         return std::string();
     }
+
     return to_utf8(path);
 }
 
@@ -94,7 +96,9 @@ bool registry_open(const char *caller, registry_file &file)
         CloseHandle(handle);
         return false;
     }
+
     file.value = reinterpret_cast<intptr_t>(handle);
+
     return true;
 }
 
@@ -110,12 +114,14 @@ bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t>
         report_error(caller, "GetFileSizeEx", GetLastError());
         return false;
     }
+
     if (size.QuadPart != static_cast<LONGLONG>(REGISTRY_SIZE))
     {
         /* 大きさが違う記録は読まずに初期化の対象とする。 */
         bytes.clear();
         return true;
     }
+
     bytes.assign(REGISTRY_SIZE, 0U);
 
     OVERLAPPED overlapped = {};
@@ -126,7 +132,9 @@ bool registry_read(const char *caller, registry_file &file, std::vector<uint8_t>
         report_error(caller, "ReadFile", GetLastError());
         return false;
     }
+
     bytes.resize(read_size);
+
     return true;
 }
 
@@ -143,6 +151,7 @@ bool registry_write(const char *caller, registry_file &file, const std::vector<u
         report_error(caller, "WriteFile", GetLastError());
         return false;
     }
+
     if (written != bytes.size())
     {
         fprintf(stderr, "%s: WriteFile wrote %lu of %zu bytes.\n", caller, static_cast<unsigned long>(written),
@@ -153,11 +162,13 @@ bool registry_write(const char *caller, registry_file &file, const std::vector<u
     LARGE_INTEGER end = {};
 
     end.QuadPart = static_cast<LONGLONG>(bytes.size());
+
     if (!SetFilePointerEx(handle, end, nullptr, FILE_BEGIN) || !SetEndOfFile(handle))
     {
         report_error(caller, "SetEndOfFile", GetLastError());
         return false;
     }
+
     return true;
 }
 
@@ -209,11 +220,14 @@ probe_result probe_port(const char *caller, uint16_t port)
     {
         return result;
     }
+
     if (!try_bind(caller, SOCK_STREAM, IPPROTO_TCP, port, result) || result != probe_result::AVAILABLE)
     {
         return result;
     }
+
     (void)try_bind(caller, SOCK_DGRAM, IPPROTO_UDP, port, result);
+
     return result;
 }
 
@@ -234,12 +248,15 @@ bool get_registry_wide_path(std::wstring &path, unsigned long &error)
         error = GetLastError();
         return false;
     }
+
     if (dir_wchar_len > MAX_PATH)
     {
         error = ERROR_INSUFFICIENT_BUFFER;
         return false;
     }
+
     path = std::wstring(dir, dir_wchar_len) + L"testfw-port-registry.bin";
+
     return true;
 }
 
@@ -262,6 +279,7 @@ bool start_winsock(const char *caller)
         report_error(caller, "WSAStartup", static_cast<unsigned long>(s_result));
         return false;
     }
+
     return true;
 }
 
@@ -289,8 +307,10 @@ bool check_tables(const char *caller, uint16_t port, probe_result &result)
             result = probe_result::FAILED;
             return false;
         }
+
         found = table_has_port<MIB_TCP6TABLE_OWNER_PID>(buffer, port);
     }
+
     if (!found)
     {
         if (!get_table(caller, false, AF_INET, buffer))
@@ -298,8 +318,10 @@ bool check_tables(const char *caller, uint16_t port, probe_result &result)
             result = probe_result::FAILED;
             return false;
         }
+
         found = table_has_port<MIB_UDPTABLE_OWNER_PID>(buffer, port);
     }
+
     if (!found)
     {
         if (!get_table(caller, false, AF_INET6, buffer))
@@ -307,12 +329,15 @@ bool check_tables(const char *caller, uint16_t port, probe_result &result)
             result = probe_result::FAILED;
             return false;
         }
+
         found = table_has_port<MIB_UDP6TABLE_OWNER_PID>(buffer, port);
     }
+
     if (found)
     {
         result = probe_result::IN_USE;
     }
+
     return true;
 }
 
@@ -327,6 +352,7 @@ bool get_table(const char *caller, bool tcp, ULONG family, std::vector<DWORD> &b
     DWORD size = 0U;
 
     buffer.clear();
+
     for (int attempt = 0; attempt < TABLE_MAX_ATTEMPTS; attempt++)
     {
         PVOID data = buffer.empty() ? nullptr : static_cast<PVOID>(buffer.data());
@@ -337,15 +363,19 @@ bool get_table(const char *caller, bool tcp, ULONG family, std::vector<DWORD> &b
         {
             return true;
         }
+
         if (ret != ERROR_INSUFFICIENT_BUFFER)
         {
             report_error(caller, function, ret);
             return false;
         }
+
         /* DWORD の配列で確保し、一覧の構造体の境界を揃える。 */
         buffer.assign((static_cast<size_t>(size) + sizeof(DWORD) - 1U) / sizeof(DWORD), 0U);
     }
+
     report_error(caller, function, ERROR_INSUFFICIENT_BUFFER);
+
     return false;
 }
 
@@ -374,6 +404,7 @@ template <typename Table> bool table_has_port(const std::vector<DWORD> &buffer, 
             return true;
         }
     }
+
     return false;
 }
 
@@ -397,13 +428,16 @@ bool try_bind(const char *caller, int type, int protocol, uint16_t port, probe_r
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = htons(port);
+
     if (::bind(sock, reinterpret_cast<sockaddr *>(&addr), static_cast<int>(sizeof(addr))) == SOCKET_ERROR)
     {
         /* WSAEADDRINUSE のほか、OS や Hyper-V などが予約した除外範囲は WSAEACCES になる。
          * どちらも使用できない番号として扱う。 */
         result = probe_result::IN_USE;
     }
+
     closesocket(sock);
+
     return true;
 }
 
@@ -420,6 +454,7 @@ std::string to_utf8(const std::wstring &text)
     std::string utf8(static_cast<size_t>(size), '\0');
 
     WideCharToMultiByte(CP_UTF8, 0, text.c_str(), static_cast<int>(text.size()), &utf8[0], size, nullptr, nullptr);
+
     return utf8;
 }
 

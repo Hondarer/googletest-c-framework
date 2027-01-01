@@ -30,6 +30,7 @@ int mock_atexit(const char *file, const int line, const char *func, mock_atexit_
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > atexit");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

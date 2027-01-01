@@ -36,11 +36,13 @@ AsyncProcess::~AsyncProcess()
     {
         kill(my_pid, SIGKILL);
     }
+
     if (stdin_fd != -1)
     {
         close(stdin_fd);
         stdin_fd = -1;
     }
+
     /* reader_thread が動いている場合は join する。
      * プロセスを kill したので stdout/stderr パイプは EOF になり、
      * reader_thread は自然に終了する。 */
@@ -48,10 +50,12 @@ AsyncProcess::~AsyncProcess()
     {
         reader_thread.join();
     }
+
     if (my_pid != -1)
     {
         waitpid(my_pid, nullptr, 0);
     }
+
     /* stdout_fd / stderr_fd は reader_thread が close 済み。
      * debug_log_fd はプロセス起動失敗時や reader_thread 未起動時に残る場合がある。 */
     if (debug_log_fd != -1)
@@ -69,6 +73,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
     if (_tl > TRACE_NONE)
     {
         printf("  > startProcessAsync \"%s\"", path.c_str());
+
         for (const auto &a : args)
         {
             printf(" \"%s\"", a.c_str());
@@ -78,6 +83,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
     if (!opts.preload_lib.empty() && access(opts.preload_lib.c_str(), F_OK) != 0)
     {
         fprintf(stderr, "startProcessAsync: preload_lib not found: %s\n", opts.preload_lib.c_str());
+
         if (_tl >= TRACE_DETAIL)
         {
             printf(" -> nullptr\n");
@@ -86,6 +92,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             printf("\n");
         }
+
         return nullptr;
     }
 
@@ -102,6 +109,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
                 close(fd);
             }
         }
+
         if (_tl >= TRACE_DETAIL)
         {
             printf(" -> nullptr\n");
@@ -110,6 +118,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             printf("\n");
         }
+
         return nullptr;
     }
 
@@ -117,6 +126,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
 
     /* syslog キャプチャ用パイプ */
     int debug_log_pipe[2] = {-1, -1};
+
     if (!opts.preload_lib.empty())
     {
         if (pipe(debug_log_pipe) != 0)
@@ -126,6 +136,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
             {
                 close(pfd);
             }
+
             if (_tl >= TRACE_DETAIL)
             {
                 printf(" -> nullptr\n");
@@ -134,6 +145,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
             {
                 printf("\n");
             }
+
             return nullptr;
         }
     }
@@ -149,6 +161,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
                 close(fd);
             }
         }
+
         if (_tl >= TRACE_DETAIL)
         {
             printf(" -> nullptr\n");
@@ -157,6 +170,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             printf("\n");
         }
+
         return nullptr;
     }
 
@@ -180,11 +194,13 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             close(debug_log_pipe[0]);
         }
+
         if (debug_log_pipe[1] != -1)
         {
             char fd_str[16];
             snprintf(fd_str, sizeof(fd_str), "%d", debug_log_pipe[1]);
             setenv("SYSLOG_TEST_FD", fd_str, 1);
+
             /* write 端は exec 後も継承 (FD_CLOEXEC 設定なし) */
         }
 
@@ -197,19 +213,23 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
         {
             const char *existing = getenv("LD_PRELOAD");
             string preload_val = opts.preload_lib;
+
             if (existing != nullptr && existing[0] != '\0')
             {
                 preload_val += ":" + string(existing);
             }
+
             setenv("LD_PRELOAD", preload_val.c_str(), 1);
         }
 
         vector<char *> argv_vec;
         argv_vec.push_back(const_cast<char *>(path.c_str()));
+
         for (const auto &a : args)
         {
             argv_vec.push_back(const_cast<char *>(a.c_str()));
         }
+
         argv_vec.push_back(nullptr);
 
         execv(path.c_str(), argv_vec.data());
@@ -220,6 +240,7 @@ AsyncProcessHandle startProcessAsync(const string &path, const vector<string> &a
     close(stdin_pipe[0]);
     close(stdout_pipe[1]);
     close(stderr_pipe[1]);
+
     /* debug_log パイプ: write 端を閉じ、read 端を proc に格納 */
     if (debug_log_pipe[1] != -1)
     {
@@ -397,10 +418,12 @@ void interruptProcess(AsyncProcessHandle &handle)
     {
         return;
     }
+
     if (_getTraceLevel("processController") > TRACE_NONE)
     {
         printf("  > interruptProcess pid=%d\n", (int)handle->pid);
     }
+
     kill(handle->pid, SIGINT);
 }
 
@@ -412,10 +435,12 @@ void killProcess(AsyncProcessHandle &handle)
     {
         return;
     }
+
     if (_getTraceLevel("processController") > TRACE_NONE)
     {
         printf("  > killProcess pid=%d\n", (int)handle->pid);
     }
+
     kill(handle->pid, SIGKILL);
 }
 
@@ -445,11 +470,13 @@ bool writeStdinImpl(AsyncProcessHandle &handle, const string &data)
             ok = false;
             break;
         }
+
         p += n;
         remain -= (size_t)n;
     }
 
     pthread_sigmask(SIG_SETMASK, &oldmask, nullptr);
+
     return ok;
 }
 
@@ -461,10 +488,12 @@ void closeStdin(AsyncProcessHandle &handle)
     {
         return;
     }
+
     if (_getTraceLevel("processController") > TRACE_NONE)
     {
         printf("  > closeStdin pid=%d\n", (int)handle->pid);
     }
+
     close(handle->stdin_fd);
     handle->stdin_fd = -1;
 }
@@ -487,6 +516,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
         if (_tl > TRACE_NONE)
         {
             printf("  > waitForExit pid=%d timeout=%dms", trace_pid, timeout_ms);
+
             if (_tl >= TRACE_DETAIL)
             {
                 printf(" -> exit_code=%d\n", handle->last_exit_code);
@@ -496,6 +526,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
                 printf("\n");
             }
         }
+
         return handle->last_exit_code;
     }
 
@@ -514,6 +545,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
     /* process_done を条件変数で待機 (= stdout/stderr が EOF になるまで) */
     {
         unique_lock<mutex> lk(handle->buf_mutex);
+
         if (timeout_ms < 0)
         {
             handle->buf_cv.wait(lk, [&] { return handle->process_done; });
@@ -525,6 +557,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
             {
                 /* タイムアウト: プロセスを強制終了 */
                 lk.unlock();
+
                 if (handle->pid != -1)
                 {
                     kill(handle->pid, SIGKILL);
@@ -546,6 +579,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
     {
         int status = 0;
         waitpid(my_pid, &status, 0);
+
         if (WIFEXITED(status))
         {
             exit_code = WEXITSTATUS(status);
@@ -560,6 +594,7 @@ int waitForExit(AsyncProcessHandle &handle, int timeout_ms)
     {
         printf("  > waitForExit pid=%d exit_code=%d\n", (int)my_pid, exit_code);
     }
+
     return exit_code;
 }
 

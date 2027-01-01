@@ -9,6 +9,7 @@ int delegate_real_setpgid(const char *file, const int line, const char *func, pi
     (void)file;
     (void)line;
     (void)func;
+
     return setpgid(pid, pgid);
 }
 

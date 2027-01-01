@@ -31,6 +31,7 @@ BOOL mock_TerminateProcess(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > TerminateProcess 0x%p, %u", (void *)process, exit_code);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

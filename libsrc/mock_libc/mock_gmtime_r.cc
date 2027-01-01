@@ -54,6 +54,7 @@ struct tm *mock_gmtime_r(const char *file, const int line, const char *func, con
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > gmtime_r 0x%p, 0x%p", (const void *)timep, (void *)result);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

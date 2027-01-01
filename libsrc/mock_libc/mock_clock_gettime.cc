@@ -53,6 +53,7 @@ int mock_clock_gettime(const char *file, const int line, const char *func, clock
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > clock_gettime %d, 0x%p", (int)clk_id, (void *)tp);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret != 0 || tp == nullptr)

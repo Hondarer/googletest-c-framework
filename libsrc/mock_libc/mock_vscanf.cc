@@ -32,6 +32,7 @@ int mock_vscanf(const char *file, const int line, const char *func, TESTFW_SCANF
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > vscanf %s", format);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

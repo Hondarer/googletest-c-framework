@@ -32,6 +32,7 @@ char *mock_strdup(const char *file, const int line, const char *func, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > strdup %s", s != nullptr ? s : "(null)");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %s\n", file, line, mock_ret != nullptr ? "0x(dup)" : "NULL");

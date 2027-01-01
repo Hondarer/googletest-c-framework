@@ -23,14 +23,17 @@ namespace testing
 string joinNames(const vector<string> &names)
 {
     string joined;
+
     for (size_t i = 0; i < names.size(); ++i)
     {
         if (i > 0)
         {
             joined += ", ";
         }
+
         joined += names[i];
     }
+
     return joined;
 }
 
@@ -46,14 +49,17 @@ set<string> parseDumpbinExportNames(const string &stdout_text)
     static const regex line_pattern(R"(^\s*\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+))");
     istringstream iss(stdout_text);
     string line;
+
     while (getline(iss, line))
     {
         smatch m;
+
         if (regex_search(line, m, line_pattern))
         {
             names.insert(m[1].str());
         }
     }
+
     return names;
 }
 #endif /* _WIN32 */
@@ -67,14 +73,17 @@ set<string> parseNmExportNames(const string &stdout_text)
     static const regex line_pattern(R"(^[0-9A-Fa-f]+\s+\S\s+(\S+)\s*$)");
     istringstream iss(stdout_text);
     string line;
+
     while (getline(iss, line))
     {
         smatch m;
+
         if (regex_search(line, m, line_pattern))
         {
             names.insert(m[1].str());
         }
     }
+
     return names;
 }
 #endif /* _WIN32 */
@@ -91,20 +100,24 @@ string resolveOnPath(const string &command)
     {
         return command;
     }
+
     istringstream iss(path_env);
     string dir;
+
     while (getline(iss, dir, ':'))
     {
         if (dir.empty())
         {
             continue;
         }
+
         string candidate = dir + "/" + command;
         if (access(candidate.c_str(), X_OK) == 0)
         {
             return candidate;
         }
     }
+
     return command;
 }
 #endif /* _WIN32 */
@@ -128,6 +141,7 @@ set<string> getActualExportNames(const string &dll_or_so_path)
                       << "): " << res.stderr_out;
         return {};
     }
+
     set<string> names = parseNmExportNames(res.stdout_out);
 #else
     printf("  > getActualExportNames 実行コマンド: dumpbin /exports \"%s\"\n", dll_or_so_path.c_str());
@@ -138,6 +152,7 @@ set<string> getActualExportNames(const string &dll_or_so_path)
                       << "): " << res.stderr_out;
         return {};
     }
+
     set<string> names = parseDumpbinExportNames(res.stdout_out);
 #endif
 
@@ -148,6 +163,7 @@ set<string> getActualExportNames(const string &dll_or_so_path)
     }
 
     printf("  > getActualExportNames 実際のエクスポート シンボル数=%zu\n", names.size());
+
     for (const auto &name : names)
     {
         printf("  >   actual: %s\n", name.c_str());
@@ -175,6 +191,7 @@ void expectExportNamesMatch(const set<string> &expected, const set<string> &actu
                             const map<string, string> &signatures)
 {
     set<string> actual_for_match;
+
     for (const auto &name : actual)
     {
 #ifndef _WIN32
@@ -191,6 +208,7 @@ void expectExportNamesMatch(const set<string> &expected, const set<string> &actu
            actual.size(), actual_for_match.size());
 
     vector<string> missing;
+
     for (const auto &name : expected)
     {
         bool found = actual_for_match.find(name) != actual_for_match.end();
@@ -203,17 +221,21 @@ void expectExportNamesMatch(const set<string> &expected, const set<string> &actu
         {
             printf("  >   expected: %s [%s]\n", name.c_str(), found ? "OK" : "MISSING");
         }
+
         if (!found)
         {
             missing.push_back(name);
         }
     }
+
     EXPECT_TRUE(missing.empty()) << "不足しているエクスポート: " << joinNames(missing);
+
     // [確認_正常系] - missing.empty() の戻り値が true であること。
 
     // Windows (明示 dllexport) と Linux (-fvisibility=hidden + 公開印 default) の双方で、
     // 期待テーブルとの過不足なし完全一致を要求する。
     vector<string> extra;
+
     for (const auto &name : actual_for_match)
     {
         if (expected.find(name) == expected.end())
@@ -222,7 +244,9 @@ void expectExportNamesMatch(const set<string> &expected, const set<string> &actu
             extra.push_back(name);
         }
     }
+
     EXPECT_TRUE(extra.empty()) << "想定外のエクスポート: " << joinNames(extra);
+
     // [確認_正常系] - extra.empty() の戻り値が true であること。
 }
 // [サブ手順終了]
@@ -244,29 +268,35 @@ vector<string> findUndecoratedExternVariables(const string &include_dir, const s
     }
 
     size_t header_count = 0;
+
     for (const auto &entry : fs::recursive_directory_iterator(include_dir))
     {
         if (!entry.is_regular_file() || entry.path().extension() != ".h")
         {
             continue;
         }
+
         ++header_count;
         printf("  >   header: %s\n", entry.path().string().c_str());
 
         ifstream ifs(entry.path());
         string line;
+
         while (getline(ifs, line))
         {
             if (regex_search(line, extern_c_pattern))
             {
                 continue;
             }
+
             if (!regex_search(line, extern_var_pattern))
             {
                 continue;
             }
+
             bool decorated = line.find(export_macro_name) != string::npos;
             printf("  >     variable: %s [%s]\n", line.c_str(), decorated ? "OK" : "MISSING_EXPORT");
+
             if (!decorated)
             {
                 undecorated.push_back(entry.path().string() + ": " + line);
@@ -291,10 +321,12 @@ string identManifestSymbolName(const string &target)
             c = '_';
         }
     }
+
     if (!sanitized.empty() && isdigit(static_cast<unsigned char>(sanitized[0])))
     {
         sanitized = "_" + sanitized;
     }
+
     return "_ident_manifest_" + sanitized;
 }
 

@@ -37,6 +37,7 @@ BOOL mock_PostQueuedCompletionStatus(const char *file, const int line, const cha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > PostQueuedCompletionStatus 0x%p, %lu", (void *)completion_port, (unsigned long)bytes_transferred);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

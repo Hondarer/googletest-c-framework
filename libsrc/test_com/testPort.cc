@@ -43,6 +43,7 @@ uint16_t allocateTestPort()
     {
         return 0U;
     }
+
     return ports[0];
 }
 
@@ -69,6 +70,7 @@ std::vector<uint16_t> build_candidates(const port_range &excluded)
             candidates.push_back(static_cast<uint16_t>(port));
         }
     }
+
     return candidates;
 }
 
@@ -78,6 +80,7 @@ bool allocate_from(const char *caller, const std::vector<uint16_t> &candidates, 
                    std::vector<uint16_t> &ports)
 {
     ports.clear();
+
     if (count > REGISTRY_CAPACITY)
     {
         fprintf(stderr, "%s: count %zu exceeds the registry capacity %zu.\n", caller, count, REGISTRY_CAPACITY);
@@ -94,10 +97,12 @@ bool allocate_from(const char *caller, const std::vector<uint16_t> &candidates, 
     bool allocated = allocate_locked(caller, file, candidates, count, ports);
 
     registry_close(file);
+
     if (!allocated)
     {
         ports.clear();
     }
+
     return allocated;
 }
 
@@ -139,12 +144,14 @@ bool allocate_locked(const char *caller, registry_file &file, const std::vector<
         {
             return false;
         }
+
         if (probe == probe_result::AVAILABLE)
         {
             ports.push_back(candidate);
             excluded.insert(candidate);
         }
     }
+
     if (ports.size() < count)
     {
         fprintf(stderr, "%s: no available port in %u..%u (%zu candidates, %zu requested, %zu allocated).\n", caller,
@@ -152,11 +159,13 @@ bool allocate_locked(const char *caller, registry_file &file, const std::vector<
                 ports.size());
         return false;
     }
+
     for (uint16_t port : ports)
     {
         record.ports[record.next] = port;
         record.next = (record.next + 1U) % REGISTRY_CAPACITY;
     }
+
     return registry_write(caller, file, encode_record(record));
 }
 
@@ -172,12 +181,15 @@ void decode_record(const std::vector<uint8_t> &bytes, registry_record &record)
     {
         return;
     }
+
     memcpy(&version, bytes.data(), sizeof(version));
     memcpy(&next, bytes.data() + sizeof(version), sizeof(next));
+
     if (version != REGISTRY_VERSION || next >= REGISTRY_CAPACITY)
     {
         return;
     }
+
     record.next = next;
     memcpy(record.ports.data(), bytes.data() + sizeof(version) + sizeof(next), sizeof(uint16_t) * REGISTRY_CAPACITY);
 }
@@ -191,6 +203,7 @@ std::vector<uint8_t> encode_record(const registry_record &record)
     memcpy(bytes.data(), &version, sizeof(version));
     memcpy(bytes.data() + sizeof(version), &next, sizeof(next));
     memcpy(bytes.data() + sizeof(version) + sizeof(next), record.ports.data(), sizeof(uint16_t) * REGISTRY_CAPACITY);
+
     return bytes;
 }
 

@@ -40,6 +40,7 @@ BOOL mock_DuplicateHandle(const char *file, const int line, const char *func, HA
         printf("  > DuplicateHandle 0x%p, 0x%p, 0x%p, 0x%p, %lu, %d, %lu", (void *)source_process,
                (void *)source_handle, (void *)target_process, (void *)target_handle, desired_access, inherit_handle,
                options);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

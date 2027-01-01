@@ -32,6 +32,7 @@ static string getExeDir()
     {
         return "";
     }
+
     buf[len] = '\0';
 #else  /* _WIN32 */
     char buf[MAX_PATH];
@@ -43,6 +44,7 @@ static string getExeDir()
 #endif /* _WIN32 */
     string path(buf);
     size_t pos = path.rfind(PATH_SEP);
+
     return (pos != string::npos) ? path.substr(0, pos) : "";
 }
 
@@ -69,12 +71,15 @@ string testing::findWorkspaceRoot()
         {
             return dir;
         }
+
         size_t pos = dir.rfind(PATH_SEP);
         if (pos == string::npos || pos == 0)
         {
             break;
         }
+
         dir = dir.substr(0, pos);
     }
+
     return "";
 }

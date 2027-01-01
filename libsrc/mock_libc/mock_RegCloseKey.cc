@@ -34,6 +34,7 @@ LSTATUS mock_RegCloseKey(const char *file, const int line, const char *func, HKE
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > RegCloseKey 0x%p", (void *)key);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %ld\n", file, line, (long)mock_ret);

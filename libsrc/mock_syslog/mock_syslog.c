@@ -50,6 +50,7 @@ __attribute__((visibility("default"))) void syslog(int priority, const char *fmt
                 {
                     n = (int)(msg_sz - 1);
                 }
+
                 msg[n] = '\n';
                 msg[n + 1] = '\0';
                 write(fd, buf, (size_t)(prefix_len + n + 1));

@@ -39,6 +39,7 @@ int mock_remove(const char *file, const int line, const char *func, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > remove %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

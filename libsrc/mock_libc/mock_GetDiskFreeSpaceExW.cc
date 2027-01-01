@@ -39,6 +39,7 @@ BOOL mock_GetDiskFreeSpaceExW(const char *file, const int line, const char *func
     {
         printf("  > GetDiskFreeSpaceExW %ls, 0x%p, 0x%p, 0x%p", directory_name, (void *)free_bytes_available,
                (void *)total_bytes, (void *)total_free_bytes);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

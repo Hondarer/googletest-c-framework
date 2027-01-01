@@ -30,6 +30,7 @@ void *mock_memcpy(const char *file, const int line, const char *func, void *dest
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > memcpy 0x%p, 0x%p, %zu", dest, src, n);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

@@ -33,6 +33,7 @@ int mock_wrmdir(const char *file, const int line, const char *func, const wchar_
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _wrmdir %ls", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -9,6 +9,7 @@ int delegate_real_setgroups(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return setgroups(size, list);
 }
 

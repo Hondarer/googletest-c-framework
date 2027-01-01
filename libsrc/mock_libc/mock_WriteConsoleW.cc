@@ -37,6 +37,7 @@ BOOL mock_WriteConsoleW(const char *file, const int line, const char *func, HAND
     {
         printf("  > WriteConsoleW 0x%p, 0x%p, %lu, 0x%p, 0x%p", (void *)console_output, buffer, chars_to_write,
                (void *)chars_written, reserved);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

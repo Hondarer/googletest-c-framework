@@ -34,6 +34,7 @@ BOOL mock_GetNamedPipeServerProcessId(const char *file, const int line, const ch
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetNamedPipeServerProcessId 0x%p", (void *)pipe);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

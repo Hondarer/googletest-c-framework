@@ -32,6 +32,7 @@ int mock_access(const char *file, const int line, const char *func, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > access %s, %d", path, amode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

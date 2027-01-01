@@ -34,6 +34,7 @@ BOOL mock_UnloadUserProfile(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > UnloadUserProfile 0x%p, 0x%p", (void *)token, (void *)profile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

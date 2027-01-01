@@ -36,6 +36,7 @@ BOOL mock_StartServiceCtrlDispatcherW(const char *file, const int line, const ch
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > StartServiceCtrlDispatcherW %p", (const void *)service_start_table);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

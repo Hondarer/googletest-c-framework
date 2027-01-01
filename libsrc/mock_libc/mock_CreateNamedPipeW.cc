@@ -40,6 +40,7 @@ HANDLE mock_CreateNamedPipeW(const char *file, const int line, const char *func,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > CreateNamedPipeW %ls, 0x%lx, 0x%lx", name, open_mode, pipe_mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

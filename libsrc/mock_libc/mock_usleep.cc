@@ -9,6 +9,7 @@ int delegate_real_usleep(const char *file, const int line, const char *func, use
     (void)file;
     (void)line;
     (void)func;
+
     return usleep(usec);
 }
 

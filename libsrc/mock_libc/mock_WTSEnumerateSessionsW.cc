@@ -37,6 +37,7 @@ BOOL mock_WTSEnumerateSessionsW(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > WTSEnumerateSessionsW 0x%p, %lu, %lu", (void *)server, reserved, version);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -34,6 +34,7 @@ errno_t mock__wsopen_s(const char *file, const int line, const char *func, int *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _wsopen_s 0x%p, %ls, 0x%x, 0x%x, 0x%x", (void *)fd, path, oflag, shflag, pmode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

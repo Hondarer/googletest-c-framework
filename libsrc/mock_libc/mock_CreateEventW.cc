@@ -34,6 +34,7 @@ HANDLE mock_CreateEventW(const char *file, const int line, const char *func, LPS
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > CreateEventW 0x%p, %d, %d, 0x%p", (void *)attributes, manual_reset, initial_state, (void *)name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

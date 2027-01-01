@@ -47,6 +47,7 @@ void mock_GetSystemTimePreciseAsFileTime(const char *file, const int line, const
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetSystemTimePreciseAsFileTime 0x%p", (void *)file_time);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (file_time == nullptr)

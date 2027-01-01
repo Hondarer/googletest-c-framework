@@ -9,6 +9,7 @@ int delegate_real_kill(const char *file, const int line, const char *func, pid_t
     (void)file;
     (void)line;
     (void)func;
+
     return kill(pid, signal);
 }
 

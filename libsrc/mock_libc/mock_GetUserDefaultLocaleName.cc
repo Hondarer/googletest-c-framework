@@ -33,6 +33,7 @@ int mock_GetUserDefaultLocaleName(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetUserDefaultLocaleName 0x%p, %d", (void *)locale_name, locale_name_count);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

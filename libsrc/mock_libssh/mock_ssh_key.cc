@@ -24,6 +24,7 @@ int delegate_fake_ssh_get_server_publickey(const char *file, const int line, con
     {
         *key = (ssh_key)malloc(sizeof(struct ssh_key_struct *));
     }
+
     return SSH_OK;
 }
 
@@ -57,6 +58,7 @@ int mock_ssh_get_server_publickey(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_get_server_publickey %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -93,6 +95,7 @@ int delegate_fake_ssh_get_publickey_hash(const char *file, const int line, const
             memset(*hash, 0, *hlen);
         }
     }
+
     return SSH_OK;
 }
 
@@ -127,6 +130,7 @@ int mock_ssh_get_publickey_hash(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_get_publickey_hash %p, type=%d", (const void *)key, (int)type);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -183,6 +187,7 @@ void mock_ssh_key_free(const char *file, const int line, const char *func, ssh_k
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_key_free %p", (void *)key);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -241,6 +246,7 @@ enum ssh_known_hosts_e mock_ssh_session_is_known_server(const char *file, const 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_session_is_known_server %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);
@@ -298,6 +304,7 @@ void mock_ssh_clean_pubkey_hash(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_clean_pubkey_hash");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -355,6 +362,7 @@ int mock_ssh_session_update_known_hosts(const char *file, const int line, const 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_session_update_known_hosts %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -414,6 +422,7 @@ void mock_ssh_print_hash(const char *file, const int line, const char *func, enu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_print_hash type=%d, len=%zu", (int)type, len);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

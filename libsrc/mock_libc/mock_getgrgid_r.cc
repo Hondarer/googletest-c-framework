@@ -10,6 +10,7 @@ int delegate_real_getgrgid_r(const char *file, const int line, const char *func,
     (void)file;
     (void)line;
     (void)func;
+
     return getgrgid_r(gid, grp, buf, buflen, result);
 }
 

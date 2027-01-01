@@ -33,6 +33,7 @@ int mock_wstat64(const char *file, const int line, const char *func, const wchar
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _wstat64 %ls, 0x%p", path, (void *)buf);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -43,6 +43,7 @@ FARPROC mock_GetProcAddress(const char *file, const int line, const char *func, 
         {
             printf("  > GetProcAddress 0x%p, %s", (void *)module, proc_name);
         }
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

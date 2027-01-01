@@ -53,6 +53,7 @@ void mock_QueryUnbiasedInterruptTimePrecise(const char *file, const int line, co
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > QueryUnbiasedInterruptTimePrecise 0x%p", (void *)interrupt_time);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (interrupt_time == nullptr)

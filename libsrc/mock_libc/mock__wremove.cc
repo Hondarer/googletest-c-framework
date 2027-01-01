@@ -43,6 +43,7 @@ int mock__wremove(const char *file, const int line, const char *func, const wcha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _wremove %ls", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

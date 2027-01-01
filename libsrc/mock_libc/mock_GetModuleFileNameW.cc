@@ -33,6 +33,7 @@ DWORD mock_GetModuleFileNameW(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetModuleFileNameW 0x%p, %lu", (void *)module, size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);

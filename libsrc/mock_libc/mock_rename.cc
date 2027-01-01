@@ -40,6 +40,7 @@ int mock_rename(const char *file, const int line, const char *func, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > rename %s, %s", oldpath, newpath);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

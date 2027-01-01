@@ -42,6 +42,7 @@ BOOL mock_DuplicateTokenEx(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > DuplicateTokenEx 0x%p, %d, %d", (void *)existing_token, (int)impersonation_level, (int)token_type);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

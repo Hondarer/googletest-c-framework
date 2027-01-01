@@ -47,6 +47,7 @@ BOOL mock_CreateProcessWithLogonW(const char *file, const int line, const char *
     {
         printf("  > CreateProcessWithLogonW 0x%p, 0x%p, 0x%p", (const void *)username, (const void *)application_name,
                (void *)command_line);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

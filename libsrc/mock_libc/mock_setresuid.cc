@@ -9,6 +9,7 @@ int delegate_real_setresuid(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return setresuid(ruid, euid, suid);
 }
 

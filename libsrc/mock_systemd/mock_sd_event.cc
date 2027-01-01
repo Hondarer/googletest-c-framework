@@ -8,6 +8,7 @@ int delegate_real_sd_event_new(const char *file, const int line, const char *fun
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_new(e);
 }
 
@@ -32,6 +33,7 @@ sd_event *delegate_real_sd_event_unref(const char *file, const int line, const c
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_unref(e);
 }
 
@@ -57,6 +59,7 @@ int delegate_real_sd_event_add_io(const char *file, const int line, const char *
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_add_io(e, s, fd, events, callback, userdata);
 }
 
@@ -84,6 +87,7 @@ int delegate_real_sd_event_add_time(const char *file, const int line, const char
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_add_time(e, s, clock, usec, accuracy, callback, userdata);
 }
 
@@ -111,6 +115,7 @@ int delegate_real_sd_event_now(const char *file, const int line, const char *fun
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_now(e, clock, usec);
 }
 
@@ -135,6 +140,7 @@ int delegate_real_sd_event_loop(const char *file, const int line, const char *fu
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_loop(e);
 }
 
@@ -159,6 +165,7 @@ int delegate_real_sd_event_exit(const char *file, const int line, const char *fu
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_exit(e, code);
 }
 
@@ -184,6 +191,7 @@ sd_event *delegate_real_sd_event_source_get_event(const char *file, const int li
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_source_get_event(s);
 }
 
@@ -209,6 +217,7 @@ int delegate_real_sd_event_source_set_time(const char *file, const int line, con
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_source_set_time(s, usec);
 }
 
@@ -234,6 +243,7 @@ int delegate_real_sd_event_source_set_enabled(const char *file, const int line, 
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_source_set_enabled(s, enabled);
 }
 
@@ -260,6 +270,7 @@ int delegate_real_sd_event_source_set_priority(const char *file, const int line,
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_source_set_priority(s, priority);
 }
 
@@ -286,6 +297,7 @@ sd_event_source *delegate_real_sd_event_source_unref(const char *file, const int
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_source_unref(s);
 }
 
@@ -311,6 +323,7 @@ int delegate_real_sd_event_add_signal(const char *file, const int line, const ch
     (void)file;
     (void)line;
     (void)func;
+
     return sd_event_add_signal(e, s, sig, callback, userdata);
 }
 

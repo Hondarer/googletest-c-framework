@@ -10,6 +10,7 @@ int delegate_real_getgrouplist(const char *file, const int line, const char *fun
     (void)file;
     (void)line;
     (void)func;
+
     return getgrouplist(user, group, groups, ngroups);
 }
 

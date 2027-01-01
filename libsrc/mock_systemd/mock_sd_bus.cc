@@ -10,6 +10,7 @@ int delegate_real_sd_bus_message_new_method_call(const char *file, const int lin
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_new_method_call(bus, m, destination, path, interface, member);
 }
 
@@ -39,6 +40,7 @@ int delegate_real_sd_bus_message_append_basic(const char *file, const int line, 
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_append_basic(m, type, p);
 }
 
@@ -65,6 +67,7 @@ int delegate_real_sd_bus_message_read_basic(const char *file, const int line, co
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_read_basic(m, type, p);
 }
 
@@ -91,6 +94,7 @@ sd_bus_message *delegate_real_sd_bus_message_unref(const char *file, const int l
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_unref(m);
 }
 
@@ -116,6 +120,7 @@ int delegate_real_sd_bus_call(const char *file, const int line, const char *func
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_call(bus, m, usec, ret_error, reply);
 }
 
@@ -142,6 +147,7 @@ int delegate_real_sd_bus_call_async(const char *file, const int line, const char
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_call_async(bus, slot, m, callback, userdata, usec);
 }
 
@@ -167,6 +173,7 @@ sd_bus_slot *delegate_real_sd_bus_slot_unref(const char *file, const int line, c
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_slot_unref(slot);
 }
 
@@ -212,6 +219,7 @@ int delegate_real_sd_bus_message_is_method_error(const char *file, const int lin
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_is_method_error(m, name);
 }
 
@@ -238,6 +246,7 @@ const sd_bus_error *delegate_real_sd_bus_message_get_error(const char *file, con
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_get_error(m);
 }
 
@@ -262,6 +271,7 @@ int delegate_real_sd_bus_open_system(const char *file, const int line, const cha
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_open_system(ret);
 }
 
@@ -288,6 +298,7 @@ int delegate_real_sd_bus_match_signal(const char *file, const int line, const ch
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_match_signal(bus, ret, sender, path, interface, member, callback, userdata);
 }
 
@@ -317,6 +328,7 @@ int delegate_real_sd_bus_attach_event(const char *file, const int line, const ch
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_attach_event(bus, e, priority);
 }
 
@@ -341,6 +353,7 @@ sd_bus *delegate_real_sd_bus_flush_close_unref(const char *file, const int line,
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_flush_close_unref(bus);
 }
 
@@ -365,6 +378,7 @@ const char *delegate_real_sd_bus_message_get_path(const char *file, const int li
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_get_path(m);
 }
 
@@ -390,6 +404,7 @@ int delegate_real_sd_bus_path_decode(const char *file, const int line, const cha
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_path_decode(path, prefix, ret_external_id);
 }
 
@@ -416,6 +431,7 @@ int delegate_real_sd_bus_message_enter_container(const char *file, const int lin
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_enter_container(m, type, contents);
 }
 
@@ -441,6 +457,7 @@ int delegate_real_sd_bus_message_exit_container(const char *file, const int line
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_exit_container(m);
 }
 
@@ -466,6 +483,7 @@ int delegate_real_sd_bus_message_skip(const char *file, const int line, const ch
     (void)file;
     (void)line;
     (void)func;
+
     return sd_bus_message_skip(m, types);
 }
 

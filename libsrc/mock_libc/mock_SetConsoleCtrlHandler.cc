@@ -34,6 +34,7 @@ BOOL mock_SetConsoleCtrlHandler(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetConsoleCtrlHandler 0x%p, %d", (void *)handler_routine, add);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -32,6 +32,7 @@ UINT mock_GetSystemDirectoryW(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetSystemDirectoryW 0x%p, %u", (void *)buffer, size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %u\n", file, line, mock_ret);

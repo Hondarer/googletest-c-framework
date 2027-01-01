@@ -158,6 +158,7 @@ template <typename MockType> class MockCall
         }
 
         ++mockThreadDepth<MockType>();
+
         for (std::size_t i = 0U; i < MOCK_SLOT_NAME_CAPACITY; ++i)
         {
             const char *expected = nullptr;
@@ -184,6 +185,7 @@ template <typename MockType> class MockCall
         {
             state.names[name_index_].store(nullptr, std::memory_order_seq_cst);
         }
+
         --mockThreadDepth<MockType>();
         state.in_flight.fetch_sub(1U, std::memory_order_seq_cst);
     }
@@ -262,6 +264,7 @@ template <typename MockType> inline bool drainMockCalls(long long limit_ms)
         {
             return false;
         }
+
         if (spin < MOCK_DRAIN_YIELD_COUNT)
         {
             ++spin;
@@ -272,6 +275,7 @@ template <typename MockType> inline bool drainMockCalls(long long limit_ms)
             std::this_thread::sleep_for(std::chrono::microseconds(MOCK_DRAIN_SLEEP_US));
         }
     }
+
     return true;
 }
 
@@ -314,11 +318,13 @@ template <typename MockType> inline std::string describeInFlightCalls(std::size_
             ++listed;
         }
     }
+
     if (remaining > listed)
     {
         names += (listed == 0U) ? "" : ", ";
         names += "(" + std::to_string(remaining - listed) + " more call(s) not named)";
     }
+
     return std::to_string(remaining) + " in-flight call(s)|" + names;
 }
 
@@ -343,6 +349,7 @@ inline void registerMockInstance(MockType *&registered_mock, MockType *instance,
     {
         storeSlot(registered_mock, instance);
     }
+
     ++count;
 }
 
@@ -359,6 +366,7 @@ inline void unregisterMockInstance(MockType *&registered_mock, MockType *instanc
     }
 
     --count;
+
     if (loadSlot(registered_mock) != instance)
     {
         // 多重生成で拒否された mock など、スロットを持たない mock は待たない。

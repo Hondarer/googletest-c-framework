@@ -20,6 +20,7 @@ int delegate_fake_nanosleep(const char *file, const int line, const char *func, 
     {
         memset(rem, 0, sizeof(*rem));
     }
+
     return 0;
 }
 
@@ -49,6 +50,7 @@ int mock_nanosleep(const char *file, const int line, const char *func, const str
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > nanosleep 0x%p, 0x%p", (const void *)req, (void *)rem);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

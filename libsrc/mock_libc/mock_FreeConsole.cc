@@ -32,6 +32,7 @@ BOOL mock_FreeConsole(const char *file, const int line, const char *func)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > FreeConsole");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -57,6 +57,7 @@ class TraceLevelDictionary
         {
             return defaultLavel;
         }
+
         return it->second;
     }
 };

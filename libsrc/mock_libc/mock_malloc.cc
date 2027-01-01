@@ -30,6 +30,7 @@ void *mock_malloc(const char *file, const int line, const char *func, size_t __s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > malloc %zd", __size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

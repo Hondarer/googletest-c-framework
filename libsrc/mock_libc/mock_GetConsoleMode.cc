@@ -33,6 +33,7 @@ BOOL mock_GetConsoleMode(const char *file, const int line, const char *func, HAN
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetConsoleMode 0x%p, 0x%p", (void *)console_handle, (void *)mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

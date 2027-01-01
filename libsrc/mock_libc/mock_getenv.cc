@@ -27,6 +27,7 @@ char *delegate_real_getenv(const char *file, const int line, const char *func, c
 
     env_value.assign(raw_value, val_len > 0 ? val_len - 1 : 0);
     free(raw_value);
+
     return const_cast<char *>(env_value.c_str());
 #endif
 }
@@ -47,6 +48,7 @@ char *mock_getenv(const char *file, const int line, const char *func, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > getenv %s", name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %s\n", file, line, mock_ret != nullptr ? mock_ret : "(null)");

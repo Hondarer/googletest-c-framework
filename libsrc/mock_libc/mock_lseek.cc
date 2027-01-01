@@ -32,6 +32,7 @@ off_t mock_lseek(const char *file, const int line, const char *func, int fd, off
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > lseek %d, %lld, %d", fd, (long long)offset, whence);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lld\n", file, line, (long long)mock_ret);
@@ -73,6 +74,7 @@ __int64 mock__lseeki64(const char *file, const int line, const char *func, int f
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _lseeki64 %d, %lld, %d", fd, (long long)offset, whence);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lld\n", file, line, (long long)mock_ret);

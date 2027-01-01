@@ -34,6 +34,7 @@ BOOL mock_ConnectNamedPipe(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ConnectNamedPipe 0x%p, 0x%p", (void *)named_pipe, (void *)overlapped);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

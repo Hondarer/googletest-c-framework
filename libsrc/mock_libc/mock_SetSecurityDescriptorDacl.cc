@@ -38,6 +38,7 @@ BOOL mock_SetSecurityDescriptorDacl(const char *file, const int line, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetSecurityDescriptorDacl 0x%p, %d, 0x%p", security_descriptor, dacl_present, (void *)dacl);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

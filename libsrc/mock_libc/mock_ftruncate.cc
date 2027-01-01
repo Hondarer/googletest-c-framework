@@ -32,6 +32,7 @@ int mock_ftruncate(const char *file, const int line, const char *func, int fd, o
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ftruncate");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

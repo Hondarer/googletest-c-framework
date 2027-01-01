@@ -51,6 +51,7 @@ struct tm *mock_localtime_r(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > localtime_r 0x%p, 0x%p", (const void *)timep, (void *)result);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

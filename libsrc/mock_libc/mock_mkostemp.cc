@@ -36,6 +36,7 @@ int mock_mkostemp(const char *file, const int line, const char *func, char *tmpl
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > mkostemp %s, %d", tmpl, flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

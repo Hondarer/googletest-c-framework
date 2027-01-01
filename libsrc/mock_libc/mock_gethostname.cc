@@ -11,6 +11,7 @@ int delegate_real_gethostname(const char *file, const int line, const char *func
     (void)file;
     (void)line;
     (void)func;
+
     return gethostname(name, len);
 }
 
@@ -30,6 +31,7 @@ int mock_gethostname(const char *file, const int line, const char *func, char *n
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > gethostname 0x%p, %zu", (void *)name, len);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

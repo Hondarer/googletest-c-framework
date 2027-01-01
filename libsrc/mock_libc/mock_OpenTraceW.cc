@@ -35,6 +35,7 @@ PROCESSTRACE_HANDLE mock_OpenTraceW(const char *file, const int line, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > OpenTraceW 0x%p", (void *)logfile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %llu\n", file, line, (unsigned long long)mock_ret);

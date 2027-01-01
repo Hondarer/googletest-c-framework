@@ -39,6 +39,7 @@ int mock_ferror(const char *file, const int line, const char *func, FILE *stream
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ferror 0x%p", (void *)stream);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

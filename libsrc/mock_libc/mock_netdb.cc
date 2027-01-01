@@ -50,6 +50,7 @@ int mock_getaddrinfo(const char *file, const int line, const char *func, const c
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > getaddrinfo");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -87,6 +88,7 @@ void mock_freeaddrinfo(const char *file, const int line, const char *func, struc
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > freeaddrinfo");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -124,6 +126,7 @@ const char *mock_gai_strerror(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > gai_strerror");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

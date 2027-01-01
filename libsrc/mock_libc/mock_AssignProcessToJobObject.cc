@@ -33,6 +33,7 @@ BOOL mock_AssignProcessToJobObject(const char *file, const int line, const char 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > AssignProcessToJobObject 0x%p, 0x%p", (void *)job, (void *)process);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

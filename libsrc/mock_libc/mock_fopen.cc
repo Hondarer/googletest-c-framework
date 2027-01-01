@@ -38,6 +38,7 @@ FILE *delegate_real_fopen(const char *file, const int line, const char *func, co
     {
         return nullptr;
     }
+
     return fp;
 #endif
 }
@@ -58,6 +59,7 @@ FILE *mock_fopen(const char *file, const int line, const char *func, const char 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fopen %s, %s", filename, modes);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

@@ -56,6 +56,7 @@ int utf8_complete_len(const char *buf, int len)
     {
         --i;
     }
+
     if (i < 0)
     {
         return 0;
@@ -155,6 +156,7 @@ void reader_thread_proc(StreamState *state)
         {
             memmove(buf, buf + complete, static_cast<size_t>(new_pending));
         }
+
         pending_len = new_pending;
     }
 
@@ -171,14 +173,17 @@ void cleanup_stream_resources(StreamState *state)
     {
         state->reader_thread.join();
     }
+
     if (state->pipe_read != nullptr)
     {
         CloseHandle(state->pipe_read);
     }
+
     if (state->orig_handle != nullptr)
     {
         CloseHandle(state->orig_handle);
     }
+
     reset_stream_state(state);
 }
 
@@ -203,12 +208,14 @@ int init_stream(StreamState *state, DWORD std_handle_id, FILE *crt_stream)
 
     sa.nLength = sizeof(sa);
     sa.bInheritHandle = TRUE;
+
     if (!CreatePipe(&pipe_read, &pipe_write, &sa, 0))
     {
         CloseHandle(state->orig_handle);
         state->orig_handle = nullptr;
         return -1;
     }
+
     SetHandleInformation(pipe_read, HANDLE_FLAG_INHERIT, 0);
     state->pipe_read = pipe_read;
 
@@ -241,6 +248,7 @@ int init_stream(StreamState *state, DWORD std_handle_id, FILE *crt_stream)
         reset_stream_state(state);
         return -1;
     }
+
     _close(new_fd);
     setvbuf(crt_stream, nullptr, _IONBF, 0);
 
@@ -259,6 +267,7 @@ int init_stream(StreamState *state, DWORD std_handle_id, FILE *crt_stream)
     }
 
     state->active = true;
+
     return 0;
 }
 
@@ -319,6 +328,7 @@ ScopedConsoleUtf8::ScopedConsoleUtf8()
     {
         initialize_console_utf8();
     }
+
     ++g_console_refcount;
 }
 
@@ -332,6 +342,7 @@ ScopedConsoleUtf8::~ScopedConsoleUtf8()
     }
 
     --g_console_refcount;
+
     if (g_console_refcount == 0)
     {
         dispose_console_utf8();

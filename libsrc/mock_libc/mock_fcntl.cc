@@ -68,6 +68,7 @@ int mock_fcntl(const char *file, const int line, const char *func, int fd, int c
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fcntl");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

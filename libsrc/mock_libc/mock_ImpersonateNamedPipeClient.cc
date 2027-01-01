@@ -32,6 +32,7 @@ BOOL mock_ImpersonateNamedPipeClient(const char *file, const int line, const cha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ImpersonateNamedPipeClient 0x%p", (void *)pipe);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

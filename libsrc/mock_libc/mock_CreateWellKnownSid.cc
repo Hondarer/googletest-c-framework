@@ -34,6 +34,7 @@ BOOL mock_CreateWellKnownSid(const char *file, const int line, const char *func,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > CreateWellKnownSid %d, 0x%p", (int)type, sid);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

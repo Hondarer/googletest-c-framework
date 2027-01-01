@@ -36,6 +36,7 @@ BOOL mock_SystemParametersInfoW(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SystemParametersInfoW %u, %u, 0x%p, %u", action, param, (void *)pv_param, win_ini);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

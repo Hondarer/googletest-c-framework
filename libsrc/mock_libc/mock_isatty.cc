@@ -31,6 +31,7 @@ int mock_isatty(const char *file, const int line, const char *func, int fd)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > isatty %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -34,6 +34,7 @@ BOOL mock_GetConsoleScreenBufferInfo(const char *file, const int line, const cha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetConsoleScreenBufferInfo 0x%p, 0x%p", (void *)console_handle, (void *)info);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

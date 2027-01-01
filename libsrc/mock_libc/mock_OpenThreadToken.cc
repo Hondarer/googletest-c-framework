@@ -39,6 +39,7 @@ BOOL mock_OpenThreadToken(const char *file, const int line, const char *func, HA
     {
         printf("  > OpenThreadToken 0x%p, 0x%08lx, %d", (void *)thread_handle, (unsigned long)desired_access,
                (int)open_as_self);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -10,6 +10,7 @@ int delegate_real_getpwuid_r(const char *file, const int line, const char *func,
     (void)file;
     (void)line;
     (void)func;
+
     return getpwuid_r(uid, pwd, buf, buflen, result);
 }
 

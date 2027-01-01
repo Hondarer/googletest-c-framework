@@ -32,6 +32,7 @@ DWORD mock_GetFileType(const char *file, const int line, const char *func, HANDL
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetFileType 0x%p", (void *)file_handle);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);

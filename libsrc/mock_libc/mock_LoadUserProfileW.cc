@@ -36,6 +36,7 @@ BOOL mock_LoadUserProfileW(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LoadUserProfileW 0x%p, 0x%p", (void *)token, (void *)profile_info);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -36,6 +36,7 @@ BOOL mock_ChangeServiceConfig2W(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ChangeServiceConfig2W %p, %lu", (void *)service, (unsigned long)info_level);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

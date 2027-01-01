@@ -33,6 +33,7 @@ int mock_vfscanf(const char *file, const int line, const char *func, FILE *strea
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > vfscanf 0x%p, %s", (void *)stream, format);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -33,6 +33,7 @@ int mock_setenv(const char *file, const int line, const char *func, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > setenv %s", name != nullptr ? name : "(null)");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

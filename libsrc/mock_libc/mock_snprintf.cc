@@ -45,6 +45,7 @@ int mock_snprintf(const char *file, const int line, const char *func, char *s, c
     if (getTraceLevel() > TRACE_NONE && str != nullptr)
     {
         printf("  > snprintf 0x%p, %zu, %s", (void *)s, n, str);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -56,5 +57,6 @@ int mock_snprintf(const char *file, const int line, const char *func, char *s, c
     }
 
     free(str);
+
     return mock_ret;
 }

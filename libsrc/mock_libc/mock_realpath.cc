@@ -32,6 +32,7 @@ char *mock_realpath(const char *file, const int line, const char *func, const ch
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > realpath");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

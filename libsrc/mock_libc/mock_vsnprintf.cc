@@ -56,6 +56,7 @@ int mock_vsnprintf(const char *file, const int line, const char *func, char *s, 
     if (getTraceLevel() > TRACE_NONE && str != nullptr)
     {
         printf("  > vsnprintf 0x%p, %zu, %s", (void *)s, n, str);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

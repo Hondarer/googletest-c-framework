@@ -31,6 +31,7 @@ int mock_setvbuf(const char *file, const int line, const char *func, FILE *strea
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > setvbuf 0x%p, 0x%p, %d, %zu", (void *)stream, (void *)buffer, mode, size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

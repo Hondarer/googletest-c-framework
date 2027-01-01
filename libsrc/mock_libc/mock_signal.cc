@@ -30,6 +30,7 @@ int delegate_real_sigaction(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return sigaction(signum, act, oldact);
 }
 
@@ -46,6 +47,7 @@ int delegate_real_sigemptyset(const char *file, const int line, const char *func
     (void)file;
     (void)line;
     (void)func;
+
     return sigemptyset(set);
 }
 
@@ -60,6 +62,7 @@ int delegate_real_sigaddset(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return sigaddset(set, signum);
 }
 
@@ -75,6 +78,7 @@ int delegate_real_pthread_sigmask(const char *file, const int line, const char *
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_sigmask(how, set, oldset);
 }
 
@@ -90,6 +94,7 @@ void (*delegate_real_signal(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return signal(signum, handler);
 }
 
@@ -104,6 +109,7 @@ int delegate_real_raise(const char *file, const int line, const char *func, int 
     (void)file;
     (void)line;
     (void)func;
+
     return raise(signum);
 }
 

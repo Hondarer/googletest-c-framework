@@ -9,6 +9,7 @@ int delegate_real_pipe(const char *file, const int line, const char *func, int p
     (void)file;
     (void)line;
     (void)func;
+
     return pipe(pipefd);
 }
 

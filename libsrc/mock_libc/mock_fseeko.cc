@@ -43,6 +43,7 @@ int mock_fseeko(const char *file, const int line, const char *func, FILE *stream
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > fseeko 0x%p, %lld, %d", (void *)stream, (long long)offset, whence);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

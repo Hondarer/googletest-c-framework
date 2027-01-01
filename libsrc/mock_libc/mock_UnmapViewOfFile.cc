@@ -31,6 +31,7 @@ BOOL mock_UnmapViewOfFile(const char *file, const int line, const char *func, LP
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > UnmapViewOfFile 0x%p", address);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

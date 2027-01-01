@@ -32,6 +32,7 @@ HANDLE mock_GetStdHandle(const char *file, const int line, const char *func, DWO
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetStdHandle %lu", std_handle);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

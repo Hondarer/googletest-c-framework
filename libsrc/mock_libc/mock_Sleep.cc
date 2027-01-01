@@ -30,6 +30,7 @@ void mock_Sleep(const char *file, const int line, const char *func, DWORD millis
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > Sleep %lu", milliseconds);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

@@ -24,6 +24,7 @@ errno_t delegate_fake__wfopen_s(const char *file, const int line, const char *fu
     }
 
     *pFile = (FILE *)malloc(sizeof(FILE));
+
     return 0;
 }
 
@@ -60,6 +61,7 @@ errno_t mock__wfopen_s(const char *file, const int line, const char *func, FILE 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _wfopen_s %ls, %ls", filename, modes);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

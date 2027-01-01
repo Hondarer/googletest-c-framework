@@ -38,6 +38,7 @@ int delegate_real_strerror_r(const char *file, const int line, const char *func,
             buf[0] = '\0';
             return EINVAL;
         }
+
         if (message != buf)
         {
             const size_t length = strlen(message);
@@ -48,8 +49,10 @@ int delegate_real_strerror_r(const char *file, const int line, const char *func,
                 buf[buflen - 1u] = '\0';
                 return ERANGE;
             }
+
             memcpy(buf, message, length + 1u);
         }
+
         return 0;
     }
     #else  /* !(__GLIBC__ && _GNU_SOURCE) */
@@ -73,6 +76,7 @@ int mock_strerror_r(const char *file, const int line, const char *func, int errn
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > strerror_r %d", errnum);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

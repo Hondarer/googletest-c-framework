@@ -38,6 +38,7 @@ BOOL mock_SetWaitableTimer(const char *file, const int line, const char *func, H
     {
         printf("  > SetWaitableTimer 0x%p, %lld, %ld, %d", (void *)timer,
                (due_time != nullptr) ? (long long)due_time->QuadPart : 0LL, period, resume);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

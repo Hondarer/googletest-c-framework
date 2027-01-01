@@ -34,6 +34,7 @@ int mock_pthread_create(const char *file, const int line, const char *func, pthr
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > pthread_create");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

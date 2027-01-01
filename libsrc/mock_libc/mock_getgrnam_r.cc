@@ -10,6 +10,7 @@ int delegate_real_getgrnam_r(const char *file, const int line, const char *func,
     (void)file;
     (void)line;
     (void)func;
+
     return getgrnam_r(name, grp, buf, buflen, result);
 }
 

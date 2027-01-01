@@ -32,6 +32,7 @@ int mock_chmod(const char *file, const int line, const char *func, const char *p
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > chmod %s 0%o", path, (unsigned int)mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

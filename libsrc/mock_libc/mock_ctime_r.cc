@@ -52,6 +52,7 @@ char *mock_ctime_r(const char *file, const int line, const char *func, const tim
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ctime_r 0x%p, 0x%p", (const void *)timep, (void *)buf);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

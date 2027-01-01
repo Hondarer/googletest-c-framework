@@ -35,6 +35,7 @@ BOOL mock_GetOverlappedResult(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetOverlappedResult 0x%p, 0x%p, %d", (void *)file_handle, (void *)overlapped, (int)wait);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

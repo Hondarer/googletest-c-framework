@@ -34,6 +34,7 @@ NTSTATUS mock_LsaDeregisterLogonProcess(const char *file, const int line, const 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LsaDeregisterLogonProcess 0x%p", (void *)lsa_handle);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%08lx\n", file, line, (unsigned long)mock_ret);

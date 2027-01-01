@@ -10,6 +10,7 @@ int delegate_real_getpwnam_r(const char *file, const int line, const char *func,
     (void)file;
     (void)line;
     (void)func;
+
     return getpwnam_r(name, pwd, buf, buflen, result);
 }
 

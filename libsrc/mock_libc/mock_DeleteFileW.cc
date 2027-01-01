@@ -32,6 +32,7 @@ BOOL mock_DeleteFileW(const char *file, const int line, const char *func, LPCWST
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > DeleteFileW %ls", file_name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

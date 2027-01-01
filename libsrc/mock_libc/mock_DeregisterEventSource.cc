@@ -32,6 +32,7 @@ BOOL mock_DeregisterEventSource(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > DeregisterEventSource 0x%p", (void *)event_log);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -17,12 +17,16 @@ namespace test_port_internal
 
 /** 払い出しの候補の範囲の先頭。 */
 constexpr uint16_t RANGE_FIRST = 20000U;
+
 /** 払い出しの候補の範囲の末尾。 */
 constexpr uint16_t RANGE_LAST = 32767U;
+
 /** 払い出しの記録に残す直近の件数。 */
 constexpr size_t REGISTRY_CAPACITY = 1024U;
+
 /** 払い出しの記録のファイルの形式の版。 */
 constexpr uint32_t REGISTRY_VERSION = 1U;
+
 /** 払い出しの記録のファイルの大きさ (版、次の書き込み位置、番号の固定長の配列)。 */
 constexpr size_t REGISTRY_SIZE = sizeof(uint32_t) * 2U + sizeof(uint16_t) * REGISTRY_CAPACITY;
 

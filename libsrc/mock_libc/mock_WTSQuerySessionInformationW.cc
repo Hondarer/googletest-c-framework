@@ -40,6 +40,7 @@ BOOL mock_WTSQuerySessionInformationW(const char *file, const int line, const ch
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > WTSQuerySessionInformationW 0x%p, %lu, %d", (void *)server, session_id, (int)info_class);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

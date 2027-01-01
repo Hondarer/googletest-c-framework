@@ -32,6 +32,7 @@ int mock_chown(const char *file, const int line, const char *func, const char *p
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > chown %s %u:%u", path, (unsigned int)owner, (unsigned int)group);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

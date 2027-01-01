@@ -33,6 +33,7 @@ void mock_RaiseFailFastException(const char *file, const int line, const char *f
     {
         printf("  > RaiseFailFastException 0x%p, 0x%p, %lu", (void *)exception_record, (void *)context_record,
                (unsigned long)flags);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

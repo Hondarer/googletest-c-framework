@@ -49,6 +49,7 @@ sftp_session mock_sftp_new(const char *file, const int line, const char *func, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_new %p", (void *)session);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -105,6 +106,7 @@ void mock_sftp_free(const char *file, const int line, const char *func, sftp_ses
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_free %p", (void *)sftp);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -159,6 +161,7 @@ int mock_sftp_init(const char *file, const int line, const char *func, sftp_sess
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_init %p", (void *)sftp);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -215,6 +218,7 @@ int mock_sftp_get_error(const char *file, const int line, const char *func, sftp
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_get_error %p", (void *)sftp);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -277,6 +281,7 @@ sftp_file mock_sftp_open(const char *file, const int line, const char *func, sft
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_open %s, %d, %o", filename, accesstype, mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -337,6 +342,7 @@ int mock_sftp_close(const char *file, const int line, const char *func, sftp_fil
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_close %p", (void *)sftpfile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -397,6 +403,7 @@ ssize_t mock_sftp_read(const char *file, const int line, const char *func, sftp_
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_read %p, %zu", (void *)sftpfile, count);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %zd\n", file, line, mock_ret);
@@ -457,6 +464,7 @@ ssize_t mock_sftp_write(const char *file, const int line, const char *func, sftp
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_write %p, %zu", (void *)sftpfile, count);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %zd\n", file, line, mock_ret);
@@ -514,6 +522,7 @@ int mock_sftp_seek(const char *file, const int line, const char *func, sftp_file
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_seek %p, %u", (void *)sftpfile, new_offset);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -573,6 +582,7 @@ int mock_sftp_seek64(const char *file, const int line, const char *func, sftp_fi
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_seek64 %p, %lu", (void *)sftpfile, (unsigned long)new_offset);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -629,6 +639,7 @@ unsigned long mock_sftp_tell(const char *file, const int line, const char *func,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_tell %p", (void *)sftpfile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);
@@ -685,6 +696,7 @@ uint64_t mock_sftp_tell64(const char *file, const int line, const char *func, sf
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_tell64 %p", (void *)sftpfile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, (unsigned long)mock_ret);
@@ -737,6 +749,7 @@ void mock_sftp_rewind(const char *file, const int line, const char *func, sftp_f
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_rewind %p", (void *)sftpfile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -760,6 +773,7 @@ sftp_attributes delegate_fake_sftp_fstat(const char *file, const int line, const
     (void)sftpfile;
 
     sftp_attributes attr = (sftp_attributes)calloc(1, sizeof(struct sftp_attributes_struct));
+
     return attr;
 }
 
@@ -792,6 +806,7 @@ sftp_attributes mock_sftp_fstat(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_fstat %p", (void *)sftpfile);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -851,6 +866,7 @@ sftp_dir mock_sftp_opendir(const char *file, const int line, const char *func, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_opendir %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -910,6 +926,7 @@ sftp_attributes mock_sftp_readdir(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_readdir %p", (void *)dir);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -970,6 +987,7 @@ int mock_sftp_closedir(const char *file, const int line, const char *func, sftp_
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_closedir %p", (void *)dir);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -1031,6 +1049,7 @@ int mock_sftp_mkdir(const char *file, const int line, const char *func, sftp_ses
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_mkdir %s, %o", directory, mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -1090,6 +1109,7 @@ int mock_sftp_rmdir(const char *file, const int line, const char *func, sftp_ses
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_rmdir %s", directory);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -1149,6 +1169,7 @@ int mock_sftp_unlink(const char *file, const int line, const char *func, sftp_se
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_unlink %s", filename);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -1210,6 +1231,7 @@ int mock_sftp_rename(const char *file, const int line, const char *func, sftp_se
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_rename %s -> %s", original, newname);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -1237,6 +1259,7 @@ sftp_attributes delegate_fake_sftp_stat(const char *file, const int line, const 
     (void)path;
 
     sftp_attributes attr = (sftp_attributes)calloc(1, sizeof(struct sftp_attributes_struct));
+
     return attr;
 }
 
@@ -1270,6 +1293,7 @@ sftp_attributes mock_sftp_stat(const char *file, const int line, const char *fun
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_stat %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -1297,6 +1321,7 @@ sftp_attributes delegate_fake_sftp_lstat(const char *file, const int line, const
     (void)path;
 
     sftp_attributes attr = (sftp_attributes)calloc(1, sizeof(struct sftp_attributes_struct));
+
     return attr;
 }
 
@@ -1330,6 +1355,7 @@ sftp_attributes mock_sftp_lstat(const char *file, const int line, const char *fu
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_lstat %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %p\n", file, line, (void *)mock_ret);
@@ -1359,30 +1385,37 @@ void delegate_fake_sftp_attributes_free(const char *file, const int line, const 
         {
             free(attr->name);
         }
+
         if (attr->longname != nullptr)
         {
             free(attr->longname);
         }
+
         if (attr->owner != nullptr)
         {
             free(attr->owner);
         }
+
         if (attr->group != nullptr)
         {
             free(attr->group);
         }
+
         if (attr->acl != nullptr)
         {
             free(attr->acl);
         }
+
         if (attr->extended_type != nullptr)
         {
             free(attr->extended_type);
         }
+
         if (attr->extended_data != nullptr)
         {
             free(attr->extended_data);
         }
+
         free(attr);
     }
 }
@@ -1414,6 +1447,7 @@ void mock_sftp_attributes_free(const char *file, const int line, const char *fun
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > sftp_attributes_free %p", (void *)attr);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

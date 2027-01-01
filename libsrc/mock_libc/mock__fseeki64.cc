@@ -45,6 +45,7 @@ int mock__fseeki64(const char *file, const int line, const char *func, FILE *str
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _fseeki64 0x%p, %lld, %d", (void *)stream, (long long)offset, whence);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

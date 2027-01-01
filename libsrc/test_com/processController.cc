@@ -22,6 +22,7 @@ bool writeStdin(AsyncProcessHandle &handle, const string &data)
         int pid = (handle != nullptr) ? (int)handle->pid : -1;
         printf("  > writeStdin pid=%d \"%s\"\n", pid, data.c_str());
     }
+
     return writeStdinImpl(handle, data);
 }
 
@@ -34,6 +35,7 @@ bool writeLineStdin(AsyncProcessHandle &handle, const string &line)
         int pid = (handle != nullptr) ? (int)handle->pid : -1;
         printf("  > writeLineStdin pid=%d \"%s\"\n", pid, line.c_str());
     }
+
     return writeStdinImpl(handle, line + "\n");
 }
 
@@ -45,6 +47,7 @@ static bool waitForPattern(AsyncProcessHandle &handle, const string &pattern, in
 {
     int _tl = _getTraceLevel("processController");
     int pid = (int)handle->pid;
+
     if (_tl > TRACE_NONE)
     {
         printf("  > %s pid=%d \"%s\" timeout=%dms\n", api_name, pid, pattern.c_str(), timeout_ms);
@@ -71,6 +74,7 @@ static bool waitForPattern(AsyncProcessHandle &handle, const string &pattern, in
         {
             printf("  > %s pid=%d \"%s\" timeout\n", api_name, pid, pattern.c_str());
         }
+
         return false;
     }
 
@@ -78,10 +82,12 @@ static bool waitForPattern(AsyncProcessHandle &handle, const string &pattern, in
     {
         printf("  > %s pid=%d \"%s\" matched\n", api_name, pid, pattern.c_str());
     }
+
     if (output != nullptr)
     {
         *output = handle->stdout_buf.substr(0, pos + pattern.size());
     }
+
     return true;
 }
 
@@ -93,10 +99,12 @@ string waitForOutput(AsyncProcessHandle &handle, const string &pattern, int time
     }
 
     string output;
+
     if (!waitForPattern(handle, pattern, timeout_ms, &output, "waitForOutput"))
     {
         throw runtime_error("waitForOutput: timeout or EOF before pattern: \"" + pattern + "\"");
     }
+
     return output;
 }
 
@@ -106,6 +114,7 @@ bool tryWaitForOutput(AsyncProcessHandle &handle, const string &pattern, int tim
     {
         return false;
     }
+
     return waitForPattern(handle, pattern, timeout_ms, output, "tryWaitForOutput");
 }
 
@@ -117,7 +126,9 @@ string getStdout(AsyncProcessHandle &handle)
     {
         return {};
     }
+
     lock_guard<mutex> lk(handle->buf_mutex);
+
     return handle->stdout_buf;
 }
 
@@ -129,7 +140,9 @@ string getStderr(AsyncProcessHandle &handle)
     {
         return {};
     }
+
     lock_guard<mutex> lk(handle->buf_mutex);
+
     return handle->stderr_buf;
 }
 
@@ -141,7 +154,9 @@ size_t getDebugLogCount(AsyncProcessHandle &handle)
     {
         return 0;
     }
+
     lock_guard<mutex> lk(handle->buf_mutex);
+
     return handle->debug_log_lines.size();
 }
 
@@ -153,12 +168,14 @@ vector<string> getDebugLog(AsyncProcessHandle &handle, size_t from_index)
     {
         return {};
     }
+
     lock_guard<mutex> lk(handle->buf_mutex);
     const auto &lines = handle->debug_log_lines;
     if (from_index >= lines.size())
     {
         return {};
     }
+
     return vector<string>(lines.begin() + (ptrdiff_t)from_index, lines.end());
 }
 

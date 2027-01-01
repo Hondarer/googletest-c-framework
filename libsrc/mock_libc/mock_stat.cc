@@ -30,6 +30,7 @@ int mock_stat(const char *file, const int line, const char *func, const char *pa
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > stat %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -70,6 +71,7 @@ int mock_stat64(const char *file, const int line, const char *func, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _stat64 %s", path);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

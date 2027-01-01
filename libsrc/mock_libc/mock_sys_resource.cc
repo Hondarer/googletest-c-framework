@@ -49,6 +49,7 @@ int mock_setpriority(const char *file, const int line, const char *func, int whi
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > setpriority");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -88,6 +89,7 @@ int mock_getpriority(const char *file, const int line, const char *func, int whi
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > getpriority");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -127,6 +129,7 @@ int mock_setrlimit(const char *file, const int line, const char *func, int resou
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > setrlimit");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);
@@ -166,6 +169,7 @@ int mock_getrlimit(const char *file, const int line, const char *func, int resou
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > getrlimit");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

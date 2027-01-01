@@ -33,6 +33,7 @@ BOOL mock_SetProcessPriorityBoost(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetProcessPriorityBoost");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

@@ -54,6 +54,7 @@ void *mock_mmap(const char *file, const int line, const char *func, void *addr, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > mmap");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -92,6 +93,7 @@ int mock_munmap(const char *file, const int line, const char *func, void *addr, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > munmap");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -130,6 +132,7 @@ int mock_msync(const char *file, const int line, const char *func, void *addr, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > msync");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -148,6 +151,7 @@ int delegate_real_mlock(const char *file, const int line, const char *func, cons
     (void)file;
     (void)line;
     (void)func;
+
     return mlock(addr, length);
 }
 
@@ -157,6 +161,7 @@ int mock_mlock(const char *file, const int line, const char *func, const void *a
     {
         return mock_call->mlock(file, line, func, addr, length);
     }
+
     return delegate_real_mlock(file, line, func, addr, length);
 }
 
@@ -165,6 +170,7 @@ int delegate_real_munlock(const char *file, const int line, const char *func, co
     (void)file;
     (void)line;
     (void)func;
+
     return munlock(addr, length);
 }
 
@@ -174,6 +180,7 @@ int mock_munlock(const char *file, const int line, const char *func, const void 
     {
         return mock_call->munlock(file, line, func, addr, length);
     }
+
     return delegate_real_munlock(file, line, func, addr, length);
 }
 
@@ -182,6 +189,7 @@ int delegate_real_mlockall(const char *file, const int line, const char *func, i
     (void)file;
     (void)line;
     (void)func;
+
     return mlockall(flags);
 }
 
@@ -191,6 +199,7 @@ int mock_mlockall(const char *file, const int line, const char *func, int flags)
     {
         return mock_call->mlockall(file, line, func, flags);
     }
+
     return delegate_real_mlockall(file, line, func, flags);
 }
 
@@ -199,6 +208,7 @@ int delegate_real_munlockall(const char *file, const int line, const char *func)
     (void)file;
     (void)line;
     (void)func;
+
     return munlockall();
 }
 
@@ -208,6 +218,7 @@ int mock_munlockall(const char *file, const int line, const char *func)
     {
         return mock_call->munlockall(file, line, func);
     }
+
     return delegate_real_munlockall(file, line, func);
 }
 

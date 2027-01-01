@@ -31,6 +31,7 @@ int mock_open(const char *file, const int line, const char *func, const char *pa
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > open \"%s\", %d, %o", path, flags, mode);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

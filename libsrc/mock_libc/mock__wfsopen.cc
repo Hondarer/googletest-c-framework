@@ -48,6 +48,7 @@ FILE *mock__wfsopen(const char *file, const int line, const char *func, const wc
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > _wfsopen %ls, %ls, %d", filename, modes, shflag);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             if (mock_ret == nullptr)

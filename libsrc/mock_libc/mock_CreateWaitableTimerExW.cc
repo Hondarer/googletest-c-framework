@@ -36,6 +36,7 @@ HANDLE mock_CreateWaitableTimerExW(const char *file, const int line, const char 
     {
         printf("  > CreateWaitableTimerExW 0x%p, 0x%p, 0x%08lx, 0x%08lx", (void *)attributes, (const void *)name, flags,
                desired_access);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

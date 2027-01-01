@@ -22,6 +22,7 @@ errno_t delegate_fake_localtime_s(const char *file, const int line, const char *
     }
 
     memset(local_tm, 0, sizeof(*local_tm));
+
     return 0;
 }
 
@@ -51,6 +52,7 @@ errno_t mock_localtime_s(const char *file, const int line, const char *func, str
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > localtime_s 0x%p, 0x%p", (void *)local_tm, (const void *)timep);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

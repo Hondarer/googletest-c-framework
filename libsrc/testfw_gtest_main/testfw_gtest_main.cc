@@ -16,6 +16,7 @@ void set_default_death_test_style()
 
 #if defined(_WIN32)
     char *value = nullptr;
+
     // see: https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/dupenv-s-wdupenv-s
     const errno_t err = _dupenv_s(&value, nullptr, "GTEST_DEATH_TEST_STYLE");
     has_env = (err != 0) || (value != nullptr);
@@ -39,5 +40,6 @@ int main(int argc, char **argv)
     printf("Running main() from %s\n", __FILE__);
     set_default_death_test_style();
     InitGoogleTest(&argc, argv);
+
     return RUN_ALL_TESTS();
 }

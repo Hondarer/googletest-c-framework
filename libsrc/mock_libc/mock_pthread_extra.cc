@@ -11,6 +11,7 @@ int delegate_real_pthread_mutex_destroy(const char *file, const int line, const 
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_mutex_destroy(mutex);
 }
 
@@ -43,6 +44,7 @@ int delegate_real_pthread_condattr_init(const char *file, const int line, const 
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_condattr_init(attr);
 }
 
@@ -58,6 +60,7 @@ int delegate_real_pthread_condattr_setclock(const char *file, const int line, co
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_condattr_setclock(attr, clock_id);
 }
 
@@ -73,6 +76,7 @@ int delegate_real_pthread_condattr_destroy(const char *file, const int line, con
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_condattr_destroy(attr);
 }
 
@@ -106,6 +110,7 @@ int delegate_real_pthread_cond_init(const char *file, const int line, const char
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_cond_init(cond, attr);
 }
 
@@ -122,6 +127,7 @@ int delegate_real_pthread_cond_wait(const char *file, const int line, const char
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_cond_wait(cond, mutex);
 }
 
@@ -138,6 +144,7 @@ int delegate_real_pthread_cond_timedwait(const char *file, const int line, const
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_cond_timedwait(cond, mutex, abstime);
 }
 
@@ -170,6 +177,7 @@ int delegate_real_pthread_detach(const char *file, const int line, const char *f
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_detach(thread);
 }
 
@@ -185,6 +193,7 @@ int delegate_real_pthread_getattr_np(const char *file, const int line, const cha
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_getattr_np(thread, attr);
 }
 
@@ -200,6 +209,7 @@ int delegate_real_pthread_attr_getstack(const char *file, const int line, const 
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_attr_getstack(attr, stackaddr, stacksize);
 }
 
@@ -215,6 +225,7 @@ int delegate_real_pthread_attr_destroy(const char *file, const int line, const c
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_attr_destroy(attr);
 }
 
@@ -229,6 +240,7 @@ pthread_t delegate_real_pthread_self(const char *file, const int line, const cha
     (void)file;
     (void)line;
     (void)func;
+
     return pthread_self();
 }
 

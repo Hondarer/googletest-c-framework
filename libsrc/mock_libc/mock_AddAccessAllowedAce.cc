@@ -34,6 +34,7 @@ BOOL mock_AddAccessAllowedAce(const char *file, const int line, const char *func
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > AddAccessAllowedAce 0x%p, 0x%lx, 0x%p", (void *)acl, access_mask, sid);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

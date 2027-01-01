@@ -34,6 +34,7 @@ DWORD mock_WaitForMultipleObjects(const char *file, const int line, const char *
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > WaitForMultipleObjects %lu, 0x%p, %d, %lu", count, (void *)handles, wait_all, milliseconds);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);

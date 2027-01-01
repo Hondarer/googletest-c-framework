@@ -34,6 +34,7 @@ int mock_select(const char *file, const int line, const char *func, int nfds, fd
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > select %d", nfds);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

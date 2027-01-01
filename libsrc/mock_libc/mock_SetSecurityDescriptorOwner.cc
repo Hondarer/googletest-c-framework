@@ -36,6 +36,7 @@ BOOL mock_SetSecurityDescriptorOwner(const char *file, const int line, const cha
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetSecurityDescriptorOwner 0x%p, 0x%p", security_descriptor, owner);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -31,6 +31,7 @@ DWORD mock_GetTempPathW(const char *file, const int line, const char *func, DWOR
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetTempPathW %lu, 0x%p", buffer_length, (void *)buffer);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %lu\n", file, line, mock_ret);

@@ -32,6 +32,7 @@ BOOL mock_SetEvent(const char *file, const int line, const char *func, HANDLE ev
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetEvent 0x%p", (void *)event);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

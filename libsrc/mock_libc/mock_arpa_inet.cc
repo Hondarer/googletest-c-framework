@@ -47,6 +47,7 @@ int mock_inet_pton(const char *file, const int line, const char *func, int af, c
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > inet_pton");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);
@@ -88,6 +89,7 @@ const char *mock_inet_ntop(const char *file, const int line, const char *func, i
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > inet_ntop");
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

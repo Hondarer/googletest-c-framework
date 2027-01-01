@@ -9,6 +9,7 @@ int delegate_real_setresgid(const char *file, const int line, const char *func, 
     (void)file;
     (void)line;
     (void)func;
+
     return setresgid(rgid, egid, sgid);
 }
 

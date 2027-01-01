@@ -50,6 +50,7 @@ const char *mock_ssh_get_error(const char *file, const int line, const char *fun
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_get_error %p", error);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %s\n", file, line, mock_ret != nullptr ? mock_ret : "(null)");
@@ -106,6 +107,7 @@ int mock_ssh_get_error_code(const char *file, const int line, const char *func, 
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > ssh_get_error_code %p", error);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -35,6 +35,7 @@ BOOL mock_GetUserPreferredUILanguages(const char *file, const int line, const ch
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetUserPreferredUILanguages 0x%08lx, 0x%p", (unsigned long)flags, (void *)languages);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, (int)mock_ret);

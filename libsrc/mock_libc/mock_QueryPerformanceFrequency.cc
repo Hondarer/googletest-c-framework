@@ -20,6 +20,7 @@ BOOL delegate_fake_QueryPerformanceFrequency(const char *file, const int line, c
     }
 
     frequency->QuadPart = 1000000000LL;
+
     return TRUE;
 }
 
@@ -50,6 +51,7 @@ BOOL mock_QueryPerformanceFrequency(const char *file, const int line, const char
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > QueryPerformanceFrequency 0x%p", (void *)frequency);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

@@ -30,6 +30,7 @@ void mock_OutputDebugStringW(const char *file, const int line, const char *func,
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > OutputDebugStringW 0x%p", (const void *)output_string);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d\n", file, line);

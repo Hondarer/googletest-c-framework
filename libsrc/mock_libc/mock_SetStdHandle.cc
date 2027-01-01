@@ -32,6 +32,7 @@ BOOL mock_SetStdHandle(const char *file, const int line, const char *func, DWORD
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > SetStdHandle %lu, 0x%p", std_handle, (void *)handle);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

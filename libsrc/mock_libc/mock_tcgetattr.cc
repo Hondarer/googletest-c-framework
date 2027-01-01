@@ -32,6 +32,7 @@ int mock_tcgetattr(const char *file, const int line, const char *func, int fd, s
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > tcgetattr %d", fd);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

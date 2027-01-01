@@ -34,6 +34,7 @@ BOOL mock_InitializeAcl(const char *file, const int line, const char *func, PACL
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > InitializeAcl 0x%p, %lu", (void *)acl, acl_size);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

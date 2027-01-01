@@ -36,6 +36,7 @@ BOOL mock_GetNamedPipeInfo(const char *file, const int line, const char *func, H
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > GetNamedPipeInfo 0x%p", (void *)pipe);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> %d\n", file, line, mock_ret);

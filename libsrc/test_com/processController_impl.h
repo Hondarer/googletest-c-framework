@@ -31,6 +31,7 @@ struct AsyncProcess
 
     /** syslog キャプチャ用パイプ read 端 (-1 = preload_lib 未使用)。 */
     int debug_log_fd = -1;
+
     /** パイプから受信した途中の行バッファー。 */
     std::string debug_log_buf;
 
@@ -98,6 +99,7 @@ struct AsyncProcess
 
     /** ETW プロバイダー GUID 文字列 (空 = ETW キャプチャ無効)。 */
     std::string etw_provider_guid;
+
     /** ETW Service フィールド フィルター (空 = フィルターなし)。 */
     std::string etw_service_filter;
 

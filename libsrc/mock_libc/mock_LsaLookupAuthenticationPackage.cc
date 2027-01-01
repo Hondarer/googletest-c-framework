@@ -39,6 +39,7 @@ NTSTATUS mock_LsaLookupAuthenticationPackage(const char *file, const int line, c
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LsaLookupAuthenticationPackage 0x%p, 0x%p", (void *)lsa_handle, (void *)package_name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%08lx\n", file, line, (unsigned long)mock_ret);

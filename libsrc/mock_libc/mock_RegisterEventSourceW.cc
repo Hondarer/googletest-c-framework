@@ -34,6 +34,7 @@ HANDLE mock_RegisterEventSourceW(const char *file, const int line, const char *f
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > RegisterEventSourceW %ls", source_name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%p\n", file, line, (void *)mock_ret);

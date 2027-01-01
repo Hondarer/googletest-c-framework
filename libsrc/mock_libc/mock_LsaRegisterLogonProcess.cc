@@ -39,6 +39,7 @@ NTSTATUS mock_LsaRegisterLogonProcess(const char *file, const int line, const ch
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > LsaRegisterLogonProcess 0x%p", (void *)logon_process_name);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" from %s:%d -> 0x%08lx\n", file, line, (unsigned long)mock_ret);
