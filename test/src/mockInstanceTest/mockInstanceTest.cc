@@ -151,10 +151,12 @@ TEST(mockInstanceTest, destruction_waits_for_in_flight_call)
     // Pre-Assert
 
     // Act
-    std::thread destroyer([&]() {
-        delete mock_testfw;
-        destroyed.store(true);
-    }); // [手順] - 別のスレッドで mock を破棄する。
+    std::thread destroyer(
+        [&]()
+        {
+            delete mock_testfw;
+            destroyed.store(true);
+        });                                                      // [手順] - 別のスレッドで mock を破棄する。
     std::this_thread::sleep_for(std::chrono::milliseconds(100)); // [手順] - 100 ms 待機する。
     bool destroyed_while_in_flight = destroyed.load();
     caller.release(); // [手順] - 呼び出し中のスレッドを呼び出し口から出す。
@@ -175,7 +177,7 @@ TEST(mockInstanceTest, destruction_waits_for_in_flight_call)
 TEST(mockInstanceTest, reports_failure_with_function_name_when_drain_limit_exceeded)
 {
     // Arrange
-    ScopedDrainLimit limit(100LL);       // [状態] - 待ちの上限を 100 ms にする。
+    ScopedDrainLimit limit(100LL); // [状態] - 待ちの上限を 100 ms にする。
     Mock_testfw *mock_testfw = new Mock_testfw();
     InFlightCaller caller; // [状態] - 別のスレッドが mock の呼び出し口の中に入った状態にする。
 
@@ -185,8 +187,7 @@ TEST(mockInstanceTest, reports_failure_with_function_name_when_drain_limit_excee
 
     // Assert
     // [確認_異常系] - mock の破棄が "Mock s_mock_testfw still has 1 in-flight call(s) after 100 ms: " を含む非致命的な失敗を報告すること。
-    EXPECT_NONFATAL_FAILURE(delete mock_testfw,
-                            "Mock s_mock_testfw still has 1 in-flight call(s) after 100 ms: ");
+    EXPECT_NONFATAL_FAILURE(delete mock_testfw, "Mock s_mock_testfw still has 1 in-flight call(s) after 100 ms: ");
     caller.release();
 }
 
@@ -277,7 +278,8 @@ TEST(mockInstanceTest, dispatch_falls_back_without_mock)
     // Pre-Assert
 
     // Act
-    int dispatched = TESTFW_MOCK_DISPATCH(s_mock_testfw, ping(), -1); // [手順] - mock の未登録時に TESTFW_MOCK_DISPATCH で呼び出す。
+    int dispatched =
+        TESTFW_MOCK_DISPATCH(s_mock_testfw, ping(), -1); // [手順] - mock の未登録時に TESTFW_MOCK_DISPATCH で呼び出す。
 
     // Assert
     // [確認_正常系] - dispatched が -1 であること。(実体側の呼び出しが選ばれたことの確認)

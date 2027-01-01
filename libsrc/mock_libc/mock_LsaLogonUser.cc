@@ -34,10 +34,10 @@ NTSTATUS mock_LsaLogonUser(const char *file, const int line, const char *func, H
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
-        mock_ret = mock_call->LsaLogonUser(
-            MockCallSite{file, line, func}, lsa_handle, origin_name, logon_type, authentication_package,
-            authentication_information, authentication_information_length, local_groups, source_context, profile_buffer,
-            profile_buffer_length, logon_id, token, quotas, sub_status);
+        mock_ret = mock_call->LsaLogonUser(MockCallSite{file, line, func}, lsa_handle, origin_name, logon_type,
+                                           authentication_package, authentication_information,
+                                           authentication_information_length, local_groups, source_context,
+                                           profile_buffer, profile_buffer_length, logon_id, token, quotas, sub_status);
     }
     else
     {

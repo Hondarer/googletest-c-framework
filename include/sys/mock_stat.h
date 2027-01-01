@@ -43,8 +43,8 @@ extern "C"
         #define futimens(fd, times) mock_futimens(__FILE__, __LINE__, __func__, fd, times)
         #define utimensat(dirfd, path, times, flags) \
             mock_utimensat(__FILE__, __LINE__, __func__, dirfd, path, times, flags)
-        #define fchmod(fd, mode)    mock_fchmod(__FILE__, __LINE__, __func__, fd, mode)
-        #define chmod(path, mode)   mock_chmod(__FILE__, __LINE__, __func__, path, mode)
+        #define fchmod(fd, mode)  mock_fchmod(__FILE__, __LINE__, __func__, fd, mode)
+        #define chmod(path, mode) mock_chmod(__FILE__, __LINE__, __func__, path, mode)
     #endif // _WIN32
 
     #ifdef _WIN32

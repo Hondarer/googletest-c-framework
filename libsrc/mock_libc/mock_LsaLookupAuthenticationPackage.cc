@@ -28,7 +28,7 @@ NTSTATUS mock_LsaLookupAuthenticationPackage(const char *file, const int line, c
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
         mock_ret = mock_call->LsaLookupAuthenticationPackage(file, line, func, lsa_handle, package_name,
-                                                                  authentication_package);
+                                                             authentication_package);
     }
     else
     {

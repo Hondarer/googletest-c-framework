@@ -32,8 +32,8 @@ BOOL mock_CreateProcessWithTokenW(const char *file, const int line, const char *
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->CreateProcessWithTokenW(file, line, func, token, logon_flags, application_name,
-                                                          command_line, creation_flags, environment, current_directory,
-                                                          startup_info, process_information);
+                                                      command_line, creation_flags, environment, current_directory,
+                                                      startup_info, process_information);
     }
     else
     {

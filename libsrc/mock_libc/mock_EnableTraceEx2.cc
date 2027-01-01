@@ -31,7 +31,7 @@ ULONG mock_EnableTraceEx2(const char *file, const int line, const char *func, CO
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->EnableTraceEx2(file, line, func, trace_id, provider_id, control_code, level,
-                                                 match_any_keyword, match_all_keyword, timeout, enable_parameters);
+                                             match_any_keyword, match_all_keyword, timeout, enable_parameters);
     }
     else
     {

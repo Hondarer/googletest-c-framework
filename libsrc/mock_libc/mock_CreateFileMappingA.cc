@@ -26,7 +26,7 @@ HANDLE mock_CreateFileMappingA(const char *file, const int line, const char *fun
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->CreateFileMappingA(file, line, func, mapping_file, attributes, protect, size_high,
-                                                     size_low, name);
+                                                 size_low, name);
     }
     else
     {

@@ -27,9 +27,8 @@ HANDLE mock_CreateFileW(const char *file, const int line, const char *func, LPCW
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret =
-            mock_call->CreateFileW(file, line, func, file_name, desired_access, share_mode, security_attributes,
-                                       creation_disposition, flags_and_attributes, template_file);
+        mock_ret = mock_call->CreateFileW(file, line, func, file_name, desired_access, share_mode, security_attributes,
+                                          creation_disposition, flags_and_attributes, template_file);
     }
     else
     {

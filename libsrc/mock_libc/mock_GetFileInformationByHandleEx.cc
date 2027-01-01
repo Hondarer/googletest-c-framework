@@ -27,7 +27,7 @@ BOOL mock_GetFileInformationByHandleEx(const char *file, const int line, const c
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->GetFileInformationByHandleEx(file, line, func, file_handle, information_class,
-                                                               information, buffer_size);
+                                                           information, buffer_size);
     }
     else
     {

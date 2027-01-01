@@ -26,8 +26,8 @@ BOOL mock_UpdateProcThreadAttribute(const char *file, const int line, const char
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = mock_call->UpdateProcThreadAttribute(file, line, func, attribute_list, flags, attribute, value,
-                                                            size, previous, return_size);
+        mock_ret = mock_call->UpdateProcThreadAttribute(file, line, func, attribute_list, flags, attribute, value, size,
+                                                        previous, return_size);
     }
     else
     {

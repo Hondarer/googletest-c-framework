@@ -14,8 +14,7 @@ uid_t delegate_real_getuid(const char *file, const int line, const char *func)
 
 uid_t mock_getuid(const char *file, const int line, const char *func)
 {
-    return TESTFW_MOCK_DISPATCH(_mock_unistd, getuid(file, line, func),
-                                delegate_real_getuid(file, line, func));
+    return TESTFW_MOCK_DISPATCH(_mock_unistd, getuid(file, line, func), delegate_real_getuid(file, line, func));
 }
 
 #endif // _WIN32

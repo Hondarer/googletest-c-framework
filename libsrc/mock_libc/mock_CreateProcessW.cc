@@ -31,8 +31,8 @@ BOOL mock_CreateProcessW(const char *file, const int line, const char *func, LPC
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->CreateProcessW(file, line, func, application_name, command_line, process_attributes,
-                                                 thread_attributes, inherit_handles, creation_flags, environment,
-                                                 current_directory, startup_info, process_information);
+                                             thread_attributes, inherit_handles, creation_flags, environment,
+                                             current_directory, startup_info, process_information);
     }
     else
     {

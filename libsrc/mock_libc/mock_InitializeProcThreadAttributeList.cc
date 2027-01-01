@@ -26,7 +26,7 @@ BOOL mock_InitializeProcThreadAttributeList(const char *file, const int line, co
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->InitializeProcThreadAttributeList(file, line, func, attribute_list, attribute_count,
-                                                                    flags, size);
+                                                                flags, size);
     }
     else
     {

@@ -29,7 +29,7 @@ BOOL mock_WTSQuerySessionInformationW(const char *file, const int line, const ch
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_wtsapi32); mock_call)
     {
         mock_ret = mock_call->WTSQuerySessionInformationW(file, line, func, server, session_id, info_class, buffer,
-                                                               bytes_returned);
+                                                          bytes_returned);
     }
     else
     {

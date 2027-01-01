@@ -23,8 +23,8 @@ BOOL mock_GetUserPreferredUILanguages(const char *file, const int line, const ch
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = mock_call->GetUserPreferredUILanguages(file, line, func, flags, language_count, languages,
-                                                              language_size);
+        mock_ret =
+            mock_call->GetUserPreferredUILanguages(file, line, func, flags, language_count, languages, language_size);
     }
     else
     {

@@ -27,7 +27,7 @@ BOOL mock_DuplicateHandle(const char *file, const int line, const char *func, HA
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->DuplicateHandle(file, line, func, source_process, source_handle, target_process,
-                                                  target_handle, desired_access, inherit_handle, options);
+                                              target_handle, desired_access, inherit_handle, options);
     }
     else
     {

@@ -33,8 +33,8 @@ BOOL mock_CreateProcessWithLogonW(const char *file, const int line, const char *
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->CreateProcessWithLogonW(file, line, func, username, domain, password, logon_flags,
-                                                          application_name, command_line, creation_flags, environment,
-                                                          current_directory, startup_info, process_information);
+                                                      application_name, command_line, creation_flags, environment,
+                                                      current_directory, startup_info, process_information);
     }
     else
     {

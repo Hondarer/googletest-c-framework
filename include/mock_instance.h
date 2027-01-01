@@ -12,7 +12,7 @@
 #include <thread>
 
 #if defined(_MSC_VER)
-#include <intrin.h>
+    #include <intrin.h>
 #endif
 
 /**
@@ -106,8 +106,8 @@ template <typename MockType> inline std::size_t &mockThreadDepth()
 template <typename MockType> inline MockType *loadSlot(MockType *&slot)
 {
 #if defined(_MSC_VER)
-    return static_cast<MockType *>(_InterlockedCompareExchangePointer(reinterpret_cast<void *volatile *>(&slot),
-                                                                      nullptr, nullptr));
+    return static_cast<MockType *>(
+        _InterlockedCompareExchangePointer(reinterpret_cast<void *volatile *>(&slot), nullptr, nullptr));
 #else
     return __atomic_load_n(&slot, __ATOMIC_SEQ_CST);
 #endif
@@ -407,14 +407,16 @@ inline void unregisterMockInstance(MockType *&registered_mock, MockType *instanc
  *  @param mock_call     mock のメンバー関数の呼び出し (例: `f(args)`)。
  *  @param fallback_call mock がないときの実体の呼び出し。
  */
-#define TESTFW_MOCK_DISPATCH(slot, mock_call, fallback_call)                                                    \
-    ([&, testfw_mock_func_name_ = __func__]() -> decltype(fallback_call) {                                     \
-        auto testfw_mock_guard_ = ::testfw::internal::acquireMockCall((slot), testfw_mock_func_name_);         \
-        if (testfw_mock_guard_)                                                                                 \
-        {                                                                                                       \
-            return testfw_mock_guard_->mock_call;                                                               \
-        }                                                                                                       \
-        return fallback_call;                                                                                   \
-    }())
+#define TESTFW_MOCK_DISPATCH(slot, mock_call, fallback_call) \
+    ( \
+        [&, testfw_mock_func_name_ = __func__]() -> decltype(fallback_call) \
+        { \
+            auto testfw_mock_guard_ = ::testfw::internal::acquireMockCall((slot), testfw_mock_func_name_); \
+            if (testfw_mock_guard_) \
+            { \
+                return testfw_mock_guard_->mock_call; \
+            } \
+            return fallback_call; \
+        }())
 
 #endif // TESTFW_MOCK_INSTANCE_H

@@ -26,8 +26,7 @@ BOOL mock_WTSEnumerateSessionsW(const char *file, const int line, const char *fu
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_wtsapi32); mock_call)
     {
-        mock_ret =
-            mock_call->WTSEnumerateSessionsW(file, line, func, server, reserved, version, session_info, count);
+        mock_ret = mock_call->WTSEnumerateSessionsW(file, line, func, server, reserved, version, session_info, count);
     }
     else
     {

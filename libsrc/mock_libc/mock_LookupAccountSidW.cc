@@ -30,7 +30,7 @@ BOOL mock_LookupAccountSidW(const char *file, const int line, const char *func, 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->LookupAccountSidW(file, line, func, system_name, sid, name, name_size,
-                                                    referenced_domain_name, referenced_domain_name_size, use);
+                                                referenced_domain_name, referenced_domain_name_size, use);
     }
     else
     {

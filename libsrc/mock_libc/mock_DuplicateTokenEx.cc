@@ -31,7 +31,7 @@ BOOL mock_DuplicateTokenEx(const char *file, const int line, const char *func, H
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->DuplicateTokenEx(file, line, func, existing_token, desired_access, token_attributes,
-                                                   impersonation_level, token_type, new_token);
+                                               impersonation_level, token_type, new_token);
     }
     else
     {

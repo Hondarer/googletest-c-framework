@@ -21,8 +21,8 @@ int mock_sd_bus_message_new_method_call(const char *file, const int line, const 
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = mock_call->sd_bus_message_new_method_call(file, line, func, bus, m, destination, path, interface,
-                                                                 member);
+        mock_ret =
+            mock_call->sd_bus_message_new_method_call(file, line, func, bus, m, destination, path, interface, member);
     }
     else
     {
@@ -299,8 +299,8 @@ int mock_sd_bus_match_signal(const char *file, const int line, const char *func,
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_systemd); mock_call)
     {
-        mock_ret = mock_call->sd_bus_match_signal(file, line, func, bus, ret, sender, path, interface, member,
-                                                      callback, userdata);
+        mock_ret = mock_call->sd_bus_match_signal(file, line, func, bus, ret, sender, path, interface, member, callback,
+                                                  userdata);
     }
     else
     {

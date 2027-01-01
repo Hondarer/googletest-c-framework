@@ -14,8 +14,7 @@ gid_t delegate_real_getgid(const char *file, const int line, const char *func)
 
 gid_t mock_getgid(const char *file, const int line, const char *func)
 {
-    return TESTFW_MOCK_DISPATCH(_mock_unistd, getgid(file, line, func),
-                                delegate_real_getgid(file, line, func));
+    return TESTFW_MOCK_DISPATCH(_mock_unistd, getgid(file, line, func), delegate_real_getgid(file, line, func));
 }
 
 #endif // _WIN32

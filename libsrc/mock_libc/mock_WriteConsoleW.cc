@@ -24,8 +24,8 @@ BOOL mock_WriteConsoleW(const char *file, const int line, const char *func, HAND
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret = mock_call->WriteConsoleW(file, line, func, console_output, buffer, chars_to_write, chars_written,
-                                                reserved);
+        mock_ret =
+            mock_call->WriteConsoleW(file, line, func, console_output, buffer, chars_to_write, chars_written, reserved);
     }
     else
     {

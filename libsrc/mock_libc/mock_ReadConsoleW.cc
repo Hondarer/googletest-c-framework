@@ -24,8 +24,7 @@ BOOL mock_ReadConsoleW(const char *file, const int line, const char *func, HANDL
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret =
-            mock_call->ReadConsoleW(file, line, func, file_handle, buffer, chars_to_read, chars_read, control);
+        mock_ret = mock_call->ReadConsoleW(file, line, func, file_handle, buffer, chars_to_read, chars_read, control);
     }
     else
     {

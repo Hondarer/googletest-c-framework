@@ -26,7 +26,7 @@ BOOL mock_PostQueuedCompletionStatus(const char *file, const int line, const cha
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->PostQueuedCompletionStatus(file, line, func, completion_port, bytes_transferred,
-                                                             completion_key, overlapped);
+                                                         completion_key, overlapped);
     }
     else
     {

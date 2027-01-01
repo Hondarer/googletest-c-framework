@@ -24,8 +24,7 @@ BOOL mock_GetOverlappedResult(const char *file, const int line, const char *func
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret =
-            mock_call->GetOverlappedResult(file, line, func, file_handle, overlapped, bytes_transferred, wait);
+        mock_ret = mock_call->GetOverlappedResult(file, line, func, file_handle, overlapped, bytes_transferred, wait);
     }
     else
     {

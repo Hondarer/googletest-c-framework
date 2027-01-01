@@ -27,9 +27,8 @@ int mock_WideCharToMultiByte(const char *file, const int line, const char *func,
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret =
-            mock_call->WideCharToMultiByte(file, line, func, code_page, flags, wide_char_str, wide_char_count,
-                                               multi_byte_str, multi_byte_count, default_char, used_default_char);
+        mock_ret = mock_call->WideCharToMultiByte(file, line, func, code_page, flags, wide_char_str, wide_char_count,
+                                                  multi_byte_str, multi_byte_count, default_char, used_default_char);
     }
     else
     {

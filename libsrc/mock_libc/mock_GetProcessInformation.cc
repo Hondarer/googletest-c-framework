@@ -25,7 +25,7 @@ BOOL mock_GetProcessInformation(const char *file, const int line, const char *fu
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->GetProcessInformation(file, line, func, process, information_class, information,
-                                                        information_size);
+                                                    information_size);
     }
     else
     {

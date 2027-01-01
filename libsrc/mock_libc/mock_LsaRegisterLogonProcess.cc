@@ -28,8 +28,7 @@ NTSTATUS mock_LsaRegisterLogonProcess(const char *file, const int line, const ch
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_ntsecapi); mock_call)
     {
-        mock_ret =
-            mock_call->LsaRegisterLogonProcess(file, line, func, logon_process_name, lsa_handle, security_mode);
+        mock_ret = mock_call->LsaRegisterLogonProcess(file, line, func, logon_process_name, lsa_handle, security_mode);
     }
     else
     {

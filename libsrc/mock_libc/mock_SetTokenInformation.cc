@@ -29,7 +29,7 @@ BOOL mock_SetTokenInformation(const char *file, const int line, const char *func
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
         mock_ret = mock_call->SetTokenInformation(file, line, func, token_handle, token_information_class,
-                                                      token_information, token_information_length);
+                                                  token_information, token_information_length);
     }
     else
     {

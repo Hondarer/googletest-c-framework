@@ -24,8 +24,7 @@ BOOL mock_ReadFile(const char *file, const int line, const char *func, HANDLE fi
 
     if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_windows); mock_call)
     {
-        mock_ret =
-            mock_call->ReadFile(file, line, func, file_handle, buffer, bytes_to_read, bytes_read, overlapped);
+        mock_ret = mock_call->ReadFile(file, line, func, file_handle, buffer, bytes_to_read, bytes_read, overlapped);
     }
     else
     {
